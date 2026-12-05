@@ -55,7 +55,7 @@ export default function Learn() {
                   return (
                     <li key={l.id}>
                       <button className={'lnode vfh' + (done ? ' done' : '') + (cur ? ' cur on' : '')} onClick={() => go('app/lesson/' + l.id)} aria-label={`${l.title}${done ? ', дууссан' : cur ? ', дараагийн хичээл' : ''}`}>
-                        <span className="gl">{exam ? <span style={{ width: 40, height: 40, display: 'block' }}><Icon.camera /></span> : <Bichig text={previewGlyph(l)} size={36} style={{ maxHeight: 72, overflow: 'hidden' }} />}</span>
+                        <span className="gl">{exam ? <span style={{ width: 40, height: 40, display: 'block' }}><Icon.camera /></span> : <Bichig text={previewGlyph(l)} size={36} />}</span>
                         <span className="label">{l.title}</span>
                         <span className="state">{done ? 'Дууссан' : cur ? 'Одоо эхлэх' : `${li + 1}-р хичээл`}</span>
                       </button>
