@@ -31,7 +31,8 @@ export function useCamera(enabled: boolean) {
 /** Corner brackets around a box, in page pixel space (drawn inside the overlay SVG). */
 function BoxCorners({ b, pad }: { b: Word['bbox']; pad: number }) {
   const x0 = b.x - pad, y0 = b.y - pad, x1 = b.x + b.w + pad, y1 = b.y + b.h + pad;
-  const l = Math.min(b.w, b.h) * 0.45 + pad;
+  // Short arms (about a fifth of the narrow side) so the four corners stay clearly apart on thin word boxes.
+  const l = Math.min(b.w, b.h) * 0.2 + pad * 0.5;
   const d = `M${x0} ${y0 + l}V${y0}H${x0 + l} M${x1 - l} ${y0}H${x1}V${y0 + l} M${x1} ${y1 - l}V${y1}H${x1 - l} M${x0 + l} ${y1}H${x0}V${y1 - l}`;
   return <path d={d} fill="none" stroke="var(--saffron)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />;
 }
