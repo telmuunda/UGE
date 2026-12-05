@@ -4,8 +4,16 @@ export type State = {
   xp: number; streak: number; lastDay: string; days: string[]; done: string[]; demo: boolean; goal: number;
 };
 const KEY = 'uge.v1';
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-export const localDate = today;
+export const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => localDate();
+export function previousLocalDate(d: Date) {
+  const y = new Date(d);
+  y.setDate(y.getDate() - 1);
+  return localDate(y);
+}
+export function nextStreak(streak: number, lastDay: string, today: string, yesterday: string) {
+  return lastDay === today ? streak : lastDay === yesterday ? streak + 1 : 1;
+}
 const seed: State = { onboarded: false, name: 'Тэмүүжин', className: '11б', theme: 'light', xp: 340, streak: 6, lastDay: '', days: [], done: ['u1l1', 'u1l2', 'u1l3', 'u2l1'], demo: false, goal: 21 };
 function load(): State {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return { ...seed, ...s }; } catch { /* ignore */ }
@@ -23,10 +31,11 @@ export function useStore() { return useSyncExternalStore((f) => (subs.add(f), ()
 export const getState = () => state;
 /** Call when a lesson finishes: XP, streak by local date, 21-day tracker. */
 export function completeLesson(id: string, xp: number) {
-  const t = today();
+  const now = new Date();
+  const t = localDate(now);
+  const yd = previousLocalDate(now);
   setState((s) => {
-    const y = new Date(Date.now() - 864e5); const yd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
-    const streak = s.lastDay === t ? s.streak : s.lastDay === yd ? s.streak + 1 : 1;
+    const streak = nextStreak(s.streak, s.lastDay, t, yd);
     return { xp: s.xp + xp, streak, lastDay: t, days: s.days.includes(t) ? s.days : [...s.days, t], done: s.done.includes(id) ? s.done : [...s.done, id] };
   });
 }

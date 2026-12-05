@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { lessonById, type Exercise } from '../lib/content';
 import { go } from '../lib/router';
 import { completeLesson, getState, useStore } from '../lib/store';
+import { cappedDayProgress, scoreLesson } from '../lib/lesson-scoring';
 import { recognizeWord } from '../recognizer';
 import { setMockHint } from '../recognizer/mock';
 import { data, passageById } from '../lib/data';
@@ -26,8 +27,8 @@ export default function Lesson({ id }: { id: string }) {
     if (res && !res.ok && ex.type !== 'write_page') { q = [...queue, queue[pos]]; setQueue(q); }
     setRes(null);
     if (pos + 1 >= q.length) {
-      const xp = 15 + (ex.type === 'write_page' ? 10 : 0); const streakBefore = getState().streak;
-      completeLesson(lesson.id, xp); setDone({ xp, acc: Math.round((total / (total + misses)) * 100), streakBefore });
+      const { xp, acc } = scoreLesson(total, misses, ex.type === 'write_page'); const streakBefore = getState().streak;
+      completeLesson(lesson.id, xp); setDone({ xp, acc, streakBefore });
     } else setPos(pos + 1);
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') go('app/learn'); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
@@ -201,7 +202,7 @@ function WritePage({ passageId, locked, onResult }: { passageId: string; locked:
 }
 
 function Result({ xp, acc, streakBefore }: { xp: number; acc: number; streakBefore: number }) {
-  const s = useStore(); const up = s.streak > streakBefore; const days = Math.min(21, s.days.length);
+  const s = useStore(); const up = s.streak > streakBefore; const days = cappedDayProgress(s.days.length);
   return (
     <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column', maxWidth: 480, margin: '0 auto', padding: 24, gap: 48, justifyContent: 'center' }}>
       <div className="stack" style={{ textAlign: 'center' }}><h1>Хичээл дууслаа</h1><p className="muted">{up ? `${s.streak} хоног дараалан. Маргааш ч ирээрэй.` : 'Сайн ажиллалаа.'}</p></div>
