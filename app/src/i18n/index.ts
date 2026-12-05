@@ -7,14 +7,60 @@
 import { useSyncExternalStore } from 'react';
 import MONG from './mong.json';
 import { data } from '../lib/data';
+import { getCookieConsent, readLanguageCookie, writeLanguageCookie } from '../lib/cookies';
 import { toMongDigits } from '../../../converter/index';
 
 export type Lang = 'cyrl' | 'mong';
 const KEY = 'uge.lang';
-let lang: Lang = (() => { try { return new URLSearchParams(location.search).get('lang') === 'mong' || localStorage.getItem(KEY) === 'mong' ? 'mong' : 'cyrl'; } catch { return 'cyrl'; } })();
+function readLegacyLanguage(): { value: Lang | null; removable: boolean } {
+  if (getCookieConsent() !== 'accepted') return { value: null, removable: false };
+  try {
+    const saved = localStorage.getItem(KEY);
+    return { value: saved === 'mong' || saved === 'cyrl' ? saved : null, removable: true };
+  } catch (error) {
+    console.error('Could not read the previous language preference; it has been left untouched.', error);
+    return { value: null, removable: false };
+  }
+}
+const cookieLanguage = getCookieConsent() === 'accepted' ? readLanguageCookie() : null;
+const legacyRead = readLegacyLanguage();
+const legacyLanguage = cookieLanguage ? null : legacyRead.value;
+let lang: Lang = new URLSearchParams(location.search).get('lang') === 'mong' ? 'mong' : cookieLanguage ?? legacyLanguage ?? 'cyrl';
+let changedWithoutConsent = false;
+if (cookieLanguage && getCookieConsent() === 'accepted' && legacyRead.removable) {
+  try { localStorage.removeItem(KEY); }
+  catch (error) { console.error('Could not remove the previous language preference.', error); }
+} else if (!cookieLanguage && getCookieConsent() === 'accepted' && legacyLanguage) {
+  try {
+    writeLanguageCookie(legacyLanguage);
+    if (legacyRead.removable) localStorage.removeItem(KEY);
+  } catch (error) {
+    console.error('Could not migrate the previous language preference to cookies; the previous copy has been kept.', error);
+  }
+}
 const subs = new Set<() => void>();
 export const getLang = () => lang;
-export function setLang(l: Lang) { lang = l; try { localStorage.setItem(KEY, l); } catch { /* private mode */ } apply(); subs.forEach((f) => f()); }
+export function setLang(l: Lang) {
+  if (getCookieConsent() === 'accepted') {
+    writeLanguageCookie(l);
+    try { localStorage.removeItem(KEY); }
+    catch (error) { console.error('Could not remove the previous language preference.', error); }
+  } else changedWithoutConsent = true;
+  lang = l; apply(); subs.forEach((f) => f());
+}
+export function enableLanguagePersistence() {
+  const legacy = readLegacyLanguage();
+  const next = changedWithoutConsent ? lang : legacy.value ?? lang;
+  writeLanguageCookie(next);
+  if (legacy.removable) {
+    try { localStorage.removeItem(KEY); }
+    catch (error) { console.error('Could not remove the previous language preference.', error); }
+  }
+  lang = next; changedWithoutConsent = false; apply(); subs.forEach((f) => f());
+}
+export function clearLegacyLanguage() {
+  localStorage.removeItem(KEY);
+}
 export function useLang() { return useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => lang); }
 
 const DICT = MONG as Record<string, string>;
