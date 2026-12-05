@@ -160,7 +160,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
                       fill={sel === i ? 'rgb(244 166 33 / .5)' : on ? 'rgb(244 166 33 / .28)' : isBad ? 'rgb(154 67 8 / .10)' : 'rgb(15 92 85 / .08)'}
                       stroke={isBad ? 'var(--ember)' : 'var(--pine)'} strokeWidth={sel === i ? 0 : 2.5} strokeDasharray={isBad ? '8 5' : undefined} vectorEffect="non-scaling-stroke"
                       style={{ animation: `fade .35s ${0.08 + colOf[i] * 0.16}s both` }}
-                      tabIndex={compact ? -1 : 0} aria-label={w.cyrillic}
+                      role="button" tabIndex={compact ? -1 : 0} aria-label={w.cyrillic}
                       onMouseEnter={() => setHov(i)} onMouseLeave={() => setHov(undefined)} onClick={() => setSel(i)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(i); } }} />
                   );

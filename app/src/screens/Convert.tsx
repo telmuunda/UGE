@@ -42,8 +42,8 @@ export default function Convert() {
         <section className="card stack" aria-label={srcLabel}>
           <div className="spread"><label className="label" htmlFor="src">{srcLabel}</label>
             {text && <button className="btn ghost sm" onClick={() => copy(text, 'src')}><Icon.copy />{copied === 'src' ? 'Хуулагдлаа' : 'Хуулах'}</button>}</div>
-          <textarea id="src" className="input" value={text} onChange={(e) => setText(e.target.value)} lang={dir === 'c2t' ? 'mn' : 'mn-Mong'} autoFocus
-            style={dir === 't2c' ? { fontFamily: 'var(--font-bichig)', fontSize: 24, lineHeight: '40px' } : { fontSize: 18, minHeight: 260 }}
+          <textarea id="src" className="input conv-in" value={text} onChange={(e) => setText(e.target.value)} lang={dir === 'c2t' ? 'mn' : 'mn-Mong'} autoFocus
+            style={dir === 't2c' ? { fontFamily: 'var(--font-bichig)', fontSize: 24, lineHeight: '40px' } : { fontSize: 18 }}
             placeholder={dir === 'c2t' ? 'Энд кириллээр бич. Жишээ нь: Би монгол бичиг сурна.' : 'ᠮᠣᠩᠭᠤᠯ ᠪᠢᠴᠢᢉ'} />
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <button className="btn quiet sm" onClick={() => setText(dir === 'c2t' ? demoPassage()?.cyrillic ?? '' : demoPassage()?.trad ?? '')}>Жишээ бичвэр</button>

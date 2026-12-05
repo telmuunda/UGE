@@ -26,8 +26,8 @@ export function Bichig({ text, size = 40, style }: { text: string; size?: number
 export function Galig({ text, style }: { text: string; style?: CSSProperties }) {
   return <span className="small muted" style={{ display: 'block', fontStyle: 'italic', letterSpacing: 0.2, ...style }}>{scriptToGalig(text)}</span>;
 }
-export function Progress({ value }: { value: number }) {
-  return <div className="track" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} /></div>;
+export function Progress({ value, label = "Явц" }: { value: number; label?: string }) {
+  return <div className="track" role="progressbar" aria-label={label} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} /></div>;
 }
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 export const Icon = {

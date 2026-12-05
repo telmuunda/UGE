@@ -74,7 +74,7 @@ export default function Learn() {
             <p className="label" style={{ opacity: .85 }}>Дараагийн хичээл</p>
             <h2>{next.title}</h2>
             <p style={{ opacity: .85 }}>{next.unit.title}</p>
-            <button className="btn onpine big" onClick={() => go('app/lesson/' + next.id)} autoFocus>{s.done.length ? 'Үргэлжлүүлэх' : 'Эхлэх'}</button>
+            <button className="btn onpine big" onClick={() => go('app/lesson/' + next.id)}>{s.done.length ? 'Үргэлжлүүлэх' : 'Эхлэх'}</button>
             <p className="small khint" style={{ opacity: .8 }}>Хичээл дотор <kbd style={{ color: 'inherit' }}>1</kbd>–<kbd style={{ color: 'inherit' }}>4</kbd> сонгоно, <kbd style={{ color: 'inherit' }}>Enter</kbd> үргэлжлүүлнэ.</p>
           </section>
           <section className="card"><DayGrid /></section>
