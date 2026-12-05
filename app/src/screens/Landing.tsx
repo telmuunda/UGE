@@ -65,14 +65,13 @@ export default function Landing() {
     <div className="lp vflow">
       <header className="lp-top">
         <div className="wrap">
-          <a href="#/" aria-label="ҮГЭ" style={{ color: 'var(--on-pine)', marginRight: 16 }}><Lockup height={36} reversed={s.theme === 'light'} /></a>
+          <a href="#/" aria-label="ҮГЭ" style={{ color: 'var(--on-pine)' }}><Lockup height={36} reversed={s.theme === 'light'} /></a>
           <a className="navl" href="#demo" onClick={(e) => { e.preventDefault(); scrollTo('demo'); }}>Туршаад үз</a>
           <a className="navl" href="#lessons" onClick={(e) => { e.preventDefault(); scrollTo('lessons'); }}>Хичээл</a>
           <a className="navl" href="#convert" onClick={(e) => { e.preventDefault(); scrollTo('convert'); }}>Хөрвүүлэгч</a>
           <span className="grow" />
           <LangToggle className="onpine" />
           <ThemeToggle />
-          <a className="btn onpine sm" href="#/app/scan">Апп нээх</a>
         </div>
       </header>
 
