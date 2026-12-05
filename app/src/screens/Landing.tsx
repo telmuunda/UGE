@@ -215,6 +215,7 @@ export default function Landing() {
           <span className="row" style={{ gap: 16 }}><Lockup height={32} reversed={s.theme === 'light'} /><span>Бич. Уншуул. Сур.</span></span>
           <span className="row small" style={{ gap: 20, flexWrap: 'wrap' }}>
             <a href="#/app/scan">Унших</a><a href="#/app/convert">Хөрвүүлэгч</a><a href="#/app/learn">Хичээл</a>
+            <a href="#/cookies">Cookie-ийн бодлого</a>
             <a href="https://github.com/telmuunda/UGE" target="_blank" rel="noreferrer">GitHub</a>
           </span>
         </div>

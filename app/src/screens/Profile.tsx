@@ -36,6 +36,7 @@ export default function Profile() {
         <div className="spread"><span>Таних загвар</span><span className="small muted">{RECOGNIZER_KIND === 'model' ? 'Утсан дээр ажилладаг загвар' : 'Үзүүлэн горим (жинхэнэ загвар удахгүй)'}</span></div>
         <div className="hr" />
         <button className="btn ghost" onClick={() => go('')}>Нүүр хуудас үзэх</button>
+        <a className="small" href="#/cookies">Cookie-ийн бодлого, тохиргоо</a>
       </section>
     </div>
   );
