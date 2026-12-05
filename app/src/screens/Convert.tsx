@@ -53,7 +53,7 @@ export default function Convert() {
         <button className="iconbtn swap vfh" onClick={swap} aria-label="Чиглэлийг солих" title="Чиглэлийг солих" style={{ width: 56, height: 56 }}><Icon.swap /></button>
         <section className="stack" aria-label={outLabel} aria-live="polite">
           <div className="spread">
-            <span className="row"><span className="label">{outLabel}</span>{r && (r.draft ? <span className="badge-draft" title="Зарим үгийг дүрмээр хөрвүүлсэн. Багшаар шалгуулаарай.">ноорог</span> : <span className="chip line">толь бичгээс</span>)}</span>
+            <span className="row"><span className="label">{outLabel}</span>{r?.draft && <span className="badge-draft" title="Зарим үгийг дүрмээр хөрвүүлсэн. Багшаар шалгуулаарай.">ноорог</span>}</span>
             {r && <button className="btn ghost sm" onClick={() => copy(r.text, 'out')}><Icon.copy />{copied === 'out' ? 'Хуулагдлаа' : 'Хуулах'}</button>}
           </div>
           {dir === 'c2t' ? (

@@ -190,6 +190,7 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 @media (min-width:960px){.wrap{padding:0 48px}}
 .lp-top{position:sticky;top:0;z-index:40;background:var(--pine);color:var(--on-pine)}
 .lp-top .wrap{display:flex;align-items:center;gap:8px;height:72px}
+.lp-top .wrap>a:first-child{margin-right:16px}
 .lp-top a.navl{color:var(--on-pine);text-decoration:none;font:700 15px/20px var(--font-body);padding:8px 14px;border-radius:999px;opacity:.9}
 .lp-top a.navl:hover{opacity:1}
 .lp-top .grow{flex:1}
@@ -361,6 +362,29 @@ html.mong .navbtn svg{writing-mode:horizontal-tb}
 @media (max-width:760px){
   .lp .margin{writing-mode:horizontal-tb;flex-direction:row;align-items:center}
   .lp .margin .bichig{writing-mode:horizontal-tb;text-orientation:mixed}
+}
+@media (max-width:430px){
+  .lp-top .wrap{height:56px;padding:0 12px;gap:6px}
+  .lp-top .wrap>a:first-child{margin-right:4px}
+  .lp-top .wrap>a:first-child svg{width:auto;height:28px}
+  .lp-top .langtog{font-size:11px;gap:4px;padding:4px 8px}
+  .lp-top .iconbtn{width:40px;height:40px}
+  .apptop{gap:8px;padding:8px 12px}
+  .apptop>a:first-child svg{width:auto;height:28px}
+  .apptop .chip.saffron{gap:4px;padding:4px 8px}
+  .apptop .langtog.sm{font-size:11px;gap:4px;padding:4px 8px}
+  .apptop .iconbtn{width:40px;height:40px}
+  .bottomnav .navbtn{min-width:0;flex:1;padding-inline:2px}
+  .statgrid>*{min-width:0}
+  .stat,.lawcard{padding:24px}
+  .stat .num{font-size:clamp(48px,15vw,64px);letter-spacing:-.04em}
+  html.mong .lp.vflow .lp-top{position:fixed;top:0;left:0;width:100vw}
+  html.mong .lp.vflow .lp-top .wrap{padding:0 12px;gap:6px}
+  html.mong .lp.vflow .lp-top a.navl{display:none}
+  html.mong .hero .sig{min-width:min(70vw,280px)}
+}
+@media (max-width:359px){
+  .apptop .chip.saffron{display:none}
 }
 @media (min-width:960px){
   html.mong .rail{padding:28px 12px}
