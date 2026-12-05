@@ -50,7 +50,7 @@ function ConverterTeaser() {
         </div>
       </div>
       <div className="scriptbox" style={{ background: 'var(--mist)', minHeight: 280 }} aria-live="polite">
-        {r ? <ScriptView words={r.words} size={36} /> : <p className="muted" style={{ margin: 'auto' }}>Бичихэд энд босоо гарна.</p>}
+        {r ? <ScriptView words={r.words} size={36} height={224} /> : <p className="muted" style={{ margin: 'auto' }}>Бичихэд энд босоо гарна.</p>}
       </div>
     </div>
   );

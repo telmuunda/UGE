@@ -152,7 +152,8 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .conv .swap{align-self:center;justify-self:center}
 .scriptbox{min-height:340px;padding:28px;background:var(--card);border-radius:24px;display:flex;align-items:flex-start;overflow-x:auto}
 .scriptflow{font-family:var(--font-bichig);writing-mode:vertical-lr;text-orientation:sideways;font-size:40px;line-height:1.55;height:300px;white-space:pre-wrap}
-.wordcols{display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start}
+/* Traditional script reads top -> bottom; words stack down a column, then wrap into the next column to the right. */
+.wordcols{display:flex;flex-wrap:wrap;writing-mode:vertical-lr;gap:20px 4px;align-items:flex-start;align-content:flex-start;height:var(--wordcols-h,284px);max-width:100%}
 .wordcol{display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:12px;padding:6px 4px}
 .wordcol .bichig{font-size:40px;line-height:1.3}
 .wordcol .g{font:400 13px/16px var(--font-body);font-style:italic;color:var(--ink-muted)}
@@ -341,7 +342,7 @@ html.mong .page.vflow{padding:24px 112px 24px 24px;width:100%}
 html.mong .lp.vflow .lp-top{position:sticky;top:0;left:auto;z-index:40;writing-mode:horizontal-tb}
 html.mong .lp.vflow .lp-top .wrap{height:auto;padding:20px 12px;gap:12px;writing-mode:horizontal-tb;flex-direction:row;align-items:center}
 html.mong .lp.vflow .lp-top a.navl{display:inline-block}
-html.mong .wordcols{writing-mode:horizontal-tb;flex-direction:row}
+html.mong .wordcols{writing-mode:vertical-lr;flex-direction:row}
 html.mong .scriptflow{writing-mode:vertical-lr}
 /* the nav: icon above a short vertical label, items side by side */
 html.mong .navbtn{writing-mode:vertical-lr;min-width:0;padding:10px 6px}
