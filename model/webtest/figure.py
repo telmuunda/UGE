@@ -12,7 +12,7 @@ NN, MVS = ' ', '᠎'
 norm = lambda s: re.sub('[\u180b-\u180d\u200c\u200d]', '', s.replace(MVS, NN).replace('\u1889', '\u182d').replace('\u1888', '\u182c')).strip()
 page = Image.open(io.BytesIO(base64.b64decode(r['pageImage'].split(',')[1]))).convert('RGB')
 # GT words by position (column-major, top->bottom) for correct/incorrect colouring
-gt_words = [norm(w['trad']) for c in g['columns'] for w in c['words']]
+gt_words = [norm(w) for c in g['columns'] for w in c['trad'].split(' ')]
 gt_set = {}
 for w in gt_words: gt_set[w] = gt_set.get(w, 0) + 1
 F = '/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf'
