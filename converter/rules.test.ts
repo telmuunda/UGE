@@ -20,6 +20,12 @@ test('digits both ways', () => {
   assert.equal(toMongDigits('2026'), '᠒᠐᠒᠖'); assert.equal(fromMongDigits('᠑᠙'), '19');
   assert.equal(scriptToCyrillic('᠑᠒'), '12'); assert.equal(cyrillicToScript('21'), '᠒᠑');
 });
+test('бичиг keeps standard Mongolian GA in script rendering and lexicon conversions', () => {
+  const trad = 'ᠪᠢᠴᠢᠭ';
+  assert.equal(scriptToGalig(trad), 'bičig');
+  assert.equal(cyrillicToScript('бичиг', conv), trad);
+  assert.equal(conv.cyrToTrad('бичиг').text, trad);
+});
 test('rules: classical reading -> modern spelling (examples from RULES.md)', () => {
   const cases: [string, string][] = [['mongγul', 'монгол'], ['surudaγ', 'сурдаг'], ['qota-yin', 'хотын'], ['bičig-i', 'бичгийг'], ['surγaγuli-du', 'сургуульд'],
     ['deγer-e-eče', 'дээрээс'], ['ebüge', 'өвөг'], ['сүн', 'сүү'], ['сүн-ү', 'сүүний'], ['абуба', 'авав'], ['абулуг-а', 'авлаа'], ['орун-а', 'орно'], ['edür', 'өдөр'], ['yabuqu', 'явах'], ['ungsiǰu', 'уншиж'], ['baγsi', 'багш'], ['času-bar', 'цасаар'], ['qoyar', 'хоёр'], ['soyul-un', 'соёлын'], ['imaγ-a', 'ямаа'], ['qitad', 'хятад']];

@@ -138,7 +138,7 @@ function Build({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'build_
         <button className="btn ghost" onClick={() => setPicked(picked.slice(0, -1))} disabled={!picked.length}>Буцаах</button>
         <button className="btn" style={{ flex: 1 }} disabled={!picked.length} onClick={() => onResult({ ok: word === ex.trad, msg: word === ex.trad ? undefined : 'Үсгийн дарааллыг дахин хараарай.' })}>Шалгах</button>
       </div>}
-      {locked && <div className="row" style={{ justifyContent: 'center' }}><span className="muted">Зөв нь:</span><Bichig text={ex.trad} size={40} /><Galig text={ex.trad} /></div>}
+      {locked && <div className="row" style={{ justifyContent: 'center' }}><span className="muted">Зөв нь:</span><Bichig text={ex.trad} size={40} /><Galig text={ex.cyrillic} /></div>}
     </div>
   );
 }
@@ -173,7 +173,7 @@ function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_
   }
   return (
     <div className="stack-24">
-      <div className="spread"><h2>«<span translate="no">{ex.cyrillic}</span>» гэж бич</h2><span className="row" style={{ gap: 8 }}><span className="small muted">Жишээ</span><Bichig text={ex.trad} size={40} /><Galig text={ex.trad} /></span></div>
+      <div className="spread"><h2>«<span translate="no">{ex.cyrillic}</span>» гэж бич</h2><span className="row" style={{ gap: 8 }}><span className="small muted">Жишээ</span><Bichig text={ex.trad} size={40} /><Galig text={ex.cyrillic} /></span></div>
       <Viewfinder style={{ height: 320 }}>
         <canvas ref={cv} onPointerDown={down} onPointerMove={move} onPointerUp={up} aria-label="Бичих талбай" style={{ width: '100%', height: '100%', touchAction: 'none', borderRadius: 24, background: 'var(--card)', cursor: 'crosshair' }} />
         {!n && <p className="muted" style={{ position: 'absolute', pointerEvents: 'none' }}>Хуруугаараа дээрээс доош бич</p>}

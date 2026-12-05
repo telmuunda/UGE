@@ -1,7 +1,8 @@
 """Build shared/lexicon.csv, shared/passages.csv, model/SPELLING_CHECK.md.
 trad from @gege-mn/gege-converter (MIT) + hand overrides; MVS-as-suffix-connector -> NNBSP."""
 import re, json, subprocess, csv, os
-ROOT='/home/claude/uge'
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+LEX_DIR=os.path.dirname(__file__)
 NN=' '; MVS='᠎'
 CYR=r"[А-Яа-яЁёӨөҮү]+"
 # romanised -> Unicode for overrides; '-' = NNBSP, '|' = MVS
@@ -19,10 +20,10 @@ OVR={ # cyrillic: classical romanisation (hand-checked)
 }
 def load():
     passages=[]
-    for l in open('passages_src.txt',encoding='utf8'):
+    for l in open(os.path.join(LEX_DIR, 'passages_src.txt'),encoding='utf8'):
         pid,topic,t=l.rstrip('\n').split('|',2); passages.append((pid,topic,t))
     extra=[]
-    for l in open('extra_src.txt',encoding='utf8'):
+    for l in open(os.path.join(LEX_DIR, 'extra_src.txt'),encoding='utf8'):
         u,t=l.strip().split(':',1); extra.append((u,t.split()))
     return passages,extra
 def fix(s):
@@ -63,6 +64,7 @@ def main():
         else:
             trad=' '.join(fix(p['script']) for p in parts); lat=' '.join(p['classical'] for p in parts); prov=','.join(p['prov'] for p in parts)
         trad=bolor(trad)
+        if w in {'бичиг', 'бичгийг', 'бичгээр', 'бичсэн'}: trad=trad.replace('\u1889','ᠭ')
         lex[w]=dict(trad=trad,latin=lat,prov=prov)
     os.makedirs(f'{ROOT}/shared',exist_ok=True)
     with open(f'{ROOT}/shared/lexicon.csv','w',newline='',encoding='utf8') as f:

@@ -9,7 +9,6 @@ import ScriptView from '../components/ScriptView';
 export default function Convert() {
   const [dir, setDir] = useState<'c2t' | 't2c'>(() => (query().get('dir') === 't2c' ? 't2c' : 'c2t'));
   const [text, setText] = useState(() => query().get('t') ?? '');
-  const [galig, setGalig] = useState(true);
   const [busy, setBusy] = useState<number | null>(null);
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState('');
@@ -34,9 +33,6 @@ export default function Convert() {
           <h1>Хөрвүүлэгч</h1>
           <p className="muted">Бичих тусам хөрвөнө. Эхлээд толь бичгээс ({data.converter.size} үг) хайна, олдохгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
         </div>
-        <div className="row">
-          {dir === 'c2t' && <button className="btn ghost sm" aria-pressed={galig} onClick={() => setGalig(!galig)}>{galig ? 'Галигтай' : 'Галиггүй'}</button>}
-        </div>
       </div>
       <div className="conv">
         <section className="card stack" aria-label={srcLabel}>
@@ -44,7 +40,7 @@ export default function Convert() {
             {text && <button className="btn ghost sm" onClick={() => copy(text, 'src')}><Icon.copy />{copied === 'src' ? 'Хуулагдлаа' : 'Хуулах'}</button>}</div>
           <textarea id="src" className="input conv-in" value={text} onChange={(e) => setText(e.target.value)} lang={dir === 'c2t' ? 'mn' : 'mn-Mong'} autoFocus
             style={dir === 't2c' ? { fontFamily: 'var(--font-bichig)', fontSize: 24, lineHeight: '40px' } : { fontSize: 18 }}
-            placeholder={dir === 'c2t' ? 'Энд кириллээр бич. Жишээ нь: Би монгол бичиг сурна.' : 'ᠮᠣᠩᠭᠤᠯ ᠪᠢᠴᠢᢉ'} />
+            placeholder={dir === 'c2t' ? 'Энд кириллээр бич. Жишээ нь: Би монгол бичиг сурна.' : 'ᠮᠣᠩᠭᠤᠯ ᠪᠢᠴᠢᠭ'} />
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <button className="btn quiet sm" onClick={() => setText(dir === 'c2t' ? demoPassage()?.cyrillic ?? '' : demoPassage()?.trad ?? '')}>Жишээ бичвэр</button>
             {dir === 'c2t' && <button className="btn ghost sm" onClick={() => file.current?.click()} disabled={busy !== null}><Icon.camera />Кирилл зурагнаас</button>}
@@ -62,7 +58,7 @@ export default function Convert() {
           </div>
           {dir === 'c2t' ? (
             <div className="scriptbox">
-              {r ? <ScriptView text={r.text} words={r.words} galig={galig} hover={hover} onHover={setHover} /> : <p className="muted" style={{ margin: 'auto', textAlign: 'center', maxWidth: 280 }}>Зүүн талд бичихэд энд босоо бичгээр гарна.</p>}
+              {r ? <ScriptView words={r.words} hover={hover} onHover={setHover} /> : <p className="muted" style={{ margin: 'auto', textAlign: 'center', maxWidth: 280 }}>Зүүн талд бичихэд энд босоо бичгээр гарна.</p>}
             </div>
           ) : (
             <div className="scriptbox" style={{ display: 'block' }}>
