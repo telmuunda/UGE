@@ -126,7 +126,8 @@ function snapPage(colRes: ColResult[], hint: Hint): Column[] {
         if (d / L <= 0.6) {
           const conf = f.raw.conf * Math.max(0.3, 1 - d / L);
           const others = s.candidates.filter((x) => cleanTok(x.trad) !== e.t).slice(0, 2);
-          s = { trad: e.tf, cyrillic: e.c, confidence: conf, candidates: [{ trad: e.tf, cyrillic: e.c, score: +conf.toFixed(3) }, ...others] };
+          const pu = (f.raw.text.match(/[᠂᠃]/g) || []).join(''), pc = pu.replace(/᠂/g, ',').replace(/᠃/g, '.');
+          s = { trad: e.tf + pu, cyrillic: e.c + pc, confidence: conf, candidates: [{ trad: e.tf + pu, cyrillic: e.c + pc, score: +conf.toFixed(3) }, ...others] };
         }
       }
     }
