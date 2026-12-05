@@ -56,7 +56,7 @@ function toImageData(src: HTMLCanvasElement, maxSide: number): ImageData {
   return ctx.getImageData(0, 0, w, h);
 }
 
-export let lastDebug: { mode?: string; ms?: number; layoutMs?: number; raw?: string[][] } = {};
+export let lastDebug: { mode?: string; ms?: number; layoutMs?: number; raw?: string[][]; dens?: number[][] } = {};
 
 export async function recognizePage(photo: HTMLCanvasElement): Promise<PageResult> {
   const t0 = performance.now();
@@ -65,7 +65,7 @@ export async function recognizePage(photo: HTMLCanvasElement): Promise<PageResul
   const ctx = pageImage.getContext('2d')!; const id = ctx.createImageData(r.page.w, r.page.h);
   for (let i = 0; i < r.page.g.length; i++) { const v = r.page.g[i]; id.data[i * 4] = v; id.data[i * 4 + 1] = v; id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
   ctx.putImageData(id, 0, 0);
-  lastDebug = { mode: r.mode, ms: r.ms, layoutMs: r.layoutMs, raw: r.raw };
+  lastDebug = { mode: r.mode, ms: r.ms, layoutMs: r.layoutMs, raw: r.raw, dens: r.dens };
   return { pageImage, columns: r.columns as Column[], trad: r.trad, cyrillic: r.cyrillic, confidence: r.confidence, ms: Math.round(performance.now() - t0) };
 }
 

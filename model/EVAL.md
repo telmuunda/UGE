@@ -15,7 +15,8 @@ How the numbers are measured:
 | word accuracy | 86.3 % (77.7 %) | **88.9 %** (86.6 %) |
 
 - Column segmentation recall (IoU>0.5 in x and y): **95.1 %**.
-- Latency: mean **4.5 s per page**.
+- Latency: mean **4.5 s per page** (7.8 s after the real-photo layout fixes on 2026-12-06: extra binarisation pass and deskew).
+- After the real-photo layout fixes: word accuracy 88.7 % (−0.2 pt), column recall 94.6 %. DEMO pages: 98.9 % lexicon-only, 100 % with the passage prior.
 - Words on these pages are shuffled, so passage alignment never fires and the auto mode gives the same numbers.
 
 ## 2. DEMO passage, synthetic neat/handwriting-like pages (6 pages, 31 words each)
@@ -35,10 +36,17 @@ How the numbers are measured:
 - Latency: 2.3–3.6 s.
 - Figure: `model/eval_figure_sample.png`.
 
-## 4. Real handwriting
-- The only real photo is `1310112525.jpg`: 4 columns of brush calligraphy, no ground-truth transcription. All 4 columns are found, but the recognised text is **essentially unreadable**: a few short lexicon words are snapped by chance, and the rest are nonsense letter strings.
-- No real handwritten student photos were available for testing or fine-tuning; the files in uploads are screenshots. **Real-handwriting accuracy is unknown and probably low.**
-- For the stage demo, the DEMO passage is decoded with the passage prior. Section 2 shows this is near-perfect on neat writing that resembles the training distribution. On messy or brush writing it is not reliable.
+## 4. Real handwriting (first samples, 2026-12-06 ~01:30; 2 writers, 1 DEMO page each, private — not committed)
+| page | columns found | words correct vs DEMO (31 words) | notes |
+|---|---|---|---|
+| Telmuun (grid notebook, pen) | 6 text columns + 2 junk | **≈5 % word accuracy** (lexicon-only). About 8 of 31 words are recognised (монгол?, бол, бичиг, сургуульд, бичдэг, уншиж, бичих, манай), but junk words and insertions cancel most of them in the edit-distance metric. | The scribbled word is correctly flagged `struck`. One false `struck` flag. |
+| Zorigt (sideways, 540×960, hands, thick pen) | 8 of ~7 (some split) | ≈0 % | Columns are slanted; deskew helps only partly. Several false `struck` flags because the pen is thick. |
+| Brush calligraphy 1310112525.jpg | 4/4 | unreadable | — |
+
+- Layout before the fixes found 56–57 "columns" on these pages (grid lines). After the fixes it finds the 6–8 real ones.
+- The fixes: pen-ink contrast gate, a stricter gate when a faint grid explodes the column count, tilt-tolerant grid/edge line removal, a speck filter, a thin-line filter, a solid-blob filter (fingers/binding), global slant deskew, and projection-profile columns.
+- **Not done yet:** fine-tuning on real handwriting and cross-validation between writers, the 3 newer samples (demo-2, randomwords), automatic 0/90/180/270 orientation, and the misspelling test in check mode. The model is still trained on synthetic data only.
+- **Honest summary:** the model reads parts of neat real handwriting, but word accuracy on real pages is far below synthetic. With the DEMO passage hint (the demo screen), alignment can recover more words, but that relies on knowing the text.
 
 ## 5. Single words (`recognizeWord`, 80 synthetic vertical word crops, no hint)
 - The step-7000 model alone scored 85.0 %, worse than step 5000's 92.5 %, so single words now take a different path:

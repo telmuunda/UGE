@@ -40,7 +40,7 @@ try:
                 const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
                 const t = performance.now(); const r = await m.recognizePage(c); const ms = performance.now() - t;
                 return { ms, inner: m.lastDebug.ms, layoutMs: m.lastDebug.layoutMs, mode: m.lastDebug.mode, raw: m.lastDebug.raw,
-                         cols: r.columns.map(c => ({ bbox: c.bbox, words: c.words.map(w => ({ trad: w.trad, cyr: w.cyrillic, conf: w.confidence, bbox: w.bbox })) })),
+                         cols: r.columns.map(c => ({ bbox: c.bbox, words: c.words.map(w => ({ trad: w.trad, cyr: w.cyrillic, conf: w.confidence, bbox: w.bbox, struck: !!w.struck })) })), dens: m.lastDebug.dens,
                          pageImage: withImg ? r.pageImage.toDataURL('image/jpeg', 0.85) : null };
             }''', [f'/@fs{img}', mode, len(res) < 3])
             r['file'] = jf; res.append(r)

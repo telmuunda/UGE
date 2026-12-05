@@ -1,7 +1,7 @@
 // Recognition core: layout -> CRNN (onnxruntime-web) -> CTC decode -> lexicon / passage snapping.
 // Worker-safe: no DOM. Used by worker.ts (preferred) or directly on the main thread (fallback).
 import * as ort from 'onnxruntime-web/wasm';
-import { cropColumn, flatten, removeLines, rgbaToGray, sauvola, segmentColumns, stripToModelInput, wordSegments, type Gray } from './layout';
+import { cropColumn, flatten, rgbaToGray, sauvola, stripToModelInput, wordSegments, layoutPage, type Gray } from './layout';
 import { alignToPassage, decodeColumn, lev, normTrad, snapWord, type Charset, type LexEntry, type RawWord } from './decode';
 import type { Box, Column, Word } from '../types/recognizer';
 
@@ -45,14 +45,13 @@ async function runModel(data: Float32Array, W: number, sess: ort.InferenceSessio
 
 const cleanTok = (s: string) => normTrad(s).replace(/[᠂᠃.,!?]/g, '').trim();
 
-export type ColResult = { bbox: Box; raw: RawWord[]; boxes: Box[] };
+export type ColResult = { bbox: Box; raw: RawWord[]; boxes: Box[]; dens: number[] };
 
 export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: number, hint: Hint) {
   const t0 = performance.now();
   const photo = rgbaToGray(rgba, w, h);
-  const { page, quad } = flatten(photo);
-  const ink = removeLines(sauvola(page), page.w, page.h);
-  const cols = segmentColumns(ink, page.w, page.h);
+  const fl = flatten(photo); let page = fl.page; const quad = fl.quad;
+  const lp = layoutPage(page); page = lp.page; const ink = lp.ink, cols = lp.cols; // grid-aware ink threshold + deskew
   const layoutMs = Math.round(performance.now() - t0);
   const colRes: ColResult[] = [];
   for (const c of cols) {
@@ -60,6 +59,7 @@ export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: n
     const mi = stripToModelInput(cr.strip);
     const { logits, T, C } = await runModel(mi.data, mi.W);
     const raw = decodeColumn(logits, T, C, charset!);
+    mergeSuffixes(raw);
     const segs = wordSegments(ink, page.w, page.h, c, cr.wEff);
     const boxes = raw.map((r) => {
       let ya = cr.ystart + (r.f0 * 4) / mi.scale, yb = cr.ystart + (r.f1 * 4) / mi.scale;
@@ -70,8 +70,8 @@ export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: n
       const x0 = Math.min(xa, xb) - cr.wEff / 2, x1 = Math.max(xa, xb) + cr.wEff / 2;
       return { x: Math.round(x0), y: Math.round(ya), w: Math.round(x1 - x0), h: Math.max(4, Math.round(yb - ya)) };
     });
-    mergeSuffixes(raw);
-    colRes.push({ bbox: { x: c.x0, y: c.y0, w: c.x1 - c.x0, h: c.y1 - c.y0 }, raw, boxes });
+    const dens = boxes.map((b) => inkDensity(ink, page.w, page.h, b));
+    colRes.push({ dens, bbox: { x: c.x0, y: c.y0, w: c.x1 - c.x0, h: c.y1 - c.y0 }, raw, boxes });
   }
   const columns = snapPage(colRes, hint);
   const words = columns.flatMap((c) => c.words);
@@ -79,11 +79,18 @@ export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: n
   return {
     page, quad, columns,
     trad: columns.map((c) => c.trad).join(' '), cyrillic: columns.map((c) => c.cyrillic).join(' '),
-    confidence, ms: Math.round(performance.now() - t0), mode: lastMode, layoutMs, raw: colRes.map((c) => c.raw.map((r) => r.text)),
+    confidence, ms: Math.round(performance.now() - t0), mode: lastMode, layoutMs, raw: colRes.map((c) => c.raw.map((r) => r.text)), dens: colRes.map((c) => c.dens.map((d) => +d.toFixed(3))),
   };
 }
 
 let lastMode = 'lexicon';
+export const STRUCK_DENSITY = 0.16;
+/** fraction of ink pixels inside a word box (scribbled-out words are much denser than writing) */
+function inkDensity(ink: Uint8Array, w: number, h: number, b: Box): number {
+  let n = 0, t = 0;
+  for (let y = Math.max(0, b.y); y < Math.min(h, b.y + b.h); y++) for (let x = Math.max(0, b.x); x < Math.min(w, b.x + b.w); x++) { t++; n += ink[y * w + x]; }
+  return t ? n / t : 0;
+}
 
 const SUFFIXES = new Set(['ᠦ', 'ᠤ', 'ᠢ', 'ᠶᠢ', 'ᠢᠶᠡᠷ', 'ᠢᠶᠠᠷ', 'ᠳᠤ', 'ᠳᠦ', 'ᠲᠤ', 'ᠲᠦ', 'ᠤᠨ', 'ᠦᠨ', 'ᠶᠢᠨ', 'ᠡᠴᠡ', 'ᠠᠴᠠ', 'ᠪᠠᠷ', 'ᠪᠡᠷ', 'ᠪᠠᠨ', 'ᠪᠡᠨ', 'ᠢᠶᠡᠨ', 'ᠢᠶᠠᠨ', 'ᠳᠤᠷ', 'ᠳᠦᠷ', 'ᠲᠠᠢ', 'ᠲᠡᠢ']);
 /** a suffix written detached (NNBSP gap) is often decoded as a separate word: re-attach when the joined form is a lexicon word or the piece is a bare suffix */
@@ -121,6 +128,8 @@ function snapPage(colRes: ColResult[], hint: Hint): Column[] {
   const usePassage = best && (best.p.id === 'hint' ? best.cost < 0.75 : best.cost < 0.45);
   lastMode = usePassage ? `passage:${best!.p.id}` : 'lexicon';
   const prefer = new Set((hint.passage || []).map((t) => cleanTok(t.trad)));
+  const lexSet = new Set(lx.words.map((e) => e.t));
+  const allD = colRes.flatMap((c) => c.dens).filter((d) => d > 0.03).sort((a, b) => a - b), medDens = allD.length ? allD[allD.length >> 1] : 0.1;
   const out: Column[] = colRes.map((c) => ({ bbox: c.bbox, trad: '', cyrillic: '', words: [] as Word[] }));
   flat.forEach((f, k) => {
     let s = snapWord(f.raw.text, f.raw.conf, lx.words, prefer);
@@ -136,9 +145,22 @@ function snapPage(colRes: ColResult[], hint: Hint): Column[] {
         }
       }
     }
-    const col = out[f.ci];
-    col.words.push({ bbox: colRes[f.ci].boxes[f.wi], trad: s.trad, cyrillic: s.cyrillic, confidence: +s.confidence.toFixed(3), candidates: s.candidates });
+    const col = out[f.ci], dens = colRes[f.ci].dens[f.wi];
+    const snapped = lexSet.has(cleanTok(s.trad));
+    // user rule: a scribbled / crossed-out word is NOT converted; it is returned flagged as struck
+    if (dens > Math.max(STRUCK_DENSITY, 1.6 * medDens) && (!snapped || s.confidence < 0.8)) {
+      col.words.push({ bbox: colRes[f.ci].boxes[f.wi], trad: '', cyrillic: '', confidence: 0, candidates: [], struck: true });
+      return;
+    }
+    col.words.push({ bbox: colRes[f.ci].boxes[f.wi], trad: s.trad, cyrillic: s.cyrillic, confidence: +s.confidence.toFixed(3), candidates: s.candidates, ...(snapped || usePassage ? {} : { unknown: true }) });
   });
+  // junk columns (grid remnants, specks): nothing snapped to a known word and nothing struck -> drop
+  for (let i = out.length - 1; i >= 0; i--) {
+    const ws = out[i].words as (Word & { unknown?: boolean })[];
+    const cd = colRes[i].dens.length ? colRes[i].dens.reduce((q, d) => q + d, 0) / colRes[i].dens.length : 0;
+    if (ws.length && ws.every((w) => w.unknown) && (cd < 0.03 || ws.reduce((q, w) => q + w.confidence, 0) / ws.length < 0.45)) out.splice(i, 1);
+  }
+  for (const w of out.flatMap((c) => c.words) as (Word & { unknown?: boolean })[]) delete w.unknown;
   for (const c of out) { c.trad = c.words.map((w) => w.trad).join(' '); c.cyrillic = c.words.map((w) => w.cyrillic).join(' '); }
   return out;
 }

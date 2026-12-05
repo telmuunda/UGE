@@ -197,8 +197,10 @@ export function flatten(g: Gray): { page: Gray; quad: Pt[] | null } {
 }
 
 /** Sauvola binarisation via integral images. ink = 1 */
-export function sauvola(g: Gray, win = 41, k = 0.2, R = 128): Uint8Array {
+export function sauvola(g: Gray, win = 41, k = 0.2, R = 128, ratio = 0.7): Uint8Array {
   const { w, h, d } = g, W1 = w + 1;
+  // pen-ink gate: darker than 62 % of the local paper level (drops faint grid / ruled lines)
+  const bg = boxBlur(maxFilter(d, w, h, 31, 31), w, h, 31);
   const I = new Float64Array(W1 * (h + 1)), I2 = new Float64Array(W1 * (h + 1));
   for (let y = 0; y < h; y++) {
     let s = 0, s2 = 0;
@@ -216,30 +218,38 @@ export function sauvola(g: Gray, win = 41, k = 0.2, R = 128): Uint8Array {
       const s2 = I2[y1 * W1 + x1] - I2[y0 * W1 + x1] - I2[y1 * W1 + x0] + I2[y0 * W1 + x0];
       const m = s / n, sd = Math.sqrt(Math.max(s2 / n - m * m, 0));
       const v = d[y * w + x];
-      out[y * w + x] = v < m * (1 + k * (sd / R - 1)) && v < m - 8 ? 1 : 0;
+      out[y * w + x] = v < m * (1 + k * (sd / R - 1)) && v < m - 8 && v < ratio * bg[y * w + x] ? 1 : 0;
     }
   }
   return out;
 }
 
-/** erase ruled-paper lines from the ink mask: long horizontal runs (> 12% width) and very long vertical runs (> 30% height) */
+/** erase ruled-paper / grid / page-edge lines from the ink mask: long near-horizontal runs (> 12% width) and
+ * very long near-vertical runs (> 30% height). Runs are measured on a mask thickened by +-2 px across the line,
+ * so slightly tilted lines (photos) are caught too. */
 export function removeLines(ink: Uint8Array, w: number, h: number): Uint8Array {
-  const out = ink.slice(), Lh = Math.max(120, Math.round(0.12 * w)), Lv = Math.round(0.3 * h);
+  const out = ink.slice(), Lh = Math.max(120, Math.round(0.12 * w)), Lv = Math.round(0.3 * h), R = 6, RV = 4;
+  // only erase thin structures (a line is <= 5 px thick across); thick pen strokes crossing it survive
+  const lineH = (x: number, y: number) => { if (!ink[y * w + x]) return false; let a = y, b = y; while (a > 0 && ink[(a - 1) * w + x]) a--; while (b < h - 1 && ink[(b + 1) * w + x]) b++; return b - a < 5; };
+  const lineV = (x: number, y: number) => { if (!ink[y * w + x]) return false; let a = x, b = x; while (a > 0 && ink[y * w + a - 1]) a--; while (b < w - 1 && ink[y * w + b + 1]) b++; return b - a < 5; };
+  // horizontal: vertical +-R dilation, then horizontal runs
   for (let y = 0; y < h; y++) {
     let x = 0;
+    const on = (xx: number) => { for (let k = -R; k <= R; k++) { const yy = y + k; if (yy >= 0 && yy < h && ink[yy * w + xx]) return true; } return false; };
     while (x < w) {
-      if (!ink[y * w + x]) { x++; continue; }
-      let e = x; while (e < w && ink[y * w + e]) e++;
-      if (e - x >= Lh) for (let k = x; k < e; k++) out[y * w + k] = 0;
+      if (!on(x)) { x++; continue; }
+      let e = x; while (e < w && on(e)) e++;
+      if (e - x >= Lh) for (let k = x; k < e; k++) { for (let j = -R; j <= R; j++) { const yy = y + j; if (yy >= 0 && yy < h && lineH(k, yy)) out[yy * w + k] = 0; } }
       x = e;
     }
   }
   for (let x = 0; x < w; x++) {
     let y = 0;
+    const on = (yy: number) => { for (let k = -RV; k <= RV; k++) { const xx = x + k; if (xx >= 0 && xx < w && ink[yy * w + xx]) return true; } return false; };
     while (y < h) {
-      if (!ink[y * w + x]) { y++; continue; }
-      let e = y; while (e < h && ink[e * w + x]) e++;
-      if (e - y >= Lv) for (let k = y; k < e; k++) out[k * w + x] = 0;
+      if (!on(y)) { y++; continue; }
+      let e = y; while (e < h && on(e)) e++;
+      if (e - y >= Lv) for (let k = y; k < e; k++) for (let j = -RV; j <= RV; j++) { const xx = x + j; if (xx >= 0 && xx < w && lineV(xx, k)) out[k * w + xx] = 0; }
       y = e;
     }
   }
@@ -248,16 +258,23 @@ export function removeLines(ink: Uint8Array, w: number, h: number): Uint8Array {
 
 type Comp = [number, number, number, number]; // x0,x1,y0,y1
 
-function components(ink: Uint8Array, w: number, h: number, vk: number, hk = 3): Comp[] {
+export function components(ink: Uint8Array, w: number, h: number, vk: number, hk = 3): Comp[] {
   const f = new Float32Array(w * h); for (let i = 0; i < f.length; i++) f[i] = ink[i];
   const dil = maxFilter(f, w, h, hk, vk | 1);
   const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = dil[i] > 0 ? 1 : 0;
-  const { stats } = labelComponents(m, w, h);
+  const { lab, stats } = labelComponents(m, w, h);
+  const raw = new Map<number, number>(); // raw (undilated) ink per component
+  for (let i = 0; i < lab.length; i++) if (ink[i] && lab[i]) raw.set(lab[i], (raw.get(lab[i]) ?? 0) + 1);
   const out: Comp[] = [];
-  for (const s of stats.values()) {
+  for (const [key, s] of stats) {
     const cw = s.x1 - s.x0, ch = s.y1 - s.y0;
     if (s.area < 40 || ch < 8) continue;
-    if (s.x0 <= 2 || s.x1 >= w - 2 || s.y0 <= 2 || s.y1 >= h - 2) { if (cw < 0.02 * w || ch > 0.9 * h) continue; }
+    if (!(globalThis as { NOBLOB?: boolean }).NOBLOB && (raw.get(key) ?? 0) > 0.45 * cw * ch && cw > 0.04 * w && ch > 0.04 * h) continue; // solid blobs: fingers, binding, desk
+    if (cw <= Math.max(7, 0.006 * w) && ch > 4 * cw && ch > 0.05 * h) continue; // thin long lines: grid / ruled paper
+    // touching the border band: binding rings, fingers, desk, page edge (keep long text pieces of tight crops)
+    const bx = Math.round(0.02 * w) + 1, by = Math.round(0.012 * h) + 1;
+    if ((globalThis as { OLDBORDER?: boolean }).OLDBORDER) { if (s.x0 <= 2 || s.x1 >= w - 2 || s.y0 <= 2 || s.y1 >= h - 2) { if (cw < 0.02 * w || ch > 0.9 * h) continue; } }
+    else if (s.x0 <= bx || s.x1 >= w - bx || s.y0 <= by || s.y1 >= h - by) { if (cw < 0.02 * w || ch < 0.1 * h || ch > 0.9 * h) continue; }
     out.push([s.x0, s.x1, s.y0, s.y1]);
   }
   return out;
@@ -268,9 +285,12 @@ export function segmentColumns(ink0: Uint8Array, w: number, h: number): ColBox[]
   // ignore a thin border (page edge / flatten artefacts)
   const ink = ink0.slice(), bx = Math.round(0.015 * w), by = Math.round(0.01 * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < bx || x >= w - bx || y < by || y >= h - by) ink[y * w + x] = 0;
-  const comps = components(ink, w, h, Math.max(9, Math.floor(h / 70)));
+  const tiny = (globalThis as { TINY?: number }).TINY ?? Math.max(8, 0.01 * w); // grid dots / specks
+  const comps = components(ink, w, h, Math.max(9, Math.floor(h / 70))).filter((c) => c[1] - c[0] >= tiny || c[3] - c[2] >= 2.5 * tiny);
   if (!comps.length) return [];
   const widths = comps.map((c) => c[1] - c[0]).sort((a, b) => a - b); const mw = widths[widths.length >> 1];
+  const proj = (globalThis as { NOPROJ?: boolean }).NOPROJ ? null : projectionColumns(comps, w, h, mw);
+  if (proj) return proj;
   const wide = comps.filter((c) => c[1] - c[0] <= 4 * mw); comps.length = 0; comps.push(...wide); // shadows / page edges
   comps.sort((a, b) => (b[3] - b[2]) - (a[3] - a[2]));
   type Ch = { m: Comp[]; a: number; b: number };
@@ -311,6 +331,8 @@ export function segmentColumns(ink0: Uint8Array, w: number, h: number): ColBox[]
     const x0 = Math.min(...m.map((q) => q[0])), x1 = Math.max(...m.map((q) => q[1]));
     const y0 = Math.min(...m.map((q) => q[2])), y1 = Math.max(...m.map((q) => q[3]));
     if (y1 - y0 < h * 0.04 && m.length < 2) continue;
+    const mws = m.map((q) => q[1] - q[0]).sort((a, b) => a - b);
+    if (mws[mws.length >> 1] <= Math.max(7, 0.006 * w)) continue; // chain of thin dashes = grid line
     // final slant: weighted LSQ of member centres, only with >=4 members, clipped to +-0.08 (~4.5 deg)
     let slope = 0;
     if (m.length >= 4) {
@@ -399,4 +421,82 @@ export function wordSegments(ink: Uint8Array, w: number, _h: number, c: ColBox, 
   }
   if (start >= 0) segs.push([start, lastInk + 1]);
   return segs.filter(([a, b]) => b - a >= 4).map(([a, b]) => [a + c.y0, b + c.y0] as [number, number]);
+}
+
+/** dominant column slant (dx/dy) of the ink: maximise the sharpness of the sheared x-profile */
+export function estimateShear(ink: Uint8Array, w: number, h: number, maxDeg = 25): number {
+  // only ink inside text-like components (grid dots / lines would pull the estimate to 0)
+  const tiny = Math.max(8, 0.01 * w), keep = new Uint8Array(w * h);
+  for (const c of components(ink, w, h, Math.max(9, Math.floor(h / 70)))) {
+    if (c[1] - c[0] < tiny && c[3] - c[2] < 2.5 * tiny) continue;
+    for (let y = c[2]; y < c[3]; y++) for (let x = c[0]; x < c[1]; x++) keep[y * w + x] = 1;
+  }
+  const pts: number[] = [];
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (ink[y * w + x] && keep[y * w + x]) pts.push(x, y);
+  if (pts.length < 200) return 0;
+  const score = (s: number) => {
+    const bins = new Float64Array(Math.ceil((w + h) / 4) + 4), off = h;
+    for (let i = 0; i < pts.length; i += 2) bins[((pts[i] - s * (pts[i + 1] - h / 2) + off) / 4) | 0]++;
+    let q = 0; for (const b of bins) q += b * b; return q;
+  };
+  let best = 0, bs = score(0);
+  for (let d = -maxDeg; d <= maxDeg; d += 1.5) { const s = Math.tan((d * Math.PI) / 180), v = score(s); if (v > bs) { bs = v; best = s; } }
+  for (let s = best - 0.03; s <= best + 0.03; s += 0.005) { const v = score(s); if (v > bs) { bs = v; best = s; } }
+  return best;
+}
+
+/** shear so columns with slant s become vertical: out(x,y) = in(x + s*(y - h/2), y) */
+export function shearGray(g: Gray, s: number): Gray {
+  const out = new Float32Array(g.w * g.h);
+  for (let y = 0; y < g.h; y++) { const dx = s * (y - g.h / 2); for (let x = 0; x < g.w; x++) out[y * g.w + x] = bilinear(g, x + dx, y); }
+  return { w: g.w, h: g.h, d: out };
+}
+
+
+/** projection-profile column split (pages already deskewed): x-profile of component boxes weighted by height,
+ * split at deep valleys. Returns null when the profile has no clear column structure (then chaining is used). */
+function projectionColumns(comps: Comp[], w: number, _h: number, mw: number): ColBox[] | null {
+  const p = new Float64Array(w);
+  for (const c of comps) { const hh = c[3] - c[2]; for (let x = c[0]; x < c[1]; x++) p[x] += hh; }
+  const k = Math.max(3, Math.round(0.25 * mw)) | 1, r = k >> 1, sm = new Float64Array(w);
+  for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += p[Math.min(w - 1, Math.max(0, x + i))]; sm[x] = s / k; }
+  let mx = 0; for (const v of sm) mx = Math.max(mx, v);
+  if (mx <= 0) return null;
+  // bands = maximal runs where sm > thr
+  const thr = 0.06 * mx, bands: [number, number][] = [];
+  for (let x = 0; x < w;) { if (sm[x] <= thr) { x++; continue; } let e = x; while (e < w && sm[e] > thr) e++; bands.push([x, e]); x = e; }
+  if (bands.length < 2) return null;
+  // a band much wider than typical means columns touch/slant -> let the chaining handle it
+  const bw = bands.map(([a, b]) => b - a).sort((a, b) => a - b), med = bw[bw.length >> 1];
+  if (bands.some(([a, b]) => (b - a > 2.6 * med && b - a > 2 * mw) || b - a > 2.4 * mw)) return null;
+  const out: ColBox[] = [];
+  for (const [a, b] of bands) {
+    const m = comps.filter((c) => { const cx = (c[0] + c[1]) / 2; return cx >= a && cx < b; });
+    if (!m.length) continue;
+    const x0 = Math.min(...m.map((q) => q[0])), x1 = Math.max(...m.map((q) => q[1])), y0 = Math.min(...m.map((q) => q[2])), y1 = Math.max(...m.map((q) => q[3]));
+    const mws = m.map((q) => q[1] - q[0]).sort((u, v) => u - v);
+    if (mws[mws.length >> 1] <= Math.max(7, 0.006 * w)) continue;
+    let slope = 0;
+    if (m.length >= 4) {
+      let sw = 0, sy = 0, sx = 0; for (const q of m) { const wt = q[3] - q[2]; sw += wt; sy += wt * (q[2] + q[3]) / 2; sx += wt * (q[0] + q[1]) / 2; }
+      const ym = sy / sw, xm = sx / sw; let num = 0, den = 0;
+      for (const q of m) { const wt = q[3] - q[2], dy = (q[2] + q[3]) / 2 - ym; num += wt * dy * ((q[0] + q[1]) / 2 - xm); den += wt * dy * dy; }
+      slope = den > 0 ? Math.max(-0.08, Math.min(0.08, num / den)) : 0;
+    }
+    out.push({ x0, x1, y0, y1, slope });
+  }
+  if (!out.length) return null;
+  const lens = out.map((c) => c.y1 - c.y0).sort((u, v) => u - v), ml = lens[lens.length >> 1];
+  return out.filter((c) => c.y1 - c.y0 >= 0.12 * ml);
+}
+
+/** binarise + segment with two ink thresholds; the strict one (0.6) wins when the loose one (0.7) explodes into
+ * many extra "columns" (faint grid / ruled lines on real notebook paper). */
+export function layoutPage(page: Gray): { ink: Uint8Array; cols: ColBox[]; shear: number; page: Gray } {
+  const run = (pg: Gray, r: number) => { const ink = removeLines(sauvola(pg, 41, 0.2, 128, r), pg.w, pg.h); return { ink, cols: segmentColumns(ink, pg.w, pg.h) }; };
+  let r = 0.7, best = run(page, r);
+  if (best.cols.length > 16) { const b = run(page, 0.6); if (best.cols.length > 1.8 * Math.max(1, b.cols.length)) { best = b; r = 0.6; } } // faint grid exploded into "columns"
+  const shear = estimateShear(best.ink, page.w, page.h);
+  if (Math.abs(shear) > 0.04) { page = shearGray(page, shear); best = run(page, r); }
+  return { ink: best.ink, cols: best.cols, shear, page };
 }
