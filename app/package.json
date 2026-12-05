@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "predev": "node scripts/copy-data.mjs",
     "prebuild": "node scripts/copy-data.mjs",
-    "shots": "node scripts/shots.mjs",
+    "shots": "node scripts/webshots.mjs",
     "i18n": "tsx scripts/i18n-gen.ts"
   },
   "dependencies": {
