@@ -41,9 +41,12 @@ How the numbers are measured:
 - For the stage demo, the DEMO passage is decoded with the passage prior. Section 2 shows this is near-perfect on neat writing that resembles the training distribution. On messy or brush writing it is not reliable.
 
 ## 5. Single words (`recognizeWord`, 80 synthetic vertical word crops, no hint)
-- Lexicon-snapped script: 85.0 %. Cyrillic: 83.8 %.
-- This is **worse than step 5000** (92.5 % / 91.3 %), a regression on isolated word crops that are rendered larger than in training.
-- Median 27 ms per word.
+- The step-7000 model alone scored 85.0 %, worse than step 5000's 92.5 %, so single words now take a different path:
+  - they use the step-5000 model (`rec_word.onnx`, 3 MB);
+  - each crop is tried at 3 margins around the ink (4 / 12 / 25 %), and the most confident lexicon snap wins.
+- Result: **95.0 %** script, 93.8 % Cyrillic. Median 68 ms per word.
+- An ensemble of both models scored lower (93.8 %), so it is not used.
+- Page decoding still uses step 7000; page and DEMO numbers above are unchanged.
 
 ## Synthetic validation during training (greedy, no lexicon, line crops)
 - step 1000: CER 15.2 %

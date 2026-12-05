@@ -11,6 +11,7 @@ type PassageJ = { id: string; words: LexEntry[] };
 type LexJ = { words: LexEntry[]; passages: PassageJ[] };
 
 let session: ort.InferenceSession | null = null;
+let wordSession: ort.InferenceSession | null = null; // step-5000 model: better on isolated word crops (EVAL.md §5)
 let charset: Charset | null = null;
 let lexicon: LexJ | null = null;
 let ready: Promise<void> | null = null;
@@ -27,13 +28,17 @@ export function init(baseUrl: string): Promise<void> {
     ]);
     charset = cs; lexicon = lx;
     session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    try {
+      const wm = await fetch(baseUrl + 'rec_word.onnx').then((r) => (r.ok ? r.arrayBuffer() : null));
+      if (wm) wordSession = await ort.InferenceSession.create(new Uint8Array(wm), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    } catch { wordSession = null; }
   })();
   ready.catch(() => { ready = null; });
   return ready;
 }
 
-async function runModel(data: Float32Array, W: number): Promise<{ logits: Float32Array; T: number; C: number }> {
-  const out = await session!.run({ image: new ort.Tensor('float32', data, [1, 1, 64, W]) });
+async function runModel(data: Float32Array, W: number, sess: ort.InferenceSession = session!): Promise<{ logits: Float32Array; T: number; C: number }> {
+  const out = await sess.run({ image: new ort.Tensor('float32', data, [1, 1, 64, W]) });
   const l = out.logits; const [T, , C] = l.dims as number[];
   return { logits: l.data as Float32Array, T, C };
 }
@@ -146,19 +151,28 @@ export async function recognizeWordCore(rgba: Uint8ClampedArray, w: number, h: n
   let x0 = w, x1 = 0, y0 = h, y1 = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ink[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
-  const m = Math.round(0.08 * Math.max(x1 - x0, 10));
-  x0 = Math.max(0, x0 - m); x1 = Math.min(w - 1, x1 + m); y0 = Math.max(0, y0 - m); y1 = Math.min(h - 1, y1 + m);
-  const sw = x1 - x0 + 1, sh = y1 - y0 + 1, d = new Float32Array(sw * sh);
-  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) d[y * sw + x] = g.d[(y + y0) * w + x + x0];
-  const mi = stripToModelInput({ w: sw, h: sh, d });
-  const { logits, T, C } = await runModel(mi.data, mi.W);
-  const raw = decodeColumn(logits, T, C, charset!);
-  const text = raw.map((r) => r.text).join(' ').trim();
-  const conf = raw.length ? raw.reduce((s, r) => s + r.conf, 0) / raw.length : 0;
+  // test-time variants: several margins around the ink (single crops are framed differently from page columns); keep the most confident snap
   const lex = lexicon!.words.slice();
   const prefer = new Set<string>();
   if (hint.word) { const t = cleanTok(hint.word.trad); prefer.add(t); if (!lex.some((e) => e.t === t)) lex.push({ t, tf: hint.word.trad, c: hint.word.cyrillic }); }
-  const s = snapWord(text.replace(/ /g, ''), conf, lex, prefer);
-  const word: Word = { bbox: { x: x0, y: y0, w: sw, h: sh }, trad: s.trad, cyrillic: s.cyrillic, confidence: +s.confidence.toFixed(3), candidates: s.candidates };
+  const ix0 = x0, ix1 = x1, iy0 = y0, iy1 = y1;
+  let best: { s: ReturnType<typeof snapWord>; text: string; box: Box } | null = null;
+  for (const mf of [0.04, 0.12, 0.25]) {
+    const m = Math.round(mf * Math.max(ix1 - ix0, 10));
+    const a0 = Math.max(0, ix0 - m), a1 = Math.min(w - 1, ix1 + m), b0 = Math.max(0, iy0 - m), b1 = Math.min(h - 1, iy1 + m);
+    const sw = a1 - a0 + 1, sh = b1 - b0 + 1, d = new Float32Array(sw * sh);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) d[y * sw + x] = g.d[(y + b0) * w + x + a0];
+    const mi = stripToModelInput({ w: sw, h: sh, d });
+    for (const sess of [wordSession ?? session!]) {
+      const { logits, T, C } = await runModel(mi.data, mi.W, sess);
+      const raw = decodeColumn(logits, T, C, charset!);
+      const text = raw.map((r) => r.text).join(' ').trim();
+      const conf = raw.length ? raw.reduce((q, r) => q + r.conf, 0) / raw.length : 0;
+      const s = snapWord(text.replace(/ /g, '\u202f'), conf, lex, prefer);
+      if (!best || s.confidence > best.s.confidence) best = { s, text, box: { x: a0, y: b0, w: sw, h: sh } };
+    }
+  }
+  const s = best!.s, text = best!.text;
+  const word: Word = { bbox: best!.box, trad: s.trad, cyrillic: s.cyrillic, confidence: +s.confidence.toFixed(3), candidates: s.candidates };
   return { word, raw: text };
 }
