@@ -61,6 +61,12 @@ const S = {
   ins: (w) => (w.end === 'V' ? (w.back ? 'ᠪᠠᠷ' : 'ᠪᠡᠷ') : w.back ? 'ᠢᠶᠠᠷ' : 'ᠢᠶᠡᠷ'),
   com: (w) => (w.back ? 'ᠲᠠᠢ' : 'ᠲᠡᠢ'),
 };
+// Ерөнхийлөн хамаатуулах (textbook XIX): ᠪᠠᠨ/ᠪᠡᠨ after a vowel, ᠢᠶᠠᠨ/ᠢᠶᠡᠨ after a consonant, written apart.
+const POSS = (w) => (w.end === 'V' ? (w.back ? 'ᠪᠠᠨ' : 'ᠪᠡᠨ') : w.back ? 'ᠢᠶᠠᠨ' : 'ᠢᠶᠡᠨ');
+const possForm = (w) => w.t + '\u202F' + POSS(w);
+const possQ = (w) => ({ type: 'suffix_choice', word: w.c, stemTrad: w.t, answer: POSS(w), options: shuffle(['ᠪᠠᠨ', 'ᠪᠡᠨ', 'ᠢᠶᠠᠨ', 'ᠢᠶᠡᠨ']),
+  q: `«${w.c}» + ерөнхийлөн хамаатуулах (-аа, -ээ, -оо, -өө). Аль нөхцөлийг залгах вэ?`,
+  tip: 'Ерөнхийлөн хамаатуулах: эгшгээр төгссөн үгэнд ᠪᠠᠨ/ᠪᠡᠨ, гийгүүлэгчээр төгссөн үгэнд ᠢᠶᠠᠨ/ᠢᠶᠡᠨ. Үгээс тусад нь бичнэ.' });
 const NAME = { gen: 'Харьяалах', acc: 'Заах', dat: 'Өгөх-орших', abl: 'Гарах', ins: 'Үйлдэх', com: 'Хамтрах' };
 const ENDING = { gen: '-ын, -ийн, -ы, -ий', acc: '-ыг, -ийг, -г', dat: '-д, -т', abl: '-аас, -ээс, -оос, -өөс', ins: '-аар, -ээр, -оор, -өөр', com: '-тай, -тэй, -той' };
 // Options never offer both of ᠤ/ᠦ forms (they look the same after the narrow space): use the word's own harmony.
@@ -122,6 +128,11 @@ const unit = {
     { id: 'd1l2', title: 'Заах, өгөх-орших тийн', exercises: [ruleCard('acc'), intro('acc', EX.acc[1]), ...qs('acc', 4), ruleCard('dat'), intro('dat', EX.dat[1]), intro('dat', EX.dat[2]), ...qs('dat', 5)] },
     { id: 'd1l3', title: 'Гарах, үйлдэх, хамтрах тийн', exercises: [ruleCard('abl'), intro('abl', EX.abl[1]), ...qs('abl', 3), ruleCard('ins'), intro('ins', EX.ins[1]), intro('ins', EX.ins[2]), ...qs('ins', 4), ruleCard('com'), intro('com', EX.com[1]), ...qs('com', 3)] },
     { id: 'd1l4', title: 'Тийг таних', exercises: shuffle([...Object.keys(NAME).map(caseName), spacing(EX.dat[1], 'dat'), spacing(EX.abl[1], 'abl'), spacing(EX.ins[2], 'ins')]) },
+    { id: 'd1l5', title: 'Ерөнхийлөн хамаатуулах', exercises: [
+      { type: 'intro', trad: possForm(need('ном')), cyrillic: 'ном → номоо', tip: 'Ерөнхийлөн хамаатуулах нөхцөл: гийгүүлэгчээр төгссөн үгэнд ᠢᠶᠠᠨ/ᠢᠶᠡᠨ. Тийн ялгалын нөхцөлийн адил тусад нь бичнэ.' },
+      { type: 'intro', trad: possForm({ c: 'ээж', t: 'ᠡᠵᠢ', end: 'V', back: false }), cyrillic: 'ээж → ээжээ', tip: 'Эгшгээр төгссөн үгэнд ᠪᠠᠨ/ᠪᠡᠨ. «Ээж» монгол бичигт ᠡᠵᠢ гэж эгшгээр төгсдөг.' },
+      { type: 'intro', trad: possForm(need('гэр')), cyrillic: 'гэр → гэрээ', tip: 'Эм үгэнд ᠢᠶᠡᠨ, ᠪᠡᠨ.' },
+      ...shuffle([...shuffle(words.filter((w) => w.end === 'V')).slice(0, 4), ...shuffle(words.filter((w) => w.end !== 'V')).slice(0, 4)]).map(possQ)] },
     { id: 'd1q', title: 'Шалгах цэг', kind: 'quiz', pass: 0.8, exercises: shuffle([...qs('gen', 2), ...qs('acc', 1), ...qs('dat', 2), ...qs('abl', 1), ...qs('ins', 2), ...qs('com', 1), caseName(pick(Object.keys(NAME), 1)[0])]) },
   ],
 };

@@ -464,3 +464,4 @@ if (args.includes('--report')) {
 // Grammar unit (тийн ялгал) is generated separately and inserted after u16.
 await import('./gen-durem.mjs');
 await import('./gen-durem-gedes.mjs');
+await import('./gen-durem-more.mjs');
