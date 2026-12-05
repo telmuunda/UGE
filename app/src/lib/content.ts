@@ -55,6 +55,9 @@ export function unitUnlocked(ui: number, done: string[], demo = false): boolean 
 }
 export const nextLesson = (done: string[]) => ALL.find((l) => !done.includes(l.id)) ?? ALL[ALL.length - 1];
 export function previewGlyph(l: LessonT): string {
+  // A lesson that opens with a whole sentence shows «өгүүлбэр», not the sentence itself (too long for the card).
+  const first = l.exercises[0];
+  if (first?.type === 'intro' && /[.?!]$/.test(first.cyrillic.trim()) && first.trad.trim().split(/\s+/).length > 2) return 'ᠥᢉᠦᠯᠡᠪᠦᠷᠢ';
   for (const e of l.exercises) {
     if (e.type === 'pick_cyrillic' || e.type === 'pick_script') return /[ᠠ-ᢪ᠐-᠙]/.test(e.prompt) ? e.prompt : (e.type === 'pick_script' ? e.answer : e.prompt);
     if (e.type === 'build_word' || e.type === 'write_canvas' || e.type === 'intro' || e.type === 'type_cyrillic' || e.type === 'old_to_modern') return e.trad;
