@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { loadData } from './lib/data';
 import { useRoute } from './lib/router';
 import { setState, useStore } from './lib/store';
 import { Icon } from './components/ui';
 import { Lockup } from './components/Brand';
+import RouteErrorBoundary from './components/RouteErrorBoundary';
 import { setLang, useLang, t } from './i18n';
 import { CookieConsent } from './components/CookieControls';
-import Landing from './screens/Landing';
-import Learn from './screens/Learn';
-import Lesson from './screens/Lesson';
-import Scan from './screens/Scan';
-import Convert from './screens/Convert';
-import Leaders from './screens/Leaders';
-import Profile from './screens/Profile';
 import CookiePolicy from './screens/CookiePolicy';
+
+const Landing = lazy(() => import('./screens/Landing'));
+const Learn = lazy(() => import('./screens/Learn'));
+const Lesson = lazy(() => import('./screens/Lesson'));
+const Scan = lazy(() => import('./screens/Scan'));
+const Convert = lazy(() => import('./screens/Convert'));
+const Leaders = lazy(() => import('./screens/Leaders'));
+const Profile = lazy(() => import('./screens/Profile'));
 
 const NAV = [
   { id: 'scan', label: 'Унших', icon: Icon.read },
@@ -65,9 +67,9 @@ export default function App() {
   const screen = route[0] === 'app' ? route[1] ?? 'scan' : route[0] === 'cookies' ? 'cookies' : '';
   useEffect(() => { document.title = screen ? `${t(TITLES[screen] ?? 'ҮГЭ')} · ҮГЭ` : 'ҮГЭ — ' + t('Бич. Уншуул. Сур.'); }, [screen, lang]);
   if (!ready) return null;
-  if (screen === 'cookies') return <><CookiePolicy /><CookieConsent /></>;
-  if (!screen) return <><Landing /><CookieConsent /></>;
-  if (screen === 'lesson') return <><Lesson key={route[2]} id={route[2]} /><CookieConsent /></>;
+  if (screen === 'cookies') return <><RouteErrorBoundary key={route.join('/')}><CookiePolicy /></RouteErrorBoundary><CookieConsent /></>;
+  if (!screen) return <><RouteErrorBoundary key={route.join('/') || 'landing'}><Suspense fallback={<p role="status">Хуудас ачаалж байна…</p>}><Landing /></Suspense></RouteErrorBoundary><CookieConsent /></>;
+  if (screen === 'lesson') return <><RouteErrorBoundary key={route.join('/')}><Suspense fallback={<p role="status">Хичээл ачаалж байна…</p>}><Lesson key={route[2]} id={route[2]} /></Suspense></RouteErrorBoundary><CookieConsent /></>;
   const page = { scan: <Scan />, convert: <Convert />, learn: <Learn />, leaders: <Leaders />, profile: <Profile /> }[screen] ?? <Scan />;
   const link = (n: (typeof NAV)[number]) => (
     <a key={n.id} href={'#/app/' + n.id} className="navbtn vfh" aria-current={screen === n.id ? 'page' : undefined}><n.icon />{n.label}</a>
@@ -96,7 +98,11 @@ export default function App() {
           <LangToggle className="sm" />
           <ThemeToggle />
         </header>
-        <main id="main" className="page vflow" tabIndex={-1}>{page}</main>
+        <main id="main" className="page vflow" tabIndex={-1}>
+          <RouteErrorBoundary key={route.join('/')}>
+            <Suspense fallback={<p role="status">Хуудас ачаалж байна…</p>}>{page}</Suspense>
+          </RouteErrorBoundary>
+        </main>
       </div>
       <nav className="bottomnav" aria-label="Цэс">{NAV.map(link)}</nav>
     </div>

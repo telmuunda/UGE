@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { recognizePage, type PageResult, type Word } from '../recognizer';
+import { RECOGNIZER_KIND, recognizePage, type PageResult, type Word } from '../recognizer';
 import { setMockHint } from '../recognizer/mock';
 import { fileToCanvas, urlToCanvas, videoToCanvas } from '../lib/image';
-import { data, demoPassage, passageById, passageTokens } from '../lib/data';
+import { data, demoPassage, loadConverter, passageById, passageTokens } from '../lib/data';
 import { constrainPage, diffWords } from '../lib/diff';
 import { useStore } from '../lib/store';
 import { Bichig, Galig, Icon, MockBadge, Viewfinder, readability } from './ui';
@@ -47,12 +47,13 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
   const [hov, setHov] = useState<number | undefined>();
   const [step, setStep] = useState(0);
   const [err, setErr] = useState('');
+  const [converterReady, setConverterReady] = useState(!!data.converter);
   const [drag, setDrag] = useState(false);
   const [pid, setPid] = useState(() => passageId ?? demoPassage()?.id ?? '');
   const file = useRef<HTMLInputElement>(null);
   const cam = useCamera(phase === 'camera');
   const passage = mode === 'check' ? passageById(pid) : demoPassage();
-  const toks = useMemo(() => passageTokens(passage), [passage]);
+  const toks = useMemo(() => converterReady ? passageTokens(passage) : [], [passage, converterReady]);
   const words = res?.columns.flatMap((c) => c.words) ?? [];
   const colOf = useMemo(() => { const m: number[] = []; res?.columns.forEach((c, ci) => c.words.forEach(() => m.push(ci))); return m; }, [res]);
   const ops = res && mode === 'check' ? diffWords(toks.map((t) => t.cyrillic), words.map((w) => w.cyrillic)) : [];
@@ -108,6 +109,15 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
   const expected = selOp && selOp.kind !== 'ok' && selOp.expected ? toks.find((t) => t.cyrillic === selOp.expected!.toLowerCase()) : undefined;
   const lowCount = words.filter((w) => w.confidence < 0.6).length;
   const compact = variant === 'landing';
+  useEffect(() => {
+    if (converterReady) return;
+    let active = true;
+    loadConverter().then(() => { if (active) setConverterReady(true); }).catch((e: unknown) => {
+      console.error(e);
+      if (active) setErr('Толь бичгийг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.');
+    });
+    return () => { active = false; };
+  }, [converterReady]);
 
   const stage = (
     <div className={'stage' + (drag ? ' drag' : '')}
@@ -205,7 +215,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
             <li>Үг дээр очиход хоёр талд зэрэг тодорно. Дарвал босоо бичиг, кирилл уншлага, өөр хувилбарууд нь гарна.</li>
           </ol>
         </div>
-        <MockBadge />
+        <MockBadge kind={RECOGNIZER_KIND} />
       </section>
     );
   } else {
@@ -218,7 +228,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
           <h2>{mode === 'check' ? 'Дүн' : 'Кирилл'}</h2>
           <span className="chip line">{mode === 'check' ? `${okCount}/${toks.length} үг таарлаа` : `${words.length} үг`}</span>
         </div>
-        <MockBadge />
+        <MockBadge kind={RECOGNIZER_KIND} />
         <p className="wordline" aria-label="Кирилл бичвэр" translate="no">
           {words.map((w, i) => {
             const op = ops.find((o) => o.gotIndex === i);
@@ -248,7 +258,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
             </div>
             <div className="stack" style={{ gap: 8 }}>
               <p translate="no" style={{ font: '800 30px/36px var(--font-display)' }}>{selWord.cyrillic || '—'}</p>
-              <p className="small">Уншигдах байдал: <b className={selWord.confidence < 0.6 ? 'ember' : ''}>{readability(selWord.confidence)}</b> <span className="muted">(тооцоо)</span></p>
+              <p className="small">Уншигдах байдал: <b className={selWord.confidence < 0.6 ? 'ember' : ''}>{readability(selWord.confidence, RECOGNIZER_KIND)}</b> <span className="muted">(тооцоо)</span></p>
               {expected && <p className="small">Энд «<b translate="no">{expected.cyrillic}</b>» байх ёстой.</p>}
               <div className="stack" style={{ gap: 2 }}>
                 <p className="small muted">Магадгүй:</p>
@@ -263,5 +273,6 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
       </section>
     );
   }
+  if (!converterReady) return <p className={err ? 'ember label' : 'small muted'} role={err ? 'alert' : 'status'}>{err || 'Толь бичгийг ачаалж байна…'}</p>;
   return <div className="ws">{stage}{panel}</div>;
 }

@@ -1,16 +1,30 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useStore } from '../lib/store';
-import { data } from '../lib/data';
 import { UNITS, nextLesson, previewGlyph } from '../lib/content';
-import { RECOGNIZER_KIND } from '../recognizer';
 import { Bichig, Icon, Margin, Viewfinder } from '../components/ui';
 import { Lockup } from '../components/Brand';
-import ScanWorkspace from '../components/ScanWorkspace';
-import ScriptView from '../components/ScriptView';
-import { DayGrid } from './Learn';
+import DayGrid from '../components/DayGrid';
 import { ThemeToggle, LangToggle, useInstall } from '../App';
 
+const LandingScanWorkspace = lazy(() => import('../components/ScanWorkspace'));
+const LandingConverterTeaser = lazy(() => import('./ConverterTeaser'));
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+
+function Deferred({ children, minHeight }: { children: ReactNode; minHeight: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(() => !('IntersectionObserver' in window));
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    }, { rootMargin: '240px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} style={{ minHeight }}>{visible ? children : null}</div>;
+}
 
 function Signature() {
   const sig = useRef<HTMLDivElement>(null), word = useRef<HTMLDivElement>(null);
@@ -32,26 +46,6 @@ function Signature() {
       </div>
       <div className="frame" aria-hidden="true"><i className="tl" /><i className="tr" /><i className="br" /><i className="bl" /></div>
       <div className="out" aria-hidden="true">монгол бичиг</div>
-    </div>
-  );
-}
-
-function ConverterTeaser() {
-  const [t, setT] = useState('Монгол бичиг бол манай үндэсний бичиг');
-  const r = t.trim() ? data.converter.cyrToTrad(t) : null;
-  return (
-    <div className="convteaser">
-      <div className="card stack" style={{ background: 'var(--mist)' }}>
-        <label className="label" htmlFor="teaser">Кириллээр бич</label>
-        <textarea id="teaser" className="input" value={t} onChange={(e) => setT(e.target.value)} style={{ minHeight: 120, fontSize: 18 }} />
-        <div className="row" style={{ flexWrap: 'wrap' }}>
-          {r && (r.draft ? <span className="badge-draft" title="Зарим үгийг дүрмээр хөрвүүлсэн">ноорог</span> : <span className="chip line">толь бичгээс</span>)}
-          <a className="btn quiet sm" href={'#/app/convert?t=' + encodeURIComponent(t)}>Хөрвүүлэгчид нээх</a>
-        </div>
-      </div>
-      <div className="scriptbox" style={{ background: 'var(--mist)', minHeight: 280 }} aria-live="polite">
-        {r ? <ScriptView words={r.words} size={36} height={224} /> : <p className="muted" style={{ margin: 'auto' }}>Бичихэд энд босоо гарна.</p>}
-      </div>
     </div>
   );
 }
@@ -143,10 +137,8 @@ export default function Landing() {
           <Margin cyr="унших" />
           <div>
             <h2 id="demoh" className="sech">Туршаад үз</h2>
-            <p className="secp">{RECOGNIZER_KIND === 'mock'
-              ? 'Жишээ хуудсаар эсвэл өөрийн зургаар үр дүн ямар харагдахыг үз. Одоогоор үзүүлэн горимд ажиллаж байгаа тул бичвэрийг жинхэнэ загвар уншаагүй.'
-              : 'Жишээ хуудсыг уншуул, эсвэл өөрийн зургаа чирж тавь. Зураг чинь төхөөрөмжөөс гарахгүй.'}</p>
-            <div className="demo-shell"><ScanWorkspace variant="landing" /></div>
+            <p className="secp">Жишээ хуудсаар эсвэл өөрийн зургаар үр дүн ямар харагдахыг үз. Зураг чинь төхөөрөмжөөс гарахгүй.</p>
+            <div className="demo-shell"><Deferred minHeight={380}><Suspense fallback={<p className="small muted" role="status">Уншигчийг ачаалж байна…</p>}><LandingScanWorkspace variant="landing" /></Suspense></Deferred></div>
             <p style={{ marginTop: 20 }}><a className="btn ghost" href="#/app/scan">Бүтэн ажлын талбарт нээх</a></p>
           </div>
         </div>
@@ -158,7 +150,7 @@ export default function Landing() {
           <div>
             <h2 id="convh" className="sech">Кириллээр бич, монгол бичгээр хар.</h2>
             <p className="secp">Толь бичигт байхгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
-            <ConverterTeaser />
+            <Deferred minHeight={280}><Suspense fallback={<p className="small muted" role="status">Хөрвүүлэгчийг ачаалж байна…</p>}><LandingConverterTeaser /></Suspense></Deferred>
           </div>
         </div>
       </section>
