@@ -46,6 +46,12 @@ function LessonRun({ id, onRetry }: { id: string; onRetry: () => void }) {
     if (left <= 0) { finish(right); return; }
     const t = setTimeout(() => setLeft((x) => x - 1), 1000); return () => clearTimeout(t);
   });
+  // Correct answer: move on by itself after 3 s (the button still works straight away).
+  const nextRef = useRef<(r: Res | null) => void>(() => {});
+  useEffect(() => {
+    if (!res?.ok || done) return;
+    const t = setTimeout(() => nextRef.current(res), 3000); return () => clearTimeout(t);
+  }, [res, done]);
   if (!lesson) return <div className="main"><p>Хичээл олдсонгүй.</p><button className="btn" onClick={() => go('app/learn')}>Хичээл рүү буцах</button></div>;
   const ex = lesson.exercises[queue[pos]];
   const next = (r: Res | null = res) => {
@@ -54,6 +60,7 @@ function LessonRun({ id, onRetry }: { id: string; onRetry: () => void }) {
     setRes(null);
     if (pos + 1 >= q.length) finish(right); else setPos(pos + 1);
   };
+  nextRef.current = next;
   const onResult = (r: Res) => {
     if (r.silent) { next(null); return; }
     setRes(r); if (!r.ok) setMisses((m) => m + 1); else if (quiz) setRight((n) => n + 1);
@@ -79,7 +86,7 @@ function LessonRun({ id, onRetry }: { id: string; onRetry: () => void }) {
             {res.msg && <p>{res.msg}</p>}
             {!res.ok && res.answer && <p>Зөв хариулт: <b translate="no">{res.answer}</b>.{quiz ? '' : ' Энэ дасгал дахиад нэг гарна.'}</p>}
             {tip && <p className="small">{tip}</p>}
-            <button className="btn block" onClick={() => next()} autoFocus>Үргэлжлүүлэх</button>
+            <button className={'btn block' + (res.ok ? ' autonext' : '')} onClick={() => next()} autoFocus>Үргэлжлүүлэх</button>
           </div>
         ) : null}
       </main>

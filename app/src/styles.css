@@ -397,3 +397,8 @@ html.mong .vflow input:not([type=checkbox]):not([type=radio]):not([type=range]),
   .langtog > [aria-hidden]{display:none}
   .apptop .chip{padding-inline:8px}
 }
+
+/* lesson: correct answer auto-continues after 3 s; a bar fills the button meanwhile */
+.btn.autonext{position:relative;overflow:hidden}
+.btn.autonext::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.18;transform-origin:left;animation:autonext 3s linear forwards;pointer-events:none}
+@keyframes autonext{from{transform:scaleX(0)}to{transform:scaleX(1)}}

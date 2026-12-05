@@ -17,7 +17,29 @@ export type Exercise = Meta & (
 );
 export type LessonT = { id: string; title: string; kind?: 'quiz' | 'exam'; pass?: number; timer?: number; exercises: Exercise[] };
 export type Unit = { id: string; level: 1 | 2 | 3; kind?: 'exam'; title: string; subtitle: string; lessons: LessonT[] };
-export const UNITS = units as unknown as Unit[];
+/** In the traditional script о/у and ө/ү are written the same, so a choice must never offer both of a pair. */
+const cyrKey = (t: string) => t.toLowerCase().replace(/у/g, 'о').replace(/ү/g, 'ө');
+const scriptKey = (t: string) => t.replace(/[\u180B-\u180F]/g, '').replace(/ᠤ/g, 'ᠣ').replace(/ᠦ/g, 'ᠥ');
+function distinctOptions(answer: string, options: string[], pool: string[], key: (t: string) => string): string[] {
+  const seen = new Set([key(answer)]); const out = options.filter((o) => o === answer || (!seen.has(key(o)) && seen.add(key(o))));
+  for (const c of pool) { if (out.length >= options.length) break; if (!seen.has(key(c))) { seen.add(key(c)); out.splice(Math.floor(Math.random() * (out.length + 1)), 0, c); } }
+  return out;
+}
+function noLookalikes(list: Unit[]): Unit[] {
+  for (const u of list) for (const l of u.lessons) {
+    const pool = (t: Exercise['type']) => [...new Set(l.exercises.flatMap((e) => (e.type === t && 'options' in e ? e.options : [])))];
+    for (const e of l.exercises) {
+      if (e.type === 'pick_cyrillic' || e.type === 'old_to_modern') e.options = distinctOptions(e.answer, e.options, pool(e.type), cyrKey);
+      else if (e.type === 'pick_script' || e.type === 'suffix_choice') e.options = distinctOptions(e.answer, e.options, pool(e.type), scriptKey);
+      else if (e.type === 'match_pairs' && e.pairs.length > 2) {
+        const a = new Set<string>(), b = new Set<string>();
+        e.pairs = e.pairs.filter(([t, c]) => { const ka = scriptKey(t), kb = cyrKey(c); if (a.has(ka) || b.has(kb)) return false; a.add(ka); b.add(kb); return true; });
+      }
+    }
+  }
+  return list;
+}
+export const UNITS = noLookalikes(units as unknown as Unit[]);
 export const LEVELS: Record<number, string> = { 1: 'Хялбар', 2: 'Дунд', 3: 'Хэцүү' };
 export const ALL = UNITS.flatMap((u) => u.lessons.map((l) => ({ ...l, unit: u })));
 export const lessonById = (id: string) => ALL.find((l) => l.id === id);

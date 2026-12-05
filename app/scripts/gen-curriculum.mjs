@@ -133,9 +133,9 @@ const vE = VOW.map(([c, t, g]) => ({ cyrillic: c, trad: t, galig: g, v: true }))
 const VQ = 'Энэ ямар эгшиг вэ?';
 unit(1, 'Эгшиг', 'Долоон эгшиг үсэг', [
   { title: 'А, Э, И', ex: [
-    intro(vE[0], 'Энэ бол «а». Монгол бичиг дээрээс доош, баганаар бичигдэнэ.'),
+    intro(vE[0], 'Энэ бол «а». Үгийн эхэнд «а» хоёр шүдтэй. Монгол бичиг дээрээс доош, баганаар бичигдэнэ.'),
     intro(vE[1], '«Э» нь «а»-тай төстэй ч титэм буюу дээд талын шүдгүй.'),
-    intro(vE[2], '«И» нь нэг шүд, доошоо урт сүүлтэй.'),
+    intro(vE[2], '«И» нь нэг шүд, доошоо урт сүүлтэй. Үгийн эхэнд «и» титэм, шилбэтэй.'),
     ...vE.slice(0, 3).map((e) => pickC(e, vE, VQ)), ...vE.slice(0, 3).map((e) => pickS(e, vE)), match(vE.slice(0, 3)), write(vE[0])] },
   { title: 'О, У, Ө, Ү', ex: [
     intro(vE[3], '«О», «У» хоёр яг адилхан бичигддэг. Аль нь болохыг үгээр нь ялгана.'),
@@ -149,7 +149,7 @@ const POS = [['эхэнд', (g) => g + ZWJ], ['дунд', (g) => ZWJ + g + ZWJ],
 const POSQ = 'Үсэг үгийн аль хэсэгт байна вэ?';
 function posLesson(letters) {
   const ex = [];
-  for (const [c, t] of letters) ex.push({ type: 'intro', trad: POS.map(([, f]) => f(t)).join(' '), cyrillic: `${c.toUpperCase()}: эхэнд · дунд · төгсгөлд`, tip: 'Нэг үсэг үгийн эхэнд, дунд, төгсгөлд өөр өөр хэлбэртэй. Зүүнээс баруун тийш харна уу.' });
+  for (const [c, t] of letters) ex.push({ type: 'intro', trad: POS.map(([, f]) => f(t)).join(' '), cyrillic: `${c.toUpperCase()}: эхэнд · дунд · төгсгөлд`, tip: 'Нэг үсэг үгийн эхэнд, дунд, төгсгөлд өөр өөр хэлбэртэй. Зүүнээс баруун тийш харна уу.' + (c === 'а' ? ' «А» үгийн эхэнд хоёр шүдтэй.' : '') });
   for (const [c, t] of letters) for (const [name, f] of shuffle(POS).slice(0, 2)) ex.push({ type: 'pick_cyrillic', prompt: f(t), answer: name, options: POS.map((p) => p[0]), q: `«${c}» үсэг үгийн аль хэсэгт байна вэ?` });
   ex.push(...letters.slice(0, 2).map(([c, t]) => ({ type: 'match_pairs', pairs: POS.map(([n, f]) => [f(t), n]) })));
   return ex.slice(0, 12);
