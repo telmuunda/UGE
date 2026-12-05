@@ -129,9 +129,9 @@ export default function Landing() {
                 <span className="n">2</span><h3>Зургийг нь ав</h3><p className="muted">Утас эсвэл компьютерээрээ хуудсаа яг дээрээс нь, гэрэлтэй газар зураг ав.</p>
               </li>
               <li className="stepc">
-                <div className="art row" style={{ justifyContent: 'center', gap: 20 }}>
-                  <span style={{ padding: '10px 6px', borderRadius: 10, boxShadow: 'inset 0 0 0 2.5px var(--pine)' }}><Bichig text="ᠪᠢᠴᠢᠭ" size={44} /></span>
-                  <span className="stack" style={{ gap: 6 }}><b style={{ font: '800 26px/30px var(--font-display)' }}>бичиг</b><span className="small muted">Нэг засвар: төгсгөлийг тод бич</span></span>
+                <div className="art script-preview">
+                  <span className="script-frame"><Bichig text="ᠪᠢᠴᠢᠭ" size={36} /></span>
+                  <span className="script-caption"><b>бичиг</b><span className="small muted">Нэг засвар: төгсгөлийг тод бич</span></span>
                 </div>
                 <span className="n">3</span><h3>Уншуулж, засвараа ав</h3><p className="muted">Үг бүр кирилл болно. Хамгийн чухал нэг засварыг л хэлнэ.</p>
               </li>
