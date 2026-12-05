@@ -1,43 +1,87 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { data, demoPassage } from '../lib/data';
-import ScriptOut from '../components/ScriptOut';
+import { fileToCanvas } from '../lib/image';
+import { ocrCyrillic } from '../lib/ocr';
+import { query } from '../lib/router';
+import { Icon, Progress } from '../components/ui';
+import ScriptView from '../components/ScriptView';
 
 export default function Convert() {
-  const [dir, setDir] = useState<'c2t' | 't2c'>('c2t');
-  const [text, setText] = useState('');
+  const [dir, setDir] = useState<'c2t' | 't2c'>(() => (query().get('dir') === 't2c' ? 't2c' : 'c2t'));
+  const [text, setText] = useState(() => query().get('t') ?? '');
+  const [galig, setGalig] = useState(true);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [err, setErr] = useState('');
+  const [copied, setCopied] = useState('');
+  const [hover, setHover] = useState<number | undefined>();
+  const file = useRef<HTMLInputElement>(null);
   const r = text.trim() ? (dir === 'c2t' ? data.converter.cyrToTrad(text) : data.converter.tradToCyr(text)) : null;
-  const flip = () => { setDir(dir === 'c2t' ? 't2c' : 'c2t'); setText(r?.text ?? ''); };
+  useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(''), 1600); return () => clearTimeout(t); }, [copied]);
+  const swap = () => { setText(r?.text ?? ''); setDir(dir === 'c2t' ? 't2c' : 'c2t'); };
+  const copy = async (t: string, what: string) => { try { await navigator.clipboard.writeText(t); setCopied(what); } catch { setErr('Хуулж чадсангүй. Текстээ гараар сонгож хуулна уу.'); } };
+  async function pick(f?: File) {
+    if (!f) return; setErr(''); setBusy(0);
+    try { const t = await ocrCyrillic(await fileToCanvas(f), (p) => setBusy(p)); setDir('c2t'); setText(t); if (!t) setErr('Зурган дээр кирилл бичвэр олдсонгүй. Илүү ойроос, тод зураг аваарай.'); }
+    catch (e) { console.error(e); setErr('Зургийг уншиж чадсангүй. Текстээ бичиж оруулаарай.'); }
+    finally { setBusy(null); }
+  }
+  const srcLabel = dir === 'c2t' ? 'Кирилл' : 'Монгол бичиг';
+  const outLabel = dir === 'c2t' ? 'Монгол бичиг' : 'Кирилл';
   return (
-    <div className="stack-24">
-      <div>
-        <h1>Хөрвүүлэгч</h1>
-        <p className="muted">Албан бичгээ кирилл, монгол бичгийн хооронд хөрвүүлнэ үү. Эхлээд толь бичгээс хайж, олдохгүй бол дүрмээр хөрвүүлнэ.</p>
+    <div>
+      <div className="pagehead">
+        <div className="stack" style={{ gap: 6 }}>
+          <h1>Хөрвүүлэгч</h1>
+          <p className="muted">Бичих тусам хөрвөнө. Эхлээд толь бичгээс ({data.converter.size} үг) хайна, олдохгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
+        </div>
+        <div className="row">
+          {dir === 'c2t' && <button className="btn ghost sm" aria-pressed={galig} onClick={() => setGalig(!galig)}>{galig ? 'Галигтай' : 'Галиггүй'}</button>}
+        </div>
       </div>
-      <div className="seg" role="tablist" aria-label="Чиглэл" style={{ maxWidth: 420 }}>
-        <button role="tab" aria-selected={dir === 'c2t'} onClick={() => { setDir('c2t'); setText(''); }}>Кирилл → Бичиг</button>
-        <button role="tab" aria-selected={dir === 't2c'} onClick={() => { setDir('t2c'); setText(''); }}>Бичиг → Кирилл</button>
-      </div>
-      <div className="scan-layout">
-        <section className="card stack">
-          <label className="label" htmlFor="src">{dir === 'c2t' ? 'Кирилл текст' : 'Монгол бичгийн текст'}</label>
-          <textarea id="src" className="input" value={text} onChange={(e) => setText(e.target.value)} lang={dir === 'c2t' ? 'mn' : 'mn-Mong'}
-            style={dir === 't2c' ? { fontFamily: 'var(--font-bichig)', fontSize: 22 } : undefined}
-            placeholder={dir === 'c2t' ? 'Та текстээ энд бичнэ үү' : 'ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ'} />
+      <div className="conv">
+        <section className="card stack" aria-label={srcLabel}>
+          <div className="spread"><label className="label" htmlFor="src">{srcLabel}</label>
+            {text && <button className="btn ghost sm" onClick={() => copy(text, 'src')}><Icon.copy />{copied === 'src' ? 'Хуулагдлаа' : 'Хуулах'}</button>}</div>
+          <textarea id="src" className="input" value={text} onChange={(e) => setText(e.target.value)} lang={dir === 'c2t' ? 'mn' : 'mn-Mong'} autoFocus
+            style={dir === 't2c' ? { fontFamily: 'var(--font-bichig)', fontSize: 24, lineHeight: '40px' } : { fontSize: 18, minHeight: 260 }}
+            placeholder={dir === 'c2t' ? 'Энд кириллээр бич. Жишээ нь: Би монгол бичиг сурна.' : 'ᠮᠣᠩᠭᠤᠯ ᠪᠢᠴᠢᢉ'} />
           <div className="row" style={{ flexWrap: 'wrap' }}>
-            <button className="btn quiet" onClick={() => setText(dir === 'c2t' ? demoPassage()?.cyrillic ?? '' : demoPassage()?.trad ?? '')}>Жишээ оруулах</button>
-            {r && <button className="btn ghost" onClick={flip}>Эсрэгээр нь</button>}
+            <button className="btn quiet sm" onClick={() => setText(dir === 'c2t' ? demoPassage()?.cyrillic ?? '' : demoPassage()?.trad ?? '')}>Жишээ бичвэр</button>
+            {dir === 'c2t' && <button className="btn ghost sm" onClick={() => file.current?.click()} disabled={busy !== null}><Icon.camera />Кирилл зурагнаас</button>}
+            {text && <button className="btn ghost sm" onClick={() => setText('')}>Арилгах</button>}
+            <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
           </div>
-          <p className="small muted">Толь бичигт {data.converter.size} үг байна.</p>
+          {busy !== null && <div className="stack" style={{ gap: 6 }} role="status"><p className="small">Кирилл үсгийг таньж байна… {Math.round(busy * 100)}%</p><Progress value={busy} /></div>}
+          {err && <p className="ember label" role="alert">{err}</p>}
         </section>
-        {dir === 'c2t' ? <ScriptOut r={r} empty="Хөрвүүлсэн бичвэр энд босоо харагдана." /> : (
-          <section className="card stack">
-            <div className="spread"><h3>Кирилл</h3>{r && (r.draft ? <span className="badge-draft">ноорог</span> : <span className="chip line">толь бичгээс</span>)}</div>
-            <p style={{ font: '400 22px/34px var(--font-body)', minHeight: 120 }}>{r?.text || <span className="muted">Хөрвүүлсэн текст энд гарна.</span>}</p>
-            {r?.words.filter((w) => w.alts.length).slice(0, 4).map((w, i) => (
-              <div key={i} className="row" style={{ flexWrap: 'wrap', gap: 8 }}><span style={{ fontFamily: 'var(--font-bichig)', fontSize: 20, minWidth: 80 }}>{w.src}</span>{[w.out, ...w.alts].map((a, j) => <span key={j} className={j ? 'chip line' : 'chip'}>{a}</span>)}</div>
-            ))}
-          </section>
-        )}
+        <button className="iconbtn swap vfh" onClick={swap} aria-label="Чиглэлийг солих" title="Чиглэлийг солих" style={{ width: 56, height: 56 }}><Icon.swap /></button>
+        <section className="stack" aria-label={outLabel} aria-live="polite">
+          <div className="spread">
+            <span className="row"><span className="label">{outLabel}</span>{r && (r.draft ? <span className="badge-draft" title="Зарим үгийг дүрмээр хөрвүүлсэн. Багшаар шалгуулаарай.">ноорог</span> : <span className="chip line">толь бичгээс</span>)}</span>
+            {r && <button className="btn ghost sm" onClick={() => copy(r.text, 'out')}><Icon.copy />{copied === 'out' ? 'Хуулагдлаа' : 'Хуулах'}</button>}
+          </div>
+          {dir === 'c2t' ? (
+            <div className="scriptbox">
+              {r ? <ScriptView text={r.text} words={r.words} galig={galig} hover={hover} onHover={setHover} /> : <p className="muted" style={{ margin: 'auto', textAlign: 'center', maxWidth: 280 }}>Зүүн талд бичихэд энд босоо бичгээр гарна.</p>}
+            </div>
+          ) : (
+            <div className="scriptbox" style={{ display: 'block' }}>
+              {r ? <p style={{ font: '400 22px/36px var(--font-body)' }}>{r.text}</p> : <p className="muted">Монгол бичгээр оруулахад энд кириллээр гарна.</p>}
+            </div>
+          )}
+          {r && r.words.some((w) => w.alts.length || w.source === 'rules') && (
+            <div className="card stack" style={{ gap: 10, padding: 20 }}>
+              <p className="label">Шалгах үгс</p>
+              {r.words.filter((w) => w.alts.length || w.source === 'rules').slice(0, 5).map((w, i) => (
+                <div key={i} className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                  <span style={{ fontWeight: 700, minWidth: 90 }}>{w.src}</span>
+                  {[w.out, ...w.alts].map((a, j) => <span key={j} className={j ? 'chip line' : 'chip'} style={{ fontFamily: dir === 'c2t' ? 'var(--font-bichig)' : undefined, fontWeight: dir === 'c2t' ? 400 : 700, fontSize: dir === 'c2t' ? 18 : 14, background: j ? undefined : 'var(--mist)' }}>{a}</span>)}
+                  {w.source === 'rules' && <span className="small muted">дүрмээр</span>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

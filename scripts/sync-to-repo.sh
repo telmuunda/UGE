@@ -17,6 +17,6 @@ rsync -a --delete --prune-empty-dirs --max-size=50m \
   --include='/model/train/*.py' --include='/model/train/*.json' --exclude='/model/train/*' \
   --include='/model/webtest/*.py' --exclude='/model/webtest/*' \
   --include='/pitch/' --include='/pitch/*.md' --exclude='/pitch/*' \
-  --exclude='/plan/status.md' \
+  --exclude='/plan/status.md' --exclude='/plan/status-external.md' \
   "$SRC"/ "$DEST"/
 echo "synced $SRC -> $DEST"; du -sh --exclude=.git "$DEST"

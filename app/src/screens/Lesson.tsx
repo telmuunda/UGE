@@ -2,12 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { lessonById, type Exercise } from '../lib/content';
 import { go } from '../lib/router';
 import { completeLesson, getState, useStore } from '../lib/store';
-import { recognizeWord, type PageResult } from '../recognizer';
+import { recognizeWord } from '../recognizer';
 import { setMockHint } from '../recognizer/mock';
-import { data, passageById, passageTokens } from '../lib/data';
+import { data, passageById } from '../lib/data';
 import { Bichig, Icon, Progress, Viewfinder, Galig } from '../components/ui';
-import ScanStage from '../components/ScanStage';
-import { CheckView } from './Scan';
+import ScanWorkspace from '../components/ScanWorkspace';
 
 type Res = { ok: boolean; msg?: string; answer?: string };
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -19,7 +18,7 @@ export default function Lesson({ id }: { id: string }) {
   const [res, setRes] = useState<Res | null>(null);
   const [misses, setMisses] = useState(0);
   const [done, setDone] = useState<null | { xp: number; acc: number; streakBefore: number }>(() => (new URLSearchParams(location.search).get('result') ? { xp: 15, acc: 92, streakBefore: 0 } : null));
-  if (!lesson) return <div className="main"><p>Хичээл олдсонгүй.</p><button className="btn" onClick={() => go('path')}>Хичээл рүү буцах</button></div>;
+  if (!lesson) return <div className="main"><p>Хичээл олдсонгүй.</p><button className="btn" onClick={() => go('app/learn')}>Хичээл рүү буцах</button></div>;
   const total = lesson.exercises.length;
   const ex = lesson.exercises[queue[pos]];
   const next = () => {
@@ -31,13 +30,14 @@ export default function Lesson({ id }: { id: string }) {
       completeLesson(lesson.id, xp); setDone({ xp, acc: Math.round((total / (total + misses)) * 100), streakBefore });
     } else setPos(pos + 1);
   };
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') go('app/learn'); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const onResult = (r: Res) => { setRes(r); if (!r.ok) setMisses((m) => m + 1); };
   if (done) return <Result {...done} />;
   const progress = Math.min(1, (pos + (res?.ok ? 1 : 0)) / queue.length);
   return (
     <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <header className="row" style={{ padding: '16px', maxWidth: 1080, width: '100%', margin: '0 auto' }}>
-        <button className="iconbtn" onClick={() => go('path')} aria-label="Хичээлээс гарах"><Icon.close /></button>
+        <button className="iconbtn" onClick={() => go('app/learn')} aria-label="Хичээлээс гарах"><Icon.close /></button>
         <div style={{ flex: 1 }}><Progress value={progress} /></div>
       </header>
       <main className="main" style={{ display: 'flex', flexDirection: 'column', paddingBottom: 112, maxWidth: ex.type === 'write_page' ? 1080 : 560 }}>
@@ -57,7 +57,7 @@ export default function Lesson({ id }: { id: string }) {
 
 function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean; onResult: (r: Res) => void }) {
   switch (ex.type) {
-    case 'pick_cyrillic': return <Pick q={ex.q ?? 'Энэ юу гэж уншигдах вэ?'} prompt={<span><Bichig text={ex.prompt} size={88} /><Galig text={ex.prompt} style={{ textAlign: 'center' }} /></span>} options={ex.options} answer={ex.answer} locked={locked} onResult={onResult} />;
+    case 'pick_cyrillic': return <Pick q={ex.q ?? 'Энэ юу гэж уншигдах вэ?'} prompt={<Bichig text={ex.prompt} size={88} />} options={ex.options} answer={ex.answer} locked={locked} onResult={onResult} />;
     case 'pick_script': return <Pick q="Монгол бичгээр аль нь вэ?" prompt={<span style={{ font: '800 48px/56px var(--font-display)' }}>{ex.prompt}</span>} options={ex.options} answer={ex.answer} script locked={locked} onResult={onResult} />;
     case 'match_pairs': return <Match pairs={ex.pairs} onResult={onResult} />;
     case 'build_word': return <Build ex={ex} locked={locked} onResult={onResult} />;
@@ -68,15 +68,23 @@ function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean;
 
 function Pick({ q, prompt, options, answer, script, locked, onResult }: { q: string; prompt: React.ReactNode; options: string[]; answer: string; script?: boolean; locked: boolean; onResult: (r: Res) => void }) {
   const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    if (locked) return;
+    const k = (e: KeyboardEvent) => {
+      const n = +e.key; if (n >= 1 && n <= options.length) { e.preventDefault(); setSel(options[n - 1]); }
+      if (e.key === 'Enter' && sel) { e.preventDefault(); onResult({ ok: sel === answer, answer: script ? undefined : answer }); }
+    };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  }, [locked, sel, options, answer, script, onResult]);
   return (
     <div className="stack-24" style={{ flex: 1 }}>
       <h2>{q}</h2>
       <Viewfinder style={{ minHeight: 200, padding: 32 }}>{prompt}</Viewfinder>
       <div className="options" role="radiogroup">
-        {options.map((o) => {
+        {options.map((o, oi) => {
           const cls = locked ? (o === answer ? ' right' : o === sel ? ' wrong' : '') : sel === o ? ' sel' : '';
           return <button key={o} role="radio" aria-checked={sel === o} className={'opt' + cls} disabled={locked} onClick={() => setSel(o)} style={script ? { minHeight: 120 } : undefined}>
-            {script ? <span className="bichig">{o}</span> : o}</button>;
+            <kbd className="key" aria-hidden="true">{oi + 1}</kbd>{script ? <span className="bichig">{o}</span> : o}</button>;
         })}
       </div>
       {!locked && <button className="btn block" disabled={!sel} onClick={() => onResult({ ok: sel === answer, answer: script ? undefined : answer })}>Шалгах</button>}
@@ -179,18 +187,15 @@ function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_
 }
 
 function WritePage({ passageId, locked, onResult }: { passageId: string; locked: boolean; onResult: (r: Res) => void }) {
-  const p = passageById(passageId); const toks = passageTokens(p);
-  const [res, setRes] = useState<PageResult | null>(null);
-  const [sel, setSel] = useState<number | undefined>();
+  const p = passageById(passageId);
   return (
     <div className="stack-24">
       <div className="card stack">
         <h2>Энэ хэсгийг цаасан дээр монгол бичгээр бич</h2>
         <p style={{ font: '400 22px/34px var(--font-body)' }}>{p?.cyrillic}</p>
-        <p className="small muted">Дараа нь хуудсаа зураг ав. Бид үг бүрийг уншиж, нэг засвар санал болгоно.</p>
+        <p className="small muted">Дараа нь хуудсаа зураг ав. Үг бүрийг эхтэй нь харьцуулж, нэг засвар санал болгоно.</p>
       </div>
-      <ScanStage mode="page" beforeScan={() => setMockHint({ passage: toks, lexicon: data.lexicon })} onPage={setRes} onReset={() => setRes(null)} selected={sel} onWordTap={(_, i) => setSel(i)}
-        side={res && <div className="stack"><CheckView passageId={passageId} res={res} sel={sel} setSel={setSel} />{!locked && <button className="btn block big" onClick={() => onResult({ ok: true, msg: 'Хуудсаа илгээлээ. +10 XP нэмэгдлээ.' })}>Дуусгах</button>}</div>} />
+      <ScanWorkspace variant="lesson" mode="check" passageId={passageId} onDone={locked ? undefined : () => onResult({ ok: true, msg: 'Хуудсаа илгээлээ. +10 XP нэмэгдлээ.' })} />
     </div>
   );
 }
@@ -207,7 +212,7 @@ function Result({ xp, acc, streakBefore }: { xp: number; acc: number; streakBefo
         <div className="card" style={{ flex: 1, padding: 16 }}><p style={{ font: '800 24px/32px var(--font-display)' }}>{acc}%</p><p className="small muted">нарийвчлал</p></div>
         <div className="card" style={{ flex: 1, padding: 16 }}><p style={{ font: '800 24px/32px var(--font-display)' }}>{days}/21</p><p className="small muted">хоногийн сорил</p></div>
       </div>
-      <button className="btn block big" onClick={() => go('home')}>Үргэлжлүүлэх</button>
+      <button className="btn block big" onClick={() => go('app/learn')}>Үргэлжлүүлэх</button>
     </div>
   );
 }

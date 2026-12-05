@@ -88,16 +88,63 @@ export function tradRules(word: string): string[] {
   return [...new Set(alts)].slice(0, 3);
 }
 
-// Galig: letter-by-letter Latin transliteration of the script (same scheme as lexicon.csv `latin`).
-// ᠬ/ᢈ and ᠭ/ᢉ read q/γ in back-vowel words, k/g otherwise. NNBSP/MVS -> '-', FVS ignored.
-const GALIG: Record<string, string> = {
-  'ᠠ': 'a', 'ᠡ': 'e', 'ᠢ': 'i', 'ᠣ': 'o', 'ᠤ': 'u', 'ᠥ': 'ö', 'ᠦ': 'ü', 'ᠧ': 'ē', 'ᠨ': 'n', 'ᠩ': 'ng', 'ᠪ': 'b', 'ᠫ': 'p',
-  'ᠮ': 'm', 'ᠯ': 'l', 'ᠰ': 's', 'ᠱ': 'š', 'ᠲ': 't', 'ᠳ': 'd', 'ᠴ': 'č', 'ᠵ': 'ǰ', 'ᠶ': 'y', 'ᠷ': 'r', 'ᠸ': 'w', 'ᠹ': 'f',
-  'ᠺ': 'k', 'ᠻ': 'k', 'ᠼ': 'c', 'ᠽ': 'z', 'ᠾ': 'h', 'ᢈ': 'k', 'ᢉ': 'g', '᠂': ',', '᠃': '.', '\u202f': '-', '\u180e': '-',
+// Galig <-> script, driven by galig-map.json (replaceable table; see its _doc).
+import GMAP from './galig-map.json';
+type GaligMap = {
+  letters: Record<string, string>; canonical: Record<string, string>; back: { k: string; g: string }; front: { k: string; g: string };
+  frontK: string; frontG: string; backVowels: string; backKiAsFrontK: boolean; suffixFvs1: string[]; fvs1After: string[]; suffixes: string[];
 };
-export function scriptToGalig(text: string): string {
+const G0 = GMAP as unknown as GaligMap;
+const FVS1 = '᠋', MVS_ = '᠎', NNB = ' ';
+const K_SET = new Set(['ᠬ']), G_SET = new Set(['ᠭ']);
+
+/** galig (Latin, letter by letter) -> traditional script (Mongolia-standard encoding) */
+export function galigToScript(galig: string, map: GaligMap = G0): string {
+  const keys = Object.keys(map.letters).sort((a, b) => b.length - a.length);
+  const suf = new Set(map.suffixes);
+  const toks = galig.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+  const words: string[] = [];
+  for (const t of toks) { const bare = t.replace(/[.,]/g, ''); if (words.length && suf.has(bare) && !/[.,]$/.test(words[words.length - 1])) words[words.length - 1] += '-' + t; else words.push(t); }
+  const vowels = 'aeiouöüē';
+  return words.map((w) => {
+    const punct = (w.match(/[.,]+$/) || [''])[0]; w = w.slice(0, w.length - punct.length);
+    const back = [...w].some((c) => map.backVowels.includes(c)) || /[qγ]/.test(w);
+    const segs = w.split('-');
+    const conv = (seg: string) => {
+      let o = '';
+      for (let i = 0; i < seg.length;) {
+        let k = keys.find((key) => seg.startsWith(key, i));
+        if (!k) { o += seg[i]; i++; continue; }
+        if (k === 'ng' && i + 2 < seg.length && vowels.includes(seg[i + 2])) k = 'n';
+        let ch = map.letters[k];
+        if (K_SET.has(ch)) ch = back ? (map.backKiAsFrontK && seg[i + k.length] === 'i' ? map.frontK : 'ᠬ') : map.frontK;
+        else if (G_SET.has(ch)) ch = back ? 'ᠭ' : map.frontG;
+        o += ch; i += k.length;
+      }
+      return o;
+    };
+    let out = conv(segs[0]);
+    for (const seg of segs.slice(1)) {
+      let s = conv(seg);
+      if (seg === 'a' || seg === 'e') { out += MVS_ + s; continue; }
+      if (s && map.suffixFvs1.includes(s[0]) && s[1] !== FVS1) s = s[0] + FVS1 + s.slice(1);
+      for (const p of map.fvs1After) { const [a, b] = p.split('|'); s = s.split(a + b).join(a + FVS1 + b); }
+      out += NNB + s;
+    }
+    return out + punct.replace(/,/g, '᠂').replace(/\./g, '᠃');
+  }).join(' ');
+}
+
+/** traditional script -> galig (inverse of galigToScript; FVS dropped, NNBSP/MVS -> '-') */
+export function scriptToGalig(text: string, map: GaligMap = G0): string {
   return text.split(/[ \t\n]+/).filter(Boolean).map((w) => {
     const back = /[ᠠᠣᠤ]/.test(w);
-    return [...w].map((ch) => ch === 'ᠬ' || ch === 'ᢈ' ? (back ? 'q' : 'k') : ch === 'ᠭ' || ch === 'ᢉ' ? (back ? 'γ' : 'g') : (GALIG[ch] ?? (/[᠋-᠍‌‍]/.test(ch) ? '' : ch))).join('');
+    return [...w].map((ch) => {
+      if (ch === 'ᠬ' || ch === map.frontK) return back ? map.back.k : map.front.k;
+      if (ch === 'ᠭ' || ch === map.frontG) return back ? map.back.g : map.front.g;
+      if (ch === NNB || ch === MVS_) return '-';
+      if (/[᠋-᠍‌‍]/.test(ch)) return '';
+      return map.canonical[ch] ?? ch;
+    }).join('');
   }).join(' ');
 }

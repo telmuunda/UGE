@@ -6,7 +6,7 @@ import { RECOGNIZER_KIND } from '../recognizer';
 export default function Profile() {
   const s = useStore();
   return (
-    <div className="stack-24" style={{ maxWidth: 640 }}>
+    <div className="stack-24" style={{ maxWidth: 640, paddingTop: 8 }}>
       <div className="row" style={{ gap: 16 }}>
         <span className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{s.name.slice(0, 1)}</span>
         <div><h1>{s.name}</h1><p className="muted">{s.className} анги</p></div>
@@ -33,9 +33,9 @@ export default function Profile() {
           </div>
         </div>
         <div className="hr" />
-        <div className="spread"><span>Таних загвар</span><span className="small muted">{RECOGNIZER_KIND === 'model' ? 'Утсан дээр ажилладаг загвар' : 'Туршилтын загвар'}</span></div>
+        <div className="spread"><span>Таних загвар</span><span className="small muted">{RECOGNIZER_KIND === 'model' ? 'Утсан дээр ажилладаг загвар' : 'Үзүүлэн горим (жинхэнэ загвар удахгүй)'}</span></div>
         <div className="hr" />
-        <button className="btn ghost" onClick={() => { setState({ onboarded: false }); go('home'); }}>Танилцуулгыг дахин үзэх</button>
+        <button className="btn ghost" onClick={() => go('')}>Нүүр хуудас үзэх</button>
       </section>
     </div>
   );

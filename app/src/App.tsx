@@ -1,30 +1,44 @@
 import { useEffect, useState } from 'react';
 import { loadData } from './lib/data';
-import { go, useRoute } from './lib/router';
+import { useRoute } from './lib/router';
 import { setState, useStore } from './lib/store';
-import { Icon, Logo } from './components/ui';
-import Home from './screens/Home';
-import PathScreen from './screens/Path';
+import { Icon } from './components/ui';
+import { Lockup } from './components/Brand';
+import Landing from './screens/Landing';
+import Learn from './screens/Learn';
 import Lesson from './screens/Lesson';
 import Scan from './screens/Scan';
 import Convert from './screens/Convert';
 import Leaders from './screens/Leaders';
 import Profile from './screens/Profile';
-import Onboarding from './screens/Onboarding';
 
 const NAV = [
-  { id: 'home', label: 'Нүүр', icon: Icon.home },
-  { id: 'path', label: 'Хичээл', icon: Icon.path },
-  { id: 'scan', label: 'Уншуулах', icon: Icon.camera },
+  { id: 'scan', label: 'Унших', icon: Icon.read },
   { id: 'convert', label: 'Хөрвүүлэх', icon: Icon.swap },
+  { id: 'learn', label: 'Хичээл', icon: Icon.book },
   { id: 'leaders', label: 'Жагсаалт', icon: Icon.trophy },
+  { id: 'profile', label: 'Би', icon: Icon.user },
 ];
+const TITLES: Record<string, string> = { scan: 'Унших', convert: 'Хөрвүүлэгч', learn: 'Хичээл', leaders: 'Жагсаалт', profile: 'Би', lesson: 'Хичээл' };
+
+type BIP = Event & { prompt: () => Promise<void> };
+let installEvt: BIP | null = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e as BIP; dispatchEvent(new Event('uge-install')); });
+export function useInstall() {
+  const [can, setCan] = useState(!!installEvt);
+  useEffect(() => { const f = () => setCan(!!installEvt); addEventListener('uge-install', f); addEventListener('appinstalled', () => { installEvt = null; f(); }); return () => removeEventListener('uge-install', f); }, []);
+  return can ? () => { installEvt?.prompt(); installEvt = null; setCan(false); } : null;
+}
+export function ThemeToggle({ className = 'iconbtn' }: { className?: string }) {
+  const s = useStore(); const dark = s.theme === 'dark';
+  return <button className={className + ' vfh'} onClick={() => setState({ theme: dark ? 'light' : 'dark' })} aria-label={dark ? 'Өдрийн өнгө' : 'Оройн өнгө'} title={dark ? 'Өдрийн өнгө' : 'Оройн өнгө'}>{dark ? <Icon.sun /> : <Icon.moon />}</button>;
+}
 
 export default function App() {
   const s = useStore();
   const route = useRoute();
   const [ready, setReady] = useState(false);
-  const [toast, setToast] = useState('');
+  const install = useInstall();
   useEffect(() => { loadData().then(() => setReady(true)); }, []);
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -32,38 +46,39 @@ export default function App() {
     if (q.get('onboarded') === '1') setState({ onboarded: true });
     if (q.get('demo') === '1') setState({ demo: true });
   }, []);
-  useEffect(() => { document.documentElement.dataset.theme = s.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', s.theme === 'dark' ? '#0B2022' : '#F2F5EF'); }, [s.theme]);
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2200); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { document.documentElement.dataset.theme = s.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', s.theme === 'dark' ? '#0B2022' : '#0F5C55'); }, [s.theme]);
+  const screen = route[0] === 'app' ? route[1] ?? 'scan' : '';
+  useEffect(() => { document.title = screen ? `${TITLES[screen] ?? 'ҮГЭ'} · ҮГЭ` : 'ҮГЭ — Бич. Уншуул. Сур.'; }, [screen]);
   if (!ready) return null;
-  const toggleDemo = () => { setState({ demo: !s.demo }); setToast(!s.demo ? 'Демо горим асаалаа' : 'Демо горим унтраалаа'); navigator.vibrate?.(30); };
-  if (!s.onboarded || route[0] === 'onboarding') return <Onboarding />;
-  const screen = route[0];
-  if (screen === 'lesson') return <Lesson id={route[1]} />;
-  const page = { home: <Home />, path: <PathScreen />, scan: <Scan />, convert: <Convert />, leaders: <Leaders />, profile: <Profile /> }[screen] ?? <Home />;
-  const navBtn = (n: (typeof NAV)[number]) => (
-    <button key={n.id} className="navbtn" aria-current={screen === n.id ? 'page' : undefined} onClick={() => go(n.id)}><n.icon />{n.label}</button>
+  if (!screen) return <Landing />;
+  if (screen === 'lesson') return <Lesson key={route[2]} id={route[2]} />;
+  const page = { scan: <Scan />, convert: <Convert />, learn: <Learn />, leaders: <Leaders />, profile: <Profile /> }[screen] ?? <Scan />;
+  const link = (n: (typeof NAV)[number]) => (
+    <a key={n.id} href={'#/app/' + n.id} className="navbtn vfh" aria-current={screen === n.id ? 'page' : undefined}><n.icon />{n.label}</a>
   );
   return (
     <div className="shell">
-      <nav className="sidebar" aria-label="Цэс">
-        <div className="logo-row"><Logo onLongPress={toggleDemo} /></div>
-        {NAV.map(navBtn)}
-        <button className="navbtn" aria-current={screen === 'profile' ? 'page' : undefined} onClick={() => go('profile')}><Icon.user />Би</button>
-        <div style={{ flex: 1 }} />
-        <p className="small muted" style={{ padding: '0 12px' }}>Бич. Уншуул. Сур.</p>
+      <a href="#main" className="sr-only">Үндсэн хэсэг рүү</a>
+      <nav className="rail" aria-label="Цэс">
+        <a className="brand" href="#/" aria-label="ҮГЭ нүүр хуудас"><Lockup height={40} /></a>
+        {NAV.map(link)}
+        <div className="railfoot">
+          <span className="chip saffron" style={{ alignSelf: 'flex-start' }}><Icon.flame />{s.streak} хоног</span>
+          {install && <button className="btn quiet sm" onClick={install}><Icon.install />Апп болгон суулгах</button>}
+          <div className="row"><ThemeToggle /><a className="small" href="#/">Нүүр хуудас</a></div>
+          <p className="small muted">Бич. Уншуул. Сур.</p>
+        </div>
       </nav>
-      <div className="content">
-        <header className="topbar">
-          <Logo onLongPress={toggleDemo} />
+      <div className="appmain">
+        <header className="apptop mobile-only">
+          <a href="#/" aria-label="ҮГЭ нүүр хуудас" style={{ color: 'var(--ink)' }}><Lockup height={32} /></a>
           <div className="grow" />
-          {s.demo && <span className="chip line">Демо</span>}
           <span className="chip saffron" aria-label={`${s.streak} хоног дараалан`}><Icon.flame />{s.streak}</span>
-          <button className="avatar" style={{ border: 0, cursor: 'pointer' }} onClick={() => go('profile')} aria-label="Профайл">{s.name.slice(0, 1)}</button>
+          <ThemeToggle />
         </header>
-        <main className="main">{page}</main>
+        <main id="main" className="page">{page}</main>
       </div>
-      <nav className="bottomnav" aria-label="Цэс">{NAV.map(navBtn)}</nav>
-      {toast && <div className="toast" role="status">{toast}</div>}
+      <nav className="bottomnav" aria-label="Цэс">{NAV.map(link)}</nav>
     </div>
   );
 }

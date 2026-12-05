@@ -1,28 +1,8 @@
 import { scriptToGalig } from '../../../converter/index';
-import { useEffect, useRef, type ReactNode, type CSSProperties } from 'react';
+import { useEffect, type ReactNode, type CSSProperties } from 'react';
+import { RECOGNIZER_KIND } from '../recognizer';
+import { data } from '../lib/data';
 
-export function LogoIcon({ size = 36 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="12" fill="#0F5C55" />
-      <g fill="none" stroke="#F4A621" strokeWidth="4" strokeLinecap="round">
-        <path d="M10 18v-5a3 3 0 0 1 3-3h5M30 10h5a3 3 0 0 1 3 3v5M38 30v5a3 3 0 0 1-3 3h-5M18 38h-5a3 3 0 0 1-3-3v-5" />
-      </g>
-      <text x="24" y="29.5" textAnchor="middle" fontFamily="Montserrat" fontWeight="800" fontSize="12" fill="#fff">ҮГЭ</text>
-    </svg>
-  );
-}
-export function Logo({ onLongPress }: { onLongPress?: () => void }) {
-  const t = useRef<number | undefined>(undefined);
-  const start = () => { t.current = window.setTimeout(() => onLongPress?.(), 700); };
-  const stop = () => clearTimeout(t.current);
-  return (
-    <button className="row logo-btn" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', gap: 10, userSelect: 'none', WebkitTouchCallout: 'none' }}
-      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onContextMenu={(e) => e.preventDefault()} aria-label="ҮГЭ">
-      <LogoIcon /><span style={{ font: '800 22px/1 var(--font-display)', letterSpacing: '.02em', color: 'var(--ink)' }}>ҮГЭ</span>
-    </button>
-  );
-}
 export function Viewfinder({ children, className = '', style, cornerStyle }: { children?: ReactNode; className?: string; style?: CSSProperties; cornerStyle?: (i: number) => CSSProperties }) {
   return (
     <div className={'vf ' + className} style={style}>
@@ -63,5 +43,35 @@ export const Icon = {
   image: () => <svg viewBox="0 0 24 24" width="22" height="22" {...P}><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M20 16l-5-5-8 8" /></svg>,
   check: () => <svg viewBox="0 0 24 24" width="22" height="22" {...P} strokeWidth={3}><path d="M5 12l5 5 9-10" /></svg>,
   lock: () => <svg viewBox="0 0 24 24" width="22" height="22" {...P}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>,
+  upload: () => <svg viewBox="0 0 24 24" {...P}><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>,
+  copy: () => <svg viewBox="0 0 24 24" {...P}><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>,
+  sun: () => <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>,
+  moon: () => <svg viewBox="0 0 24 24" {...P}><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" /></svg>,
+  read: () => <svg viewBox="0 0 24 24" {...P}><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" /><path d="M10 8v8M14 8v8" /></svg>,
+  book: () => <svg viewBox="0 0 24 24" {...P}><path d="M4 5a1 1 0 0 1 1-1h5a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 5a1 1 0 0 0-1-1h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" /></svg>,
+  install: () => <svg viewBox="0 0 24 24" {...P}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>,
+  arrow: () => <svg viewBox="0 0 24 24" {...P}><path d="M5 12h14M13 6l6 6-6 6" /></svg>,
   star: () => <svg viewBox="0 0 24 24" width="22" height="22" {...P}><path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.2 7 19l1.2-5.6L4 9.6 9.6 9z" /></svg>,
 };
+
+/** Honesty rule: shown on every recognizer result while the recognizer is the mock. */
+export function MockBadge() {
+  if (RECOGNIZER_KIND !== 'mock') return null;
+  return <span className="mockbadge" role="note">Үзүүлэн горим — жинхэнэ загвар удахгүй</span>;
+}
+/** Readability label. Real numbers only when the real model runs. */
+export function readability(conf: number) {
+  const word = conf >= 0.8 ? 'Тод' : conf >= 0.6 ? 'Дунд зэрэг' : 'Бүдэг';
+  return RECOGNIZER_KIND === 'model' ? `${word}, ${Math.round(conf * 100)}%` : word;
+}
+/** Manuscript margin: a section word in vertical script with its galig. Uses lexicon spelling only. */
+export function Margin({ cyr }: { cyr: string }) {
+  const e = data.lexicon.find((l) => l.cyrillic === cyr);
+  if (!e) return <div className="margin" aria-hidden="true" />;
+  return (
+    <div className="margin" aria-hidden="true">
+      <span className="bichig" lang="mn-Mong">{e.trad}</span>
+      <span className="g">{scriptToGalig(e.trad)}</span>
+    </div>
+  );
+}

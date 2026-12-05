@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../lib/store';
 import { Icon } from '../components/ui';
 
-const MATES: [string, number, number][] = [
+export const MATES: [string, number, number][] = [
   ['Номин', 820, 21], ['Анужин', 760, 18], ['Тэмүүлэн', 705, 15], ['Хулан', 640, 14], ['Билгүүн', 590, 12], ['Мишээл', 520, 11], ['Төгөлдөр', 470, 9],
   ['Сарнай', 430, 9], ['Батзориг', 380, 7], ['Энхжин', 310, 6], ['Оргил', 270, 5], ['Ариунаа', 220, 4], ['Мөнх-Эрдэнэ', 180, 3], ['Золбоо', 120, 2], ['Гэрэлмаа', 60, 1],
 ];
@@ -13,9 +13,9 @@ export default function Leaders() {
   const rows = [...MATES.map(([n, xp, st]) => ({ n, xp: Math.round(xp * k), st, me: false })), { n: s.name, xp: Math.round(s.xp * k), st: s.streak, me: true }].sort((a, b) => b.xp - a.xp);
   const myRank = rows.findIndex((r) => r.me) + 1;
   return (
-    <div className="stack-24">
+    <div className="stack-24" style={{ maxWidth: 760, paddingTop: 8 }}>
       <div className="spread" style={{ flexWrap: 'wrap' }}>
-        <div><h1>{s.className} анги</h1><p className="muted">Чи {myRank}-р байрт байна. Өнөөдрийн хичээл +15 XP.</p></div>
+        <div className="stack" style={{ gap: 6 }}><h1>{s.className} анги</h1><p className="muted">Чи {myRank}-р байрт байна. Өнөөдрийн хичээл +15 XP.</p></div>
         <div className="seg" role="tablist" aria-label="Хугацаа">
           <button role="tab" aria-selected={scope === 'week'} onClick={() => setScope('week')}>Энэ долоо хоног</button>
           <button role="tab" aria-selected={scope === 'all'} onClick={() => setScope('all')}>Нийт</button>
