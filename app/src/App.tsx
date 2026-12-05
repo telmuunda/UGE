@@ -4,6 +4,7 @@ import { useRoute } from './lib/router';
 import { setState, useStore } from './lib/store';
 import { Icon } from './components/ui';
 import { Lockup } from './components/Brand';
+import { setLang, useLang, t } from './i18n';
 import Landing from './screens/Landing';
 import Learn from './screens/Learn';
 import Lesson from './screens/Lesson';
@@ -34,9 +35,21 @@ export function ThemeToggle({ className = 'iconbtn' }: { className?: string }) {
   return <button className={className + ' vfh'} onClick={() => setState({ theme: dark ? 'light' : 'dark' })} aria-label={dark ? 'Өдрийн өнгө' : 'Оройн өнгө'} title={dark ? 'Өдрийн өнгө' : 'Оройн өнгө'}>{dark ? <Icon.sun /> : <Icon.moon />}</button>;
 }
 
+/** Кирилл ⇄ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ: whole-site script mode, remembered in localStorage */
+export function LangToggle({ className = '' }: { className?: string }) {
+  const l = useLang(); const mong = l === 'mong';
+  return (
+    <button className={'langtog vfh ' + className} translate="no" onClick={() => setLang(mong ? 'cyrl' : 'mong')} aria-pressed={mong}
+      aria-label={mong ? 'Кирилл бичгээр харуулах' : 'Монгол бичгээр харуулах'} title={mong ? 'Кирилл' : 'ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ'}>
+      <span className={mong ? '' : 'on'}>Кирилл</span><span aria-hidden="true">⇄</span><span className={'mg' + (mong ? ' on' : '')} lang="mn-Mong">ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ</span>
+    </button>
+  );
+}
+
 export default function App() {
   const s = useStore();
   const route = useRoute();
+  const lang = useLang();
   const [ready, setReady] = useState(false);
   const install = useInstall();
   useEffect(() => { loadData().then(() => setReady(true)); }, []);
@@ -48,7 +61,7 @@ export default function App() {
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = s.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', s.theme === 'dark' ? '#0B2022' : '#0F5C55'); }, [s.theme]);
   const screen = route[0] === 'app' ? route[1] ?? 'scan' : '';
-  useEffect(() => { document.title = screen ? `${TITLES[screen] ?? 'ҮГЭ'} · ҮГЭ` : 'ҮГЭ — Бич. Уншуул. Сур.'; }, [screen]);
+  useEffect(() => { document.title = screen ? `${t(TITLES[screen] ?? 'ҮГЭ')} · ҮГЭ` : 'ҮГЭ — ' + t('Бич. Уншуул. Сур.'); }, [screen, lang]);
   if (!ready) return null;
   if (!screen) return <Landing />;
   if (screen === 'lesson') return <Lesson key={route[2]} id={route[2]} />;
@@ -61,8 +74,9 @@ export default function App() {
       <a href="#main" className="sr-only">Үндсэн хэсэг рүү</a>
       <nav className="rail" aria-label="Цэс">
         <a className="brand" href="#/" aria-label="ҮГЭ нүүр хуудас"><Lockup height={40} /></a>
-        {NAV.map(link)}
+        <div className="navgroup">{NAV.map(link)}</div>
         <div className="railfoot">
+          <LangToggle />
           <span className="chip saffron" style={{ alignSelf: 'flex-start' }}><Icon.flame />{s.streak} хоног</span>
           {install && <button className="btn quiet sm" onClick={install}><Icon.install />Апп болгон суулгах</button>}
           <div className="row"><ThemeToggle /><a className="small" href="#/">Нүүр хуудас</a></div>
@@ -74,9 +88,10 @@ export default function App() {
           <a href="#/" aria-label="ҮГЭ нүүр хуудас" style={{ color: 'var(--ink)' }}><Lockup height={32} /></a>
           <div className="grow" />
           <span className="chip saffron" aria-label={`${s.streak} хоног дараалан`}><Icon.flame />{s.streak}</span>
+          <LangToggle className="sm" />
           <ThemeToggle />
         </header>
-        <main id="main" className="page">{page}</main>
+        <main id="main" className="page vflow" tabIndex={-1}>{page}</main>
       </div>
       <nav className="bottomnav" aria-label="Цэс">{NAV.map(link)}</nav>
     </div>

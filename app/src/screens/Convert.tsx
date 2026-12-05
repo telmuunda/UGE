@@ -66,7 +66,7 @@ export default function Convert() {
             </div>
           ) : (
             <div className="scriptbox" style={{ display: 'block' }}>
-              {r ? <p style={{ font: '400 22px/36px var(--font-body)' }}>{r.text}</p> : <p className="muted">Монгол бичгээр оруулахад энд кириллээр гарна.</p>}
+              {r ? <p translate="no" style={{ font: '400 22px/36px var(--font-body)' }}>{r.text}</p> : <p className="muted">Монгол бичгээр оруулахад энд кириллээр гарна.</p>}
             </div>
           )}
           {r && r.words.some((w) => w.alts.length || w.source === 'rules') && (

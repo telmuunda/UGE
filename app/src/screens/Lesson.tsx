@@ -35,7 +35,7 @@ export default function Lesson({ id }: { id: string }) {
   if (done) return <Result {...done} />;
   const progress = Math.min(1, (pos + (res?.ok ? 1 : 0)) / queue.length);
   return (
-    <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className="lessonroot vflow" style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <header className="row" style={{ padding: '16px', maxWidth: 1080, width: '100%', margin: '0 auto' }}>
         <button className="iconbtn" onClick={() => go('app/learn')} aria-label="Хичээлээс гарах"><Icon.close /></button>
         <div style={{ flex: 1 }}><Progress value={progress} /></div>
@@ -46,7 +46,7 @@ export default function Lesson({ id }: { id: string }) {
           <div className={'feedback ' + (res.ok ? 'good' : 'bad')} role="status">
             <h3>{res.ok ? 'Зөв!' : 'Бараг болсон'}</h3>
             {res.msg && <p>{res.msg}</p>}
-            {!res.ok && res.answer && <p>Зөв хариулт: <b>{res.answer}</b>. Энэ дасгал дахиад нэг гарна.</p>}
+            {!res.ok && res.answer && <p>Зөв хариулт: <b translate="no">{res.answer}</b>. Энэ дасгал дахиад нэг гарна.</p>}
             <button className="btn block" onClick={next} autoFocus>Үргэлжлүүлэх</button>
           </div>
         ) : null}
@@ -58,7 +58,7 @@ export default function Lesson({ id }: { id: string }) {
 function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean; onResult: (r: Res) => void }) {
   switch (ex.type) {
     case 'pick_cyrillic': return <Pick q={ex.q ?? 'Энэ юу гэж уншигдах вэ?'} prompt={<Bichig text={ex.prompt} size={88} />} options={ex.options} answer={ex.answer} locked={locked} onResult={onResult} />;
-    case 'pick_script': return <Pick q="Монгол бичгээр аль нь вэ?" prompt={<span style={{ font: '800 48px/56px var(--font-display)' }}>{ex.prompt}</span>} options={ex.options} answer={ex.answer} script locked={locked} onResult={onResult} />;
+    case 'pick_script': return <Pick q="Монгол бичгээр аль нь вэ?" prompt={<span translate="no" style={{ font: '800 48px/56px var(--font-display)' }}>{ex.prompt}</span>} options={ex.options} answer={ex.answer} script locked={locked} onResult={onResult} />;
     case 'match_pairs': return <Match pairs={ex.pairs} onResult={onResult} />;
     case 'build_word': return <Build ex={ex} locked={locked} onResult={onResult} />;
     case 'write_canvas': return <Write ex={ex} locked={locked} onResult={onResult} />;
@@ -80,7 +80,7 @@ function Pick({ q, prompt, options, answer, script, locked, onResult }: { q: str
     <div className="stack-24" style={{ flex: 1 }}>
       <h2>{q}</h2>
       <Viewfinder style={{ minHeight: 200, padding: 32 }}>{prompt}</Viewfinder>
-      <div className="options" role="radiogroup">
+      <div className="options" role="radiogroup" translate="no">
         {options.map((o, oi) => {
           const cls = locked ? (o === answer ? ' right' : o === sel ? ' wrong' : '') : sel === o ? ' sel' : '';
           return <button key={o} role="radio" aria-checked={sel === o} className={'opt' + cls} disabled={locked} onClick={() => setSel(o)} style={script ? { minHeight: 120 } : undefined}>
@@ -123,7 +123,7 @@ function Build({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'build_
   const word = picked.map((i) => ex.tiles[i]).join('');
   return (
     <div className="stack-24">
-      <h2>«{ex.cyrillic}» гэдгийг үсгээр нь бүтээ</h2>
+      <h2>«<span translate="no">{ex.cyrillic}</span>» гэдгийг үсгээр нь бүтээ</h2>
       <Viewfinder style={{ minHeight: 220, padding: 24 }}>
         {word ? <Bichig text={word} size={72} /> : <p className="muted">Доорх үсгүүдээс дараалуулан сонго</p>}
       </Viewfinder>
@@ -173,7 +173,7 @@ function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_
   }
   return (
     <div className="stack-24">
-      <div className="spread"><h2>«{ex.cyrillic}» гэж бич</h2><span className="row" style={{ gap: 8 }}><span className="small muted">Жишээ</span><Bichig text={ex.trad} size={40} /><Galig text={ex.trad} /></span></div>
+      <div className="spread"><h2>«<span translate="no">{ex.cyrillic}</span>» гэж бич</h2><span className="row" style={{ gap: 8 }}><span className="small muted">Жишээ</span><Bichig text={ex.trad} size={40} /><Galig text={ex.trad} /></span></div>
       <Viewfinder style={{ height: 320 }}>
         <canvas ref={cv} onPointerDown={down} onPointerMove={move} onPointerUp={up} aria-label="Бичих талбай" style={{ width: '100%', height: '100%', touchAction: 'none', borderRadius: 24, background: 'var(--card)', cursor: 'crosshair' }} />
         {!n && <p className="muted" style={{ position: 'absolute', pointerEvents: 'none' }}>Хуруугаараа дээрээс доош бич</p>}
@@ -192,7 +192,7 @@ function WritePage({ passageId, locked, onResult }: { passageId: string; locked:
     <div className="stack-24">
       <div className="card stack">
         <h2>Энэ хэсгийг цаасан дээр монгол бичгээр бич</h2>
-        <p style={{ font: '400 22px/34px var(--font-body)' }}>{p?.cyrillic}</p>
+        <p translate="no" style={{ font: '400 22px/34px var(--font-body)' }}>{p?.cyrillic}</p>
         <p className="small muted">Дараа нь хуудсаа зураг ав. Үг бүрийг эхтэй нь харьцуулж, нэг засвар санал болгоно.</p>
       </div>
       <ScanWorkspace variant="lesson" mode="check" passageId={passageId} onDone={locked ? undefined : () => onResult({ ok: true, msg: 'Хуудсаа илгээлээ. +10 XP нэмэгдлээ.' })} />

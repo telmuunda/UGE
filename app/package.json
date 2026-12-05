@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "predev": "node scripts/copy-data.mjs",
     "prebuild": "node scripts/copy-data.mjs",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "i18n": "tsx scripts/i18n-gen.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",

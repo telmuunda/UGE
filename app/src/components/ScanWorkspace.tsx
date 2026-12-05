@@ -193,7 +193,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
             <select id="psg" className="input" value={pid} onChange={(e) => setPid(e.target.value)}>
               {data.passages.map((x) => <option key={x.id} value={x.id}>{x.cyrillic.slice(0, 52)}{x.cyrillic.length > 52 ? '…' : ''}</option>)}
             </select>
-            <p className="small muted" style={{ lineHeight: '22px' }}>{passage?.cyrillic}</p>
+            <p className="small muted" translate="no" style={{ lineHeight: '22px' }}>{passage?.cyrillic}</p>
           </div>
         )}
         <div className="stack" style={{ gap: 12 }}>
@@ -218,7 +218,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
           <span className="chip line">{mode === 'check' ? `${okCount}/${toks.length} үг таарлаа` : `${words.length} үг`}</span>
         </div>
         <MockBadge />
-        <p className="wordline" aria-label="Кирилл бичвэр">
+        <p className="wordline" aria-label="Кирилл бичвэр" translate="no">
           {words.map((w, i) => {
             const op = ops.find((o) => o.gotIndex === i);
             const low = mode === 'check' ? bad.has(i) : w.confidence < 0.6;
@@ -246,13 +246,13 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
               {selWord.trad && <Galig text={selWord.trad} style={{ textAlign: 'center' }} />}
             </div>
             <div className="stack" style={{ gap: 8 }}>
-              <p style={{ font: '800 30px/36px var(--font-display)' }}>{selWord.cyrillic || '—'}</p>
+              <p translate="no" style={{ font: '800 30px/36px var(--font-display)' }}>{selWord.cyrillic || '—'}</p>
               <p className="small">Уншигдах байдал: <b className={selWord.confidence < 0.6 ? 'ember' : ''}>{readability(selWord.confidence)}</b> <span className="muted">(тооцоо)</span></p>
-              {expected && <p className="small">Энд «<b>{expected.cyrillic}</b>» байх ёстой.</p>}
+              {expected && <p className="small">Энд «<b translate="no">{expected.cyrillic}</b>» байх ёстой.</p>}
               <div className="stack" style={{ gap: 2 }}>
                 <p className="small muted">Магадгүй:</p>
                 {selWord.candidates.slice(0, 3).map((c, j) => (
-                  <div key={j} className="cand"><Bichig text={c.trad} size={24} style={{ maxHeight: 56 }} /><span className="label">{c.cyrillic}</span><Galig text={c.trad} style={{ display: 'inline' }} /></div>
+                  <div key={j} className="cand"><Bichig text={c.trad} size={24} style={{ maxHeight: 56 }} /><span className="label" translate="no">{c.cyrillic}</span><Galig text={c.trad} style={{ display: 'inline' }} /></div>
                 ))}
               </div>
             </div>

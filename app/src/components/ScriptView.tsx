@@ -7,7 +7,7 @@ export default function ScriptView({ text, words, galig, height = 300, size = 40
 }) {
   if (!galig) return <div className="scriptflow" lang="mn-Mong" style={{ height, fontSize: size }}>{text}</div>;
   return (
-    <div className="wordcols" lang="mn-Mong">
+    <div className="wordcols" lang="mn-Mong" translate="no">
       {words.map((w, i) => (
         <div key={i} className={'wordcol vfh' + (hover === i ? ' on' : '')} onMouseEnter={() => onHover?.(i)} onMouseLeave={() => onHover?.(undefined)}>
           <span className="bichig" style={{ fontSize: size }}>{w.out}</span>

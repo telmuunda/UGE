@@ -272,3 +272,47 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .conv-in{min-height:140px}
 @media (min-width:1024px){.conv-in{min-height:260px}}
 .sr-only:focus{position:fixed;left:16px;top:16px;width:auto;height:auto;clip:auto;z-index:100;background:var(--pine);color:var(--on-pine);padding:10px 16px;border-radius:999px}
+
+/* ---------- language switch + whole-site traditional-script mode (html.mong, lang=mn-Mong) ---------- */
+.langtog{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:0;background:var(--card);color:var(--ink-muted);font:700 13px/18px var(--font-body);cursor:pointer;white-space:nowrap}
+.langtog .on{color:var(--pine)}
+.langtog .mg{font-family:var(--font-bichig);font-size:13px;writing-mode:vertical-lr;line-height:1;max-height:72px}
+.langtog.onpine{background:transparent;color:var(--on-pine);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-pine) 40%,transparent)}
+.langtog.onpine .on{color:var(--on-pine);text-decoration:underline;text-underline-offset:4px}
+.navgroup{display:contents}
+html.mong{--font-display:"Noto Sans Mongolian","Montserrat",system-ui,sans-serif;--font-body:"Noto Sans Mongolian","Onest",system-ui,sans-serif}
+/* Mongolian: top -> bottom, columns left -> right. Main areas flow horizontally and scroll sideways. */
+html.mong .vflow{writing-mode:vertical-lr;text-orientation:mixed;overflow-x:auto;overflow-y:hidden;max-width:none;margin:0;height:100vh;height:100dvh;box-sizing:border-box}
+html.mong .vflow :is(.main,.wrap,.pagehead p,.lead,.note){max-width:none}
+html.mong .vflow :is(h1,h2,h3){letter-spacing:0}
+html.mong .vflow img,html.mong .vflow canvas,html.mong .vflow video{writing-mode:horizontal-tb}
+html.mong .langtog{writing-mode:horizontal-tb}
+html.mong .langtog .mg{writing-mode:vertical-lr;font-size:13px;line-height:1}
+html.mong .page.vflow{padding:24px 112px 24px 24px;width:100%}
+html.mong .lp.vflow .lp-top{position:sticky;left:0;top:auto;z-index:40}
+html.mong .lp.vflow .lp-top .wrap{height:auto;padding:20px 12px;gap:12px}
+html.mong .lp.vflow .lp-top a.navl{display:inline-block}
+html.mong .wordcols,html.mong .scriptflow{writing-mode:vertical-lr}
+/* the nav: icon above a short vertical label, items side by side */
+html.mong .navbtn{writing-mode:vertical-lr;min-width:0;padding:10px 6px}
+html.mong .navbtn svg{writing-mode:horizontal-tb}
+@media (min-width:960px){
+  html.mong .rail .navgroup{display:flex;flex-direction:row;gap:4px;flex-wrap:wrap}
+  html.mong .rail .navbtn{width:auto;flex-direction:row;gap:10px;padding:14px 8px;align-items:center;justify-content:flex-start;font-size:17px;line-height:24px}
+  html.mong .rail .railfoot{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  html.mong .rail .railfoot > :is(.chip,p,.row){writing-mode:vertical-lr}
+  html.mong .rail .railfoot .row{flex-direction:row}
+}
+@media (max-width:959px){
+  html.mong .page.vflow{height:calc(100dvh - 64px - 96px - env(safe-area-inset-bottom));padding:8px 16px}
+  html.mong .bottomnav .navbtn{gap:6px;padding:6px 4px;max-height:96px}
+  html.mong .apptop .chip{writing-mode:horizontal-tb}
+}
+@media (min-width:960px){
+  html.mong .rail{padding:28px 12px}
+  html.mong .rail .navgroup{flex-wrap:nowrap;gap:0;justify-content:space-between}
+  html.mong .rail .navbtn{padding:14px 4px;gap:8px}
+}
+html.mong .vflow :is(textarea:not([lang=mn-Mong]),input,select){writing-mode:horizontal-tb}
+html.mong .vflow textarea:not([lang=mn-Mong]){width:min(360px,80vw);height:100%;min-height:0}
+html.mong .vflow :is(.cand .label,b,span)[translate=no]{writing-mode:horizontal-tb}

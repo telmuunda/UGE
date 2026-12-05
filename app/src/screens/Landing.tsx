@@ -8,7 +8,7 @@ import { Lockup } from '../components/Brand';
 import ScanWorkspace from '../components/ScanWorkspace';
 import ScriptView from '../components/ScriptView';
 import { DayGrid } from './Learn';
-import { ThemeToggle, useInstall } from '../App';
+import { ThemeToggle, LangToggle, useInstall } from '../App';
 
 // Team roles are placeholders until the team confirms them.
 const TEAM = [
@@ -68,7 +68,7 @@ export default function Landing() {
   const next = nextLesson(s.done);
   const unit = UNITS[0];
   return (
-    <div className="lp">
+    <div className="lp vflow">
       <header className="lp-top">
         <div className="wrap">
           <a href="#/" aria-label="ҮГЭ" style={{ color: 'var(--on-pine)', marginRight: 16 }}><Lockup height={36} reversed={s.theme === 'light'} /></a>
@@ -76,6 +76,7 @@ export default function Landing() {
           <a className="navl" href="#lessons" onClick={(e) => { e.preventDefault(); scrollTo('lessons'); }}>Хичээл</a>
           <a className="navl" href="#convert" onClick={(e) => { e.preventDefault(); scrollTo('convert'); }}>Хөрвүүлэгч</a>
           <span className="grow" />
+          <LangToggle className="onpine" />
           <ThemeToggle />
           <a className="btn onpine sm" href="#/app/scan">Апп нээх</a>
         </div>
