@@ -1,5 +1,7 @@
 // ҮГЭ converter: Cyrillic <-> traditional Mongolian script. Lexicon first, rules fallback.
 // Output from rules is a draft ("ноорог"). Pure TS, no deps.
+import { galigToModern, modernToGalig, toMongDigits, fromMongDigits } from './rules';
+export { galigToModern, modernToGalig, toMongDigits, fromMongDigits } from './rules';
 export type LexEntry = { id?: string; cyrillic: string; trad: string; latin?: string; unit?: string; demo?: string };
 export type ConvWord = { src: string; out: string; alts: string[]; source: 'lexicon' | 'rules' | 'keep' };
 export type ConvResult = { text: string; words: ConvWord[]; draft: boolean };
@@ -25,21 +27,22 @@ export class Converter {
     const out = text.replace(/[А-Яа-яЁёӨөҮү]+/g, (w) => {
       const hit = this.c2t.get(norm(w));
       if (hit) { words.push({ src: w, out: hit[0], alts: hit.slice(1), source: 'lexicon' }); return hit[0]; }
-      const r = cyrRules(w); draft = true;
-      words.push({ src: w, out: r[0], alts: r.slice(1), source: 'rules' }); return r[0];
+      const r = [...new Set([galigToScript(modernToGalig(w)), ...cyrRules(w)])]; draft = true;
+      words.push({ src: w, out: r[0], alts: r.slice(1, 3), source: 'rules' }); return r[0];
     });
-    return { text: out.replace(/[,]/g, '᠂').replace(/\./g, '᠃'), words, draft };
+    return { text: toMongDigits(out.replace(/[,]/g, '᠂').replace(/\./g, '᠃')), words, draft };
   }
   tradToCyr(text: string): ConvResult {
     const words: ConvWord[] = []; let draft = false;
-    const out = text.replace(/[᠀-᢯ ᠋-᠏‍]+/g, (w) => {
+    text = joinSuffixes(text);
+    const out = text.replace(/[ᠠ-ᡸᢀ-᢯\u202F\u180B-\u180F\u200D]+/g, (w) => {
       const key = norm(w.replace(new RegExp(NNBSP, 'g'), ''));
       const hit = this.t2c.get(key);
       if (hit) { words.push({ src: w, out: hit[0], alts: hit.slice(1), source: 'lexicon' }); return hit[0]; }
-      const r = tradRules(w); draft = true;
-      words.push({ src: w, out: r[0], alts: r.slice(1), source: 'rules' }); return r[0];
+      const r = [...new Set([galigToModern(scriptToGalig(w)), ...tradRules(w)])].filter(Boolean); draft = true;
+      words.push({ src: w, out: r[0], alts: r.slice(1, 3), source: 'rules' }); return r[0];
     });
-    return { text: out.replace(/᠂/g, ',').replace(/᠃/g, '.'), words, draft };
+    return { text: fromMongDigits(out.replace(/᠂/g, ',').replace(/᠃/g, '.')), words, draft };
   }
 }
 function push(m: Map<string, string[]>, k: string, v: string) { const a = m.get(k) ?? []; if (!a.includes(v)) a.push(v); m.set(k, a); }
@@ -147,4 +150,24 @@ export function scriptToGalig(text: string, map: GaligMap = G0): string {
       return map.canonical[ch] ?? ch;
     }).join('');
   }).join(' ');
+}
+
+/** traditional script -> modern Cyrillic: lexicon first, else scriptToGalig() -> galigToModern() rules. Digits ᠐–᠙ -> 0–9. */
+export function scriptToCyrillic(text: string, conv?: Converter): string {
+  if (conv) return conv.tradToCyr(text).text;
+  return fromMongDigits(text).split(/[ \t\n]+/).filter(Boolean).map((w) => {
+    const p = (w.match(/[᠂᠃]+$/) || [''])[0];
+    return galigToModern(scriptToGalig(w.slice(0, w.length - p.length))) + p.replace(/᠂/g, ',').replace(/᠃/g, '.');
+  }).join(' ');
+}
+/** modern Cyrillic -> traditional script: lexicon first, else inverse rules modernToGalig() -> galigToScript(). Digits 0–9 -> ᠐–᠙. */
+export function cyrillicToScript(text: string, conv?: Converter): string {
+  if (conv) return conv.cyrToTrad(text).text;
+  return toMongDigits(text.replace(/[А-Яа-яЁёӨөҮү]+/g, (w) => galigToScript(modernToGalig(w))).replace(/,/g, '᠂').replace(/\./g, '᠃'));
+}
+
+/** a case suffix typed after a normal space is attached to the previous word with NNBSP (ᠨᠣᠮ ᠢ -> ᠨᠣᠮ\u202Fᠢ) */
+export function joinSuffixes(text: string): string {
+  const suf = new Set(G0.suffixes);
+  return text.replace(/(?<=[ᠠ-ᢪ\u180B-\u180F]) (?=([ᠠ-ᢪ\u180B-\u180F\u202F]+))/g, (m, b: string) => (suf.has(scriptToGalig(b).replace(/-/g, '')) ? '\u202F' : m));
 }

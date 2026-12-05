@@ -1,3 +1,4 @@
+import { scriptToCyrillic, fromMongDigits } from '../../../converter/index';
 // CTC beam search (width 10) + lexicon snapping (edit distance <= 2) + optional passage-constrained alignment.
 // Worker-safe (no DOM).
 
@@ -83,7 +84,11 @@ export function lev(a: string, b: string, cap = 99): number {
 
 // crude letter-level transliteration for words not in the lexicon (marked low confidence)
 const TR: Record<string, string> = { 'ᠠ': 'а', 'ᠡ': 'э', 'ᠢ': 'и', 'ᠣ': 'о', 'ᠤ': 'у', 'ᠥ': 'ө', 'ᠦ': 'ү', 'ᠧ': 'э', 'ᠨ': 'н', 'ᠩ': 'н', 'ᠪ': 'б', 'ᠫ': 'п', 'ᠬ': 'х', 'ᠭ': 'г', 'ᠮ': 'м', 'ᠯ': 'л', 'ᠰ': 'с', 'ᠱ': 'ш', 'ᠲ': 'т', 'ᠳ': 'д', 'ᠴ': 'ч', 'ᠵ': 'ж', 'ᠶ': 'й', 'ᠷ': 'р', 'ᠸ': 'в', 'ᠹ': 'ф', 'ᠺ': 'к', 'ᠻ': 'к', 'ᠼ': 'ц', 'ᠽ': 'з', '᠂': ',', '᠃': '.', [NNBSP]: '' };
-export function roughCyrillic(trad: string): string { return [...trad].map((c) => TR[c] ?? '').join(''); }
+// lexicon misses: classical reading -> modern spelling via the converter's orthography rules (converter/RULES.md)
+export function roughCyrillic(trad: string): string {
+  try { const r = scriptToCyrillic(trad); if (r) return r; } catch { /* fall back */ }
+  return fromMongDigits([...trad].map((c) => TR[c] ?? c).join(''));
+}
 
 const PUNCT = /[᠂᠃]/g;
 export type Snapped = { trad: string; cyrillic: string; confidence: number; candidates: { trad: string; cyrillic: string; score: number }[] };
