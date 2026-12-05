@@ -85,7 +85,6 @@ export default function Landing() {
               <a className="btn onpine big" href="#/app/scan">Туршаад үз</a>
               <a className="btn onpine-ghost big" href={'#/app/lesson/' + next.id}>Хичээл эхлэх</a>
             </div>
-            <p className="note">Хөтөч дээр шууд ажиллана. Утсандаа апп болгон суулгаж болно.</p>
           </div>
           <Signature />
         </div>
@@ -130,7 +129,7 @@ export default function Landing() {
               </li>
               <li className="stepc">
                 <div className="art row" style={{ justifyContent: 'center', gap: 20 }}>
-                  <span style={{ padding: '10px 6px', borderRadius: 10, boxShadow: 'inset 0 0 0 2.5px var(--pine)' }}><Bichig text="ᠪᠢᠴᠢᠭ" size={44} /></span>
+                  <span className="script-preview-frame"><Bichig text="ᠪᠢᠴᠢᠭ" size={44} /></span>
                   <span className="stack" style={{ gap: 6 }}><b style={{ font: '800 26px/30px var(--font-display)' }}>бичиг</b><span className="small muted">Нэг засвар: төгсгөлийг тод бич</span></span>
                 </div>
                 <span className="n">3</span><h3>Уншуулж, засвараа ав</h3><p className="muted">Үг бүр кирилл болно. Хамгийн чухал нэг засварыг л хэлнэ.</p>
@@ -177,7 +176,7 @@ export default function Landing() {
                   {unit.lessons.slice(0, 4).map((l) => {
                     const done = s.done.includes(l.id), cur = l.id === next.id;
                     return <li key={l.id}><a href={'#/app/lesson/' + l.id} className={'lnode vfh' + (done ? ' done' : '') + (cur ? ' cur on' : '')} style={{ textDecoration: 'none' }}>
-                      <span className="gl"><Bichig text={previewGlyph(l)} size={34} style={{ maxHeight: 72, overflow: 'hidden' }} /></span><span className="label">{l.title}</span><span className="state">{done ? 'Дууссан' : cur ? 'Одоо эхлэх' : unit.title}</span></a></li>;
+                      <span className="gl"><Bichig text={previewGlyph(l)} size={34} /></span><span className="label">{l.title}</span><span className="state">{done ? 'Дууссан' : cur ? 'Одоо эхлэх' : unit.title}</span></a></li>;
                   })}
                 </ol>
                 <a className="btn big" style={{ alignSelf: 'flex-start' }} href={'#/app/lesson/' + next.id}>Хичээл эхлэх</a>
