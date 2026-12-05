@@ -48,6 +48,7 @@ try:
         b.close()
 finally:
     srv.terminate(); subprocess.run(['pkill', '-f', f'vite --port {port}'])
+json.dump({'pages': res}, open(f'{ROOT}/model/webtest/last_{mode}.json', 'w'), ensure_ascii=False)
 # metrics
 def iou1(a0, a1, b0, b1): return max(0, min(a1, b1) - max(a0, b0)) / max(1, max(a1, b1) - min(a0, b0))
 E = N = Er = 0; wc = wcr = wn = 0; hit = tot = 0; ms = []
@@ -63,6 +64,7 @@ for r in res:
     for c in g['columns']:
         x, y, w, h = c['bbox']; tot += 1
         if any(iou1(x, x + w, q['x'], q['x'] + q['w']) > 0.5 and iou1(y, y + h, q['y'], q['y'] + q['h']) > 0.5 for q in pc): hit += 1
+N = max(N, 1); wn = max(wn, 1)
 out = {'pages': len(res), 'mode': mode, 'CER_raw': Er / N, 'CER_snapped': E / N, 'word_acc_raw': wcr / wn, 'word_acc_snapped': wc / wn,
        'col_recall': hit / max(tot, 1), 'ms_mean': sum(ms) / len(ms), 'ms_first': ms[0]}
 print(json.dumps(out, indent=1))

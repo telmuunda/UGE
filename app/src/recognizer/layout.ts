@@ -264,7 +264,10 @@ function components(ink: Uint8Array, w: number, h: number, vk: number, hk = 3): 
 }
 
 /** word-level components chained into columns by a running line fit; split chains merged. left->right */
-export function segmentColumns(ink: Uint8Array, w: number, h: number): ColBox[] {
+export function segmentColumns(ink0: Uint8Array, w: number, h: number): ColBox[] {
+  // ignore a thin border (page edge / flatten artefacts)
+  const ink = ink0.slice(), bx = Math.round(0.015 * w), by = Math.round(0.01 * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < bx || x >= w - bx || y < by || y >= h - by) ink[y * w + x] = 0;
   const comps = components(ink, w, h, Math.max(9, Math.floor(h / 70)));
   if (!comps.length) return [];
   const widths = comps.map((c) => c[1] - c[0]).sort((a, b) => a - b); const mw = widths[widths.length >> 1];
@@ -308,7 +311,28 @@ export function segmentColumns(ink: Uint8Array, w: number, h: number): ColBox[] 
     const x0 = Math.min(...m.map((q) => q[0])), x1 = Math.max(...m.map((q) => q[1]));
     const y0 = Math.min(...m.map((q) => q[2])), y1 = Math.max(...m.map((q) => q[3]));
     if (y1 - y0 < h * 0.04 && m.length < 2) continue;
-    out.push({ x0, x1, y0, y1, slope: col.a });
+    // final slant: weighted LSQ of member centres, only with >=4 members, clipped to +-0.08 (~4.5 deg)
+    let slope = 0;
+    if (m.length >= 4) {
+      let sw = 0, sy = 0, sx = 0; for (const q of m) { const wt = q[3] - q[2]; sw += wt; sy += wt * (q[2] + q[3]) / 2; sx += wt * (q[0] + q[1]) / 2; }
+      const ym = sy / sw, xm = sx / sw; let num = 0, den = 0;
+      for (const q of m) { const wt = q[3] - q[2], dy = (q[2] + q[3]) / 2 - ym; num += wt * dy * ((q[0] + q[1]) / 2 - xm); den += wt * dy * dy; }
+      slope = den > 0 ? Math.max(-0.08, Math.min(0.08, num / den)) : 0;
+    }
+    out.push({ x0, x1, y0, y1, slope });
+  }
+  // stacked pieces of one column (same x band, disjoint y) -> merge
+  for (let again = true; again;) {
+    again = false;
+    for (let i = 0; i < out.length && !again; i++) for (let j = i + 1; j < out.length && !again; j++) {
+      const A = out[i], B = out[j];
+      const ox = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), oy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
+      if (ox >= 0.5 * Math.min(A.x1 - A.x0, B.x1 - B.x0) && oy <= 0.1 * Math.min(A.y1 - A.y0, B.y1 - B.y0)) {
+        const la = A.y1 - A.y0, lb = B.y1 - B.y0;
+        out[i] = { x0: Math.min(A.x0, B.x0), x1: Math.max(A.x1, B.x1), y0: Math.min(A.y0, B.y0), y1: Math.max(A.y1, B.y1), slope: (A.slope * la + B.slope * lb) / (la + lb) };
+        out.splice(j, 1); again = true;
+      }
+    }
   }
   if (out.length) {
     const lens = out.map((c) => c.y1 - c.y0).sort((a, b) => a - b); const med = lens[lens.length >> 1];
@@ -352,4 +376,27 @@ export function stripToModelInput(strip: Gray, H = 64, maxW = 2048): { data: Flo
 export function percentile(a: Float32Array, p: number): number {
   const s = Float32Array.from(a).sort(); const pos = (s.length - 1) * p / 100, lo = Math.floor(pos), hi = Math.ceil(pos);
   return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+
+/** split a column into word segments by vertical gaps in the ink mask (along the slanted centre line).
+ * returns [y0,y1) page-row ranges, top->bottom */
+export function wordSegments(ink: Uint8Array, w: number, _h: number, c: ColBox, wEff: number): [number, number][] {
+  const ym = (c.y0 + c.y1) / 2, cx = (c.x0 + c.x1) / 2, half = wEff / 2;
+  const prof: number[] = [];
+  for (let y = c.y0; y < c.y1; y++) {
+    const xc = cx + c.slope * (y - ym); let n = 0;
+    for (let x = Math.max(0, Math.round(xc - half)); x < Math.min(w, Math.round(xc + half)); x++) n += ink[y * w + x];
+    prof.push(n);
+  }
+  const minGap = Math.max(6, Math.round(0.22 * wEff)), segs: [number, number][] = [];
+  let start = -1, lastInk = -1e9;
+  for (let i = 0; i < prof.length; i++) {
+    if (prof[i] > 1) {
+      if (start < 0) start = i;
+      else if (i - lastInk > minGap) { segs.push([start, lastInk + 1]); start = i; }
+      lastInk = i;
+    }
+  }
+  if (start >= 0) segs.push([start, lastInk + 1]);
+  return segs.filter(([a, b]) => b - a >= 4).map(([a, b]) => [a + c.y0, b + c.y0] as [number, number]);
 }

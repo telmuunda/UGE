@@ -11,7 +11,7 @@ export function setHint(h: { passage?: Tok[]; word?: Tok | null; mode?: 'auto' |
   if (h.word !== undefined) hint = { ...hint, word: h.word };
 }
 
-const base = () => new URL('./models/', document.baseURI).href;
+const base = () => new URL(import.meta.env.BASE_URL + 'models/', location.href).href;
 let worker: Worker | null = null, seq = 0;
 const pending = new Map<number, { res: (v: any) => void; rej: (e: Error) => void }>();
 let useWorker = typeof Worker !== 'undefined';

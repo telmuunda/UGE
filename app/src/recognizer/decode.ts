@@ -98,7 +98,7 @@ export function snapWord(raw: string, conf: number, lex: LexEntry[], prefer?: Se
   const punct = (raw.match(PUNCT) || []).join('');
   const core = raw.replace(PUNCT, '');
   const scored: { e: LexEntry; d: number }[] = [];
-  const maxD = [...core].length <= 3 ? 1 : 2;
+  const L = [...core].length, maxD = L <= 3 ? 1 : L <= 7 ? 2 : 3; // long words: <=3
   for (const e of lex) { const d = lev(core, e.t, maxD); if (d <= maxD) scored.push({ e, d: d - (prefer?.has(e.t) ? 0.5 : 0) }); }
   scored.sort((a, b) => a.d - b.d);
   const rawCand = { trad: core + punct, cyrillic: roughCyrillic(core) + (punct ? roughCyrillic(punct) : ''), score: +(conf * 0.5).toFixed(3) };

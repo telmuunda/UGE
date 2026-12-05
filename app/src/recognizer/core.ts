@@ -1,7 +1,7 @@
 // Recognition core: layout -> CRNN (onnxruntime-web) -> CTC decode -> lexicon / passage snapping.
 // Worker-safe: no DOM. Used by worker.ts (preferred) or directly on the main thread (fallback).
 import * as ort from 'onnxruntime-web/wasm';
-import { cropColumn, flatten, removeLines, rgbaToGray, sauvola, segmentColumns, stripToModelInput, type Gray } from './layout';
+import { cropColumn, flatten, removeLines, rgbaToGray, sauvola, segmentColumns, stripToModelInput, wordSegments, type Gray } from './layout';
 import { alignToPassage, decodeColumn, lev, normTrad, snapWord, type Charset, type LexEntry, type RawWord } from './decode';
 import type { Box, Column, Word } from '../types/recognizer';
 
@@ -55,12 +55,17 @@ export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: n
     const mi = stripToModelInput(cr.strip);
     const { logits, T, C } = await runModel(mi.data, mi.W);
     const raw = decodeColumn(logits, T, C, charset!);
+    const segs = wordSegments(ink, page.w, page.h, c, cr.wEff);
     const boxes = raw.map((r) => {
-      const ya = cr.ystart + (r.f0 * 4) / mi.scale, yb = cr.ystart + (r.f1 * 4) / mi.scale;
+      let ya = cr.ystart + (r.f0 * 4) / mi.scale, yb = cr.ystart + (r.f1 * 4) / mi.scale;
+      // snap the CTC span to the ink segments (vertical gaps) it overlaps
+      const ov = segs.filter(([a, b]) => Math.min(b, yb) - Math.max(a, ya) > 0.3 * (b - a));
+      if (ov.length) { ya = Math.min(...ov.map((q) => q[0])); yb = Math.max(...ov.map((q) => q[1])); }
       const xa = cr.cx + cr.slope * (ya - cr.ym), xb = cr.cx + cr.slope * (yb - cr.ym);
       const x0 = Math.min(xa, xb) - cr.wEff / 2, x1 = Math.max(xa, xb) + cr.wEff / 2;
       return { x: Math.round(x0), y: Math.round(ya), w: Math.round(x1 - x0), h: Math.max(4, Math.round(yb - ya)) };
     });
+    mergeSuffixes(raw);
     colRes.push({ bbox: { x: c.x0, y: c.y0, w: c.x1 - c.x0, h: c.y1 - c.y0 }, raw, boxes });
   }
   const columns = snapPage(colRes, hint);
@@ -74,6 +79,23 @@ export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: n
 }
 
 let lastMode = 'lexicon';
+
+const SUFFIXES = new Set(['ᠦ', 'ᠤ', 'ᠢ', 'ᠶᠢ', 'ᠢᠶᠡᠷ', 'ᠢᠶᠠᠷ', 'ᠳᠤ', 'ᠳᠦ', 'ᠲᠤ', 'ᠲᠦ', 'ᠤᠨ', 'ᠦᠨ', 'ᠶᠢᠨ', 'ᠡᠴᠡ', 'ᠠᠴᠠ', 'ᠪᠠᠷ', 'ᠪᠡᠷ', 'ᠪᠠᠨ', 'ᠪᠡᠨ', 'ᠢᠶᠡᠨ', 'ᠢᠶᠠᠨ', 'ᠳᠤᠷ', 'ᠳᠦᠷ', 'ᠲᠠᠢ', 'ᠲᠡᠢ']);
+/** a suffix written detached (NNBSP gap) is often decoded as a separate word: re-attach when the joined form is a lexicon word or the piece is a bare suffix */
+function mergeSuffixes(raw: RawWord[]) {
+  const lex = lexicon!.words;
+  for (let i = raw.length - 1; i > 0; i--) {
+    const a = cleanTok(raw[i - 1].text), b = cleanTok(raw[i].text);
+    if (!a || !b || /[᠂᠃]$/.test(raw[i - 1].text)) continue;
+    const joined = a + '\u202f' + b;
+    const inLex = lex.some((e) => lev(joined, e.t, 1) <= 1);
+    const isSuf = SUFFIXES.has(b) || ([...b].length >= 3 && [...SUFFIXES].some((x) => [...x].length >= 3 && lev(b, x, 1) <= 1));
+    if (isSuf || inLex) {
+      raw[i - 1] = { text: raw[i - 1].text + '\u202f' + raw[i].text, f0: raw[i - 1].f0, f1: raw[i].f1, conf: Math.min(raw[i - 1].conf, raw[i].conf) };
+      raw.splice(i, 1);
+    }
+  }
+}
 
 /** snap all words: passage-constrained if a passage is hinted or clearly matches, else per-word lexicon */
 function snapPage(colRes: ColResult[], hint: Hint): Column[] {
