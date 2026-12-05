@@ -6,8 +6,7 @@
 // Content that must stay Cyrillic (exercise answers, transcripts, converter output) is marked translate="no".
 import { useSyncExternalStore } from 'react';
 import MONG from './mong.json';
-import { data } from '../lib/data';
-import { toMongDigits } from '../../../converter/index';
+import { data, loadConverter } from '../lib/data';
 
 export type Lang = 'cyrl' | 'mong';
 const KEY = 'uge.lang';
@@ -20,14 +19,40 @@ export function useLang() { return useSyncExternalStore((f) => (subs.add(f), () 
 const DICT = MONG as Record<string, string>;
 const CYR = /[А-Яа-яЁёӨөҮү0-9]/;
 const cache = new Map<string, string>();
+type ConverterModule = typeof import('../../../converter/index');
+let converterModule: ConverterModule | undefined;
+let converterPromise: Promise<void> | undefined;
+function ensureConverter() {
+  if (converterModule) return Promise.resolve();
+  if (!converterPromise) {
+    converterPromise = import('../../../converter/index')
+      .then(async (module) => { await loadConverter(); converterModule = module; })
+      .then(() => {
+        converterPromise = undefined;
+        if (lang === 'mong') { cache.clear(); revert(); apply(); }
+      })
+      .catch((error: unknown) => {
+        converterPromise = undefined;
+        console.error('Монгол бичгийн хөрвүүлэгчийг ачаалж чадсангүй', error);
+        if (lang === 'mong') {
+          lang = 'cyrl';
+          try { localStorage.setItem(KEY, lang); } catch { /* private mode */ }
+          revert(); apply(); subs.forEach((f) => f());
+        }
+      });
+  }
+  return converterPromise;
+}
 /** Cyrillic UI string -> traditional script (dictionary, then converter). */
 export function toScript(s: string): string {
   const lead = s.match(/^\s*/)![0], trail = s.match(/\s*$/)![0], core = s.trim();
   if (!core) return s;
   let r = DICT[core] ?? cache.get(core);
   if (r === undefined) {
-    r = /[А-Яа-яЁёӨөҮү]/.test(core) ? data.converter.cyrToTrad(core).text : toMongDigits(core);
-    r = r.replace(/:/g, '᠄').replace(/[0-9]/g, (d) => toMongDigits(d));
+    const tools = converterModule, converter = data.converter;
+    if (!tools || !converter) return s;
+    r = /[А-Яа-яЁёӨөҮү]/.test(core) ? converter.cyrToTrad(core).text : tools.toMongDigits(core);
+    r = r.replace(/:/g, '᠄').replace(/[0-9]/g, (d) => tools.toMongDigits(d));
     cache.set(core, r);
   }
   return lead + r + trail;
@@ -69,6 +94,7 @@ function revert() {
 export function apply() {
   const html = document.documentElement;
   if (lang === 'mong') {
+    void ensureConverter();
     html.lang = 'mn-Mong'; html.classList.add('mong');
     walk(document.body);
     if (!mo) {

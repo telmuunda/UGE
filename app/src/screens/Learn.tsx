@@ -1,22 +1,9 @@
 import { useState } from 'react';
 import { go } from '../lib/router';
-import { didToday, localDate, setState, useStore } from '../lib/store';
+import { setState, useStore } from '../lib/store';
 import { ALL, UNITS, nextLesson, previewGlyph } from '../lib/content';
-import { Bichig, Icon, Progress } from '../components/ui';
-
-export function DayGrid() {
-  const s = useStore(); const doneToday = didToday(); const count = Math.min(21, s.days.length);
-  return (
-    <div className="stack" style={{ gap: 12 }}>
-      <div className="spread"><h3>21 хоногийн сорил</h3><span className="label">{count}/21</span></div>
-      <Progress value={count / 21} />
-      <div className="days" aria-label={`21 хоногоос ${count} нь дууссан`}>
-        {Array.from({ length: 21 }, (_, i) => <span key={i} className={'day' + (i < count ? ' done' : '') + (!doneToday && i === count ? ' today' : '')}>{i + 1}</span>)}
-      </div>
-      <p className="small muted">{doneToday ? `Өнөөдөр (${localDate().slice(5)}) тэмдэглэгдлээ. Маргааш уулзъя.` : `Өнөөдөр нэг хичээл хийвэл ${count + 1} дэх өдөр болно.`}</p>
-    </div>
-  );
-}
+import { Bichig, Icon } from '../components/ui';
+import DayGrid from '../components/DayGrid';
 
 function Welcome() {
   const s = useStore(); const [name, setName] = useState(''); const [cls, setCls] = useState('');

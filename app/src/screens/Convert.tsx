@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { data, demoPassage } from '../lib/data';
+import { data, demoPassage, loadConverter } from '../lib/data';
 import { fileToCanvas } from '../lib/image';
 import { ocrCyrillic } from '../lib/ocr';
 import { query } from '../lib/router';
@@ -13,8 +13,17 @@ export default function Convert() {
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState('');
   const [hover, setHover] = useState<number | undefined>();
+  const [converterReady, setConverterReady] = useState(!!data.converter);
   const file = useRef<HTMLInputElement>(null);
-  const r = text.trim() ? (dir === 'c2t' ? data.converter.cyrToTrad(text) : data.converter.tradToCyr(text)) : null;
+  const r = text.trim() && data.converter ? (dir === 'c2t' ? data.converter.cyrToTrad(text) : data.converter.tradToCyr(text)) : null;
+  useEffect(() => {
+    let active = true;
+    loadConverter().then(() => { if (active) setConverterReady(true); }).catch((e: unknown) => {
+      console.error(e);
+      if (active) setErr('Хөрвүүлэгчийг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.');
+    });
+    return () => { active = false; };
+  }, []);
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(''), 1600); return () => clearTimeout(t); }, [copied]);
   const swap = () => { setText(r?.text ?? ''); setDir(dir === 'c2t' ? 't2c' : 'c2t'); };
   const copy = async (t: string, what: string) => { try { await navigator.clipboard.writeText(t); setCopied(what); } catch { setErr('Хуулж чадсангүй. Текстээ гараар сонгож хуулна уу.'); } };
@@ -31,7 +40,7 @@ export default function Convert() {
       <div className="pagehead">
         <div className="stack" style={{ gap: 6 }}>
           <h1>Хөрвүүлэгч</h1>
-          <p className="muted">Бичих тусам хөрвөнө. Эхлээд толь бичгээс ({data.converter.size} үг) хайна, олдохгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
+          <p className="muted">Бичих тусам хөрвөнө. Эхлээд толь бичгээс ({data.converter?.size ?? 0} үг) хайна, олдохгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
         </div>
       </div>
       <div className="conv">
@@ -49,6 +58,7 @@ export default function Convert() {
           </div>
           {busy !== null && <div className="stack" style={{ gap: 6 }} role="status"><p className="small">Кирилл үсгийг таньж байна… {Math.round(busy * 100)}%</p><Progress value={busy} /></div>}
           {err && <p className="ember label" role="alert">{err}</p>}
+          {!converterReady && !err && <p className="small muted" role="status">Хөрвүүлэгчийг ачаалж байна…</p>}
         </section>
         <button className="iconbtn swap vfh" onClick={swap} aria-label="Чиглэлийг солих" title="Чиглэлийг солих" style={{ width: 56, height: 56 }}><Icon.swap /></button>
         <section className="stack" aria-label={outLabel} aria-live="polite">
