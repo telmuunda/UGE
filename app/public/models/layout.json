@@ -1,0 +1,31 @@
+{
+ "flatten": {
+  "a5": [
+   1240,
+   1748
+  ],
+  "quadSearchSide": 600,
+  "closeK": 15
+ },
+ "sauvola": {
+  "win": 41,
+  "k": 0.2,
+  "R": 128,
+  "minContrast": 8
+ },
+ "columns": {
+  "vDilate": "max(9, H/70)",
+  "hDilate": 3,
+  "chainTol": 0.8,
+  "mergeTol": 0.45,
+  "maxSlope": 0.15,
+  "minLenFrac": 0.12
+ },
+ "model": {
+  "height": 64,
+  "stride": 4,
+  "padTo": 32,
+  "maxW": 2048,
+  "normalise": "resize(area)->bg=box15(max15)->ink=1-g/bg->/p99"
+ }
+}

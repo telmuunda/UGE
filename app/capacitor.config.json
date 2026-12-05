@@ -1,0 +1,6 @@
+{
+  "appId": "mn.uge.app",
+  "appName": "ҮГЭ",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

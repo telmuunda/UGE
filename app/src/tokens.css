@@ -1,0 +1,8 @@
+/* ҮГЭ Brand System 2: Viewfinder. Fonts: install @fontsource/montserrat (600,800), @fontsource/onest (400,700), @fontsource/noto-sans-mongolian (400). */
+:root,[data-theme="light"]{--mist:#f2f5ef;--card:#fff;--ink:#10292a;--ink-muted:#4a6061;--pine:#0f5c55;--on-pine:#fff;--saffron:#f4a621;--on-saffron:#10292a;--ember:#9a4308;--line:#cbd8d1}
+[data-theme="dark"]{--mist:#0b2022;--card:#133033;--ink:#eef5ef;--ink-muted:#a6bfbb;--pine:#6fd3c2;--on-pine:#0b2022;--saffron:#f4a621;--on-saffron:#10292a;--ember:#ffae6b;--line:#2a4a4c}
+:root{--space-8:8px;--space-16:16px;--space-24:24px;--space-48:48px;--space-112:112px;--radius-sm:8px;--radius-lg:24px;--radius-pill:999px;
+--font-display:"Montserrat",system-ui,sans-serif;--font-body:"Onest",system-ui,sans-serif;--font-bichig:"Noto Sans Mongolian",serif;
+--text-slide-hero:800 132px/1.05 var(--font-display);--text-slide-stat:800 200px/1 var(--font-display);--text-slide-title:600 64px/1.15 var(--font-display);--text-slide-body:400 36px/1.4 var(--font-body);--text-slide-source:400 24px/1.4 var(--font-body);
+--text-h1:800 28px/36px var(--font-display);--text-body:400 16px/24px var(--font-body);--text-label:700 14px/20px var(--font-body);--text-bichig:400 40px/1.6 var(--font-bichig)}
+.bichig{font:var(--text-bichig);writing-mode:vertical-lr}

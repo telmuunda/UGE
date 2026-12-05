@@ -1,0 +1,213 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { lessonById, type Exercise } from '../lib/content';
+import { go } from '../lib/router';
+import { completeLesson, getState, useStore } from '../lib/store';
+import { recognizeWord, type PageResult } from '../recognizer';
+import { setMockHint } from '../recognizer/mock';
+import { data, passageById, passageTokens } from '../lib/data';
+import { Bichig, Icon, Progress, Viewfinder, Galig } from '../components/ui';
+import ScanStage from '../components/ScanStage';
+import { CheckView } from './Scan';
+
+type Res = { ok: boolean; msg?: string; answer?: string };
+const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+export default function Lesson({ id }: { id: string }) {
+  const lesson = lessonById(id);
+  const [queue, setQueue] = useState<number[]>(() => lesson?.exercises.map((_, i) => i) ?? []);
+  const [pos, setPos] = useState(() => Math.max(0, +(new URLSearchParams(location.search).get('ex') ?? 0)));
+  const [res, setRes] = useState<Res | null>(null);
+  const [misses, setMisses] = useState(0);
+  const [done, setDone] = useState<null | { xp: number; acc: number; streakBefore: number }>(() => (new URLSearchParams(location.search).get('result') ? { xp: 15, acc: 92, streakBefore: 0 } : null));
+  if (!lesson) return <div className="main"><p>Хичээл олдсонгүй.</p><button className="btn" onClick={() => go('path')}>Хичээл рүү буцах</button></div>;
+  const total = lesson.exercises.length;
+  const ex = lesson.exercises[queue[pos]];
+  const next = () => {
+    let q = queue;
+    if (res && !res.ok && ex.type !== 'write_page') { q = [...queue, queue[pos]]; setQueue(q); }
+    setRes(null);
+    if (pos + 1 >= q.length) {
+      const xp = 15 + (ex.type === 'write_page' ? 10 : 0); const streakBefore = getState().streak;
+      completeLesson(lesson.id, xp); setDone({ xp, acc: Math.round((total / (total + misses)) * 100), streakBefore });
+    } else setPos(pos + 1);
+  };
+  const onResult = (r: Res) => { setRes(r); if (!r.ok) setMisses((m) => m + 1); };
+  if (done) return <Result {...done} />;
+  const progress = Math.min(1, (pos + (res?.ok ? 1 : 0)) / queue.length);
+  return (
+    <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <header className="row" style={{ padding: '16px', maxWidth: 1080, width: '100%', margin: '0 auto' }}>
+        <button className="iconbtn" onClick={() => go('path')} aria-label="Хичээлээс гарах"><Icon.close /></button>
+        <div style={{ flex: 1 }}><Progress value={progress} /></div>
+      </header>
+      <main className="main" style={{ display: 'flex', flexDirection: 'column', paddingBottom: 112, maxWidth: ex.type === 'write_page' ? 1080 : 560 }}>
+        <ExerciseView key={queue[pos] + '-' + pos} ex={ex} locked={!!res} onResult={onResult} />
+        {res ? (
+          <div className={'feedback ' + (res.ok ? 'good' : 'bad')} role="status">
+            <h3>{res.ok ? 'Зөв!' : 'Бараг болсон'}</h3>
+            {res.msg && <p>{res.msg}</p>}
+            {!res.ok && res.answer && <p>Зөв хариулт: <b>{res.answer}</b>. Энэ дасгал дахиад нэг гарна.</p>}
+            <button className="btn block" onClick={next} autoFocus>Үргэлжлүүлэх</button>
+          </div>
+        ) : null}
+      </main>
+    </div>
+  );
+}
+
+function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean; onResult: (r: Res) => void }) {
+  switch (ex.type) {
+    case 'pick_cyrillic': return <Pick q={ex.q ?? 'Энэ юу гэж уншигдах вэ?'} prompt={<span><Bichig text={ex.prompt} size={88} /><Galig text={ex.prompt} style={{ textAlign: 'center' }} /></span>} options={ex.options} answer={ex.answer} locked={locked} onResult={onResult} />;
+    case 'pick_script': return <Pick q="Монгол бичгээр аль нь вэ?" prompt={<span style={{ font: '800 48px/56px var(--font-display)' }}>{ex.prompt}</span>} options={ex.options} answer={ex.answer} script locked={locked} onResult={onResult} />;
+    case 'match_pairs': return <Match pairs={ex.pairs} onResult={onResult} />;
+    case 'build_word': return <Build ex={ex} locked={locked} onResult={onResult} />;
+    case 'write_canvas': return <Write ex={ex} locked={locked} onResult={onResult} />;
+    case 'write_page': return <WritePage passageId={ex.passageId} locked={locked} onResult={onResult} />;
+  }
+}
+
+function Pick({ q, prompt, options, answer, script, locked, onResult }: { q: string; prompt: React.ReactNode; options: string[]; answer: string; script?: boolean; locked: boolean; onResult: (r: Res) => void }) {
+  const [sel, setSel] = useState<string | null>(null);
+  return (
+    <div className="stack-24" style={{ flex: 1 }}>
+      <h2>{q}</h2>
+      <Viewfinder style={{ minHeight: 200, padding: 32 }}>{prompt}</Viewfinder>
+      <div className="options" role="radiogroup">
+        {options.map((o) => {
+          const cls = locked ? (o === answer ? ' right' : o === sel ? ' wrong' : '') : sel === o ? ' sel' : '';
+          return <button key={o} role="radio" aria-checked={sel === o} className={'opt' + cls} disabled={locked} onClick={() => setSel(o)} style={script ? { minHeight: 120 } : undefined}>
+            {script ? <span className="bichig">{o}</span> : o}</button>;
+        })}
+      </div>
+      {!locked && <button className="btn block" disabled={!sel} onClick={() => onResult({ ok: sel === answer, answer: script ? undefined : answer })}>Шалгах</button>}
+    </div>
+  );
+}
+
+function Match({ pairs, onResult }: { pairs: [string, string][]; onResult: (r: Res) => void }) {
+  const left = useMemo(() => shuffle(pairs.map((p) => p[0])), [pairs]);
+  const right = useMemo(() => shuffle(pairs.map((p) => p[1])), [pairs]);
+  const [a, setA] = useState<string | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
+  const [bad, setBad] = useState<string | null>(null);
+  const [miss, setMiss] = useState(0);
+  const tryPair = (r: string) => {
+    if (!a) return;
+    if (pairs.some((p) => p[0] === a && p[1] === r)) {
+      const g = [...gone, a, r]; setGone(g); setA(null);
+      if (g.length === pairs.length * 2) setTimeout(() => onResult({ ok: true, msg: miss ? `${miss} удаа андуурсан ч бүгдийг нь холболоо.` : 'Бүгдийг нь зөв холболоо.' }), 250);
+    } else { setBad(r); setMiss(miss + 1); setTimeout(() => setBad(null), 500); }
+  };
+  return (
+    <div className="stack-24">
+      <h2>Хосыг нь ол</h2>
+      <p className="muted">Зүүн талаас бичгийг, баруун талаас кириллийг сонго.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="stack" style={{ gap: 12 }}>{left.map((l) => <button key={l} className={'opt' + (a === l ? ' sel' : '') + (gone.includes(l) ? ' gone' : '')} style={{ minHeight: 96 }} onClick={() => setA(l)}><span className="bichig" style={{ fontSize: 36 }}>{l}</span></button>)}</div>
+        <div className="stack" style={{ gap: 12 }}>{right.map((r) => <button key={r} className={'opt' + (bad === r ? ' wrong' : '') + (gone.includes(r) ? ' gone' : '')} style={{ minHeight: 96 }} onClick={() => tryPair(r)}>{r}</button>)}</div>
+      </div>
+    </div>
+  );
+}
+
+function Build({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'build_word' }>; locked: boolean; onResult: (r: Res) => void }) {
+  const [picked, setPicked] = useState<number[]>([]);
+  const word = picked.map((i) => ex.tiles[i]).join('');
+  return (
+    <div className="stack-24">
+      <h2>«{ex.cyrillic}» гэдгийг үсгээр нь бүтээ</h2>
+      <Viewfinder style={{ minHeight: 220, padding: 24 }}>
+        {word ? <Bichig text={word} size={72} /> : <p className="muted">Доорх үсгүүдээс дараалуулан сонго</p>}
+      </Viewfinder>
+      <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+        {ex.tiles.map((t, i) => (
+          <button key={i} className={'opt' + (picked.includes(i) ? ' gone' : '')} disabled={locked} style={{ width: 64, height: 88, minHeight: 0 }} onClick={() => setPicked([...picked, i])} aria-label={'үсэг ' + (i + 1)}>
+            <span className="bichig" style={{ fontSize: 34 }}>{t}</span>
+          </button>
+        ))}
+      </div>
+      {!locked && <div className="row">
+        <button className="btn ghost" onClick={() => setPicked(picked.slice(0, -1))} disabled={!picked.length}>Буцаах</button>
+        <button className="btn" style={{ flex: 1 }} disabled={!picked.length} onClick={() => onResult({ ok: word === ex.trad, msg: word === ex.trad ? undefined : 'Үсгийн дарааллыг дахин хараарай.' })}>Шалгах</button>
+      </div>}
+      {locked && <div className="row" style={{ justifyContent: 'center' }}><span className="muted">Зөв нь:</span><Bichig text={ex.trad} size={40} /><Galig text={ex.trad} /></div>}
+    </div>
+  );
+}
+
+function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_canvas' }>; locked: boolean; onResult: (r: Res) => void }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const strokes = useRef<[number, number][][]>([]);
+  const [n, setN] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const s = useStore();
+  const ink = s.theme === 'dark' ? '#EEF5EF' : '#10292A';
+  const redraw = () => {
+    const c = cv.current!; const ctx = c.getContext('2d')!; ctx.clearRect(0, 0, c.width, c.height);
+    ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink;
+    for (const st of strokes.current) { ctx.beginPath(); st.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+  };
+  useEffect(() => { const c = cv.current!; const r = c.getBoundingClientRect(); c.width = r.width * 2; c.height = r.height * 2; redraw(); });
+  const pt = (e: React.PointerEvent) => { const r = cv.current!.getBoundingClientRect(); return [(e.clientX - r.left) * 2, (e.clientY - r.top) * 2] as [number, number]; };
+  const down = (e: React.PointerEvent) => { if (locked) return; cv.current!.setPointerCapture(e.pointerId); strokes.current.push([pt(e)]); redraw(); };
+  const move = (e: React.PointerEvent) => { if (!e.buttons || locked) return; strokes.current[strokes.current.length - 1]?.push(pt(e)); redraw(); };
+  const up = () => setN(strokes.current.length);
+  async function check() {
+    setBusy(true);
+    const c = cv.current!; const out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
+    const ctx = out.getContext('2d')!; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
+    ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
+    for (const st of strokes.current) { ctx.beginPath(); st.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+    setMockHint({ word: { cyrillic: ex.cyrillic, trad: ex.trad }, lexicon: data.lexicon });
+    const w = await recognizeWord(out); setBusy(false);
+    const ok = w.cyrillic.toLowerCase() === ex.cyrillic.toLowerCase();
+    onResult({ ok, msg: ok ? `«${w.cyrillic}» гэж уншигдлаа. Уншигдах байдал ${Math.round(w.confidence * 100)}% (тооцоо).` : w.cyrillic ? `«${w.cyrillic}» гэж уншигдлаа. Хэлбэрийг нь дээрх жишээтэй харьцуулаарай.` : 'Бичгээ томоор, жаазны голд бичээрэй.', answer: ok ? undefined : ex.cyrillic });
+  }
+  return (
+    <div className="stack-24">
+      <div className="spread"><h2>«{ex.cyrillic}» гэж бич</h2><span className="row" style={{ gap: 8 }}><span className="small muted">Жишээ</span><Bichig text={ex.trad} size={40} /><Galig text={ex.trad} /></span></div>
+      <Viewfinder style={{ height: 320 }}>
+        <canvas ref={cv} onPointerDown={down} onPointerMove={move} onPointerUp={up} aria-label="Бичих талбай" style={{ width: '100%', height: '100%', touchAction: 'none', borderRadius: 24, background: 'var(--card)', cursor: 'crosshair' }} />
+        {!n && <p className="muted" style={{ position: 'absolute', pointerEvents: 'none' }}>Хуруугаараа дээрээс доош бич</p>}
+      </Viewfinder>
+      {!locked && <div className="row">
+        <button className="btn ghost" onClick={() => { strokes.current = []; setN(0); redraw(); }} disabled={!n}>Арилгах</button>
+        <button className="btn" style={{ flex: 1 }} onClick={check} disabled={!n || busy}>{busy ? 'Уншиж байна…' : 'Шалгах'}</button>
+      </div>}
+    </div>
+  );
+}
+
+function WritePage({ passageId, locked, onResult }: { passageId: string; locked: boolean; onResult: (r: Res) => void }) {
+  const p = passageById(passageId); const toks = passageTokens(p);
+  const [res, setRes] = useState<PageResult | null>(null);
+  const [sel, setSel] = useState<number | undefined>();
+  return (
+    <div className="stack-24">
+      <div className="card stack">
+        <h2>Энэ хэсгийг цаасан дээр монгол бичгээр бич</h2>
+        <p style={{ font: '400 22px/34px var(--font-body)' }}>{p?.cyrillic}</p>
+        <p className="small muted">Дараа нь хуудсаа зураг ав. Бид үг бүрийг уншиж, нэг засвар санал болгоно.</p>
+      </div>
+      <ScanStage mode="page" beforeScan={() => setMockHint({ passage: toks, lexicon: data.lexicon })} onPage={setRes} onReset={() => setRes(null)} selected={sel} onWordTap={(_, i) => setSel(i)}
+        side={res && <div className="stack"><CheckView passageId={passageId} res={res} sel={sel} setSel={setSel} />{!locked && <button className="btn block big" onClick={() => onResult({ ok: true, msg: 'Хуудсаа илгээлээ. +10 XP нэмэгдлээ.' })}>Дуусгах</button>}</div>} />
+    </div>
+  );
+}
+
+function Result({ xp, acc, streakBefore }: { xp: number; acc: number; streakBefore: number }) {
+  const s = useStore(); const up = s.streak > streakBefore; const days = Math.min(21, s.days.length);
+  return (
+    <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column', maxWidth: 480, margin: '0 auto', padding: 24, gap: 48, justifyContent: 'center' }}>
+      <div className="stack" style={{ textAlign: 'center' }}><h1>Хичээл дууслаа</h1><p className="muted">{up ? `${s.streak} хоног дараалан. Маргааш ч ирээрэй.` : 'Сайн ажиллалаа.'}</p></div>
+      <Viewfinder style={{ height: 200 }}>
+        <div style={{ textAlign: 'center' }}><p style={{ font: '800 72px/1 var(--font-display)', color: 'var(--pine)' }}>+{xp}</p><p className="label muted">XP</p></div>
+      </Viewfinder>
+      <div className="row" style={{ gap: 12 }}>
+        <div className="card" style={{ flex: 1, padding: 16 }}><p style={{ font: '800 24px/32px var(--font-display)' }}>{acc}%</p><p className="small muted">нарийвчлал</p></div>
+        <div className="card" style={{ flex: 1, padding: 16 }}><p style={{ font: '800 24px/32px var(--font-display)' }}>{days}/21</p><p className="small muted">хоногийн сорил</p></div>
+      </div>
+      <button className="btn block big" onClick={() => go('home')}>Үргэлжлүүлэх</button>
+    </div>
+  );
+}

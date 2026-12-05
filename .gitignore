@@ -1,0 +1,28 @@
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+*.log
+.DS_Store
+__pycache__/
+# generated at build time by app/scripts/copy-data.mjs
+app/public/tesseract/
+app/public/models/ort-wasm-*
+# generated in CI by `npx cap add android`
+app/android/
+app/ios/
+# training artefacts / datasets (never commit)
+model/ckpt/
+model/synth/out/
+model/synth/pages/
+model/synth/words/
+model/synth/demo_pages/
+*.pt
+*.pth
+*.pkl
+# pitch media
+pitch/infomercial/
+pitch/shots/
+*.mp4
+*.wav

@@ -1,0 +1,57 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Build web (relative base for Capacitor)
+        run: npm run build
+        env:
+          VITE_BASE: ./
+      - name: Add Android platform
+        run: '[ -d android ] || npx cap add android'
+      - name: Camera permission
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.CAMERA' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' $M
+          cat $M
+      - run: npx cap sync android
+      - name: Gradle assembleDebug
+        working-directory: app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk ../uge-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uge-debug-apk
+          path: uge-debug.apk
+      - name: Publish release latest-apk
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-apk --cleanup-tag -y || true
+          gh release create latest-apk uge-debug.apk --target "$GITHUB_SHA" --title "ҮГЭ Android (debug APK)" \
+            --notes "Latest debug build from ${GITHUB_SHA::7}. Download uge-debug.apk, allow 'install unknown apps', open it."

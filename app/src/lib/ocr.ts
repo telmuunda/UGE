@@ -1,0 +1,10 @@
+// Cyrillic OCR (tesseract.js, lang 'mon'), fully local files in public/.
+export async function ocrCyrillic(img: HTMLCanvasElement, onProgress?: (p: number) => void): Promise<string> {
+  const { createWorker } = await import('tesseract.js');
+  const base = new URL(import.meta.env.BASE_URL, location.href).href;
+  const worker = await createWorker('mon', 1, {
+    workerPath: base + 'tesseract/worker.min.js', corePath: base + 'tesseract/', langPath: base + 'tessdata', gzip: false,
+    logger: (m: { status: string; progress: number }) => { if (m.status === 'recognizing text') onProgress?.(m.progress); },
+  });
+  try { const r = await worker.recognize(img); return r.data.text.trim(); } finally { await worker.terminate(); }
+}

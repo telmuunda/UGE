@@ -1,0 +1,11 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/800.css';
+import '@fontsource/onest/400.css';
+import '@fontsource/onest/700.css';
+import '@fontsource/noto-sans-mongolian/400.css';
+import './styles.css';
+import App from './App';
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', () => navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js'));

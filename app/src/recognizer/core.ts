@@ -1,0 +1,141 @@
+// Recognition core: layout -> CRNN (onnxruntime-web) -> CTC decode -> lexicon / passage snapping.
+// Worker-safe: no DOM. Used by worker.ts (preferred) or directly on the main thread (fallback).
+import * as ort from 'onnxruntime-web/wasm';
+import { cropColumn, flatten, removeLines, rgbaToGray, sauvola, segmentColumns, stripToModelInput, type Gray } from './layout';
+import { alignToPassage, decodeColumn, lev, normTrad, snapWord, type Charset, type LexEntry, type RawWord } from './decode';
+import type { Box, Column, Word } from '../types/recognizer';
+
+export type Tok = { cyrillic: string; trad: string };
+export type Hint = { passage?: Tok[]; word?: Tok | null; mode?: 'auto' | 'lexicon' };
+type PassageJ = { id: string; words: LexEntry[] };
+type LexJ = { words: LexEntry[]; passages: PassageJ[] };
+
+let session: ort.InferenceSession | null = null;
+let charset: Charset | null = null;
+let lexicon: LexJ | null = null;
+let ready: Promise<void> | null = null;
+
+export function init(baseUrl: string): Promise<void> {
+  if (ready) return ready;
+  ready = (async () => {
+    ort.env.wasm.wasmPaths = baseUrl;
+    ort.env.wasm.numThreads = (globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated ? 2 : 1;
+    const [cs, lx, model] = await Promise.all([
+      fetch(baseUrl + 'charset.json').then((r) => r.json()),
+      fetch(baseUrl + 'lexicon.json').then((r) => r.json()),
+      fetch(baseUrl + 'rec.onnx').then((r) => r.arrayBuffer()),
+    ]);
+    charset = cs; lexicon = lx;
+    session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  })();
+  ready.catch(() => { ready = null; });
+  return ready;
+}
+
+async function runModel(data: Float32Array, W: number): Promise<{ logits: Float32Array; T: number; C: number }> {
+  const out = await session!.run({ image: new ort.Tensor('float32', data, [1, 1, 64, W]) });
+  const l = out.logits; const [T, , C] = l.dims as number[];
+  return { logits: l.data as Float32Array, T, C };
+}
+
+const cleanTok = (s: string) => normTrad(s).replace(/[᠂᠃.,!?]/g, '').trim();
+
+export type ColResult = { bbox: Box; raw: RawWord[]; boxes: Box[] };
+
+export async function recognizePageCore(rgba: Uint8ClampedArray, w: number, h: number, hint: Hint) {
+  const t0 = performance.now();
+  const photo = rgbaToGray(rgba, w, h);
+  const { page, quad } = flatten(photo);
+  const ink = removeLines(sauvola(page), page.w, page.h);
+  const cols = segmentColumns(ink, page.w, page.h);
+  const layoutMs = Math.round(performance.now() - t0);
+  const colRes: ColResult[] = [];
+  for (const c of cols) {
+    const cr = cropColumn(page, c);
+    const mi = stripToModelInput(cr.strip);
+    const { logits, T, C } = await runModel(mi.data, mi.W);
+    const raw = decodeColumn(logits, T, C, charset!);
+    const boxes = raw.map((r) => {
+      const ya = cr.ystart + (r.f0 * 4) / mi.scale, yb = cr.ystart + (r.f1 * 4) / mi.scale;
+      const xa = cr.cx + cr.slope * (ya - cr.ym), xb = cr.cx + cr.slope * (yb - cr.ym);
+      const x0 = Math.min(xa, xb) - cr.wEff / 2, x1 = Math.max(xa, xb) + cr.wEff / 2;
+      return { x: Math.round(x0), y: Math.round(ya), w: Math.round(x1 - x0), h: Math.max(4, Math.round(yb - ya)) };
+    });
+    colRes.push({ bbox: { x: c.x0, y: c.y0, w: c.x1 - c.x0, h: c.y1 - c.y0 }, raw, boxes });
+  }
+  const columns = snapPage(colRes, hint);
+  const words = columns.flatMap((c) => c.words);
+  const confidence = words.length ? words.reduce((s, x) => s + x.confidence, 0) / words.length : 0;
+  return {
+    page, quad, columns,
+    trad: columns.map((c) => c.trad).join(' '), cyrillic: columns.map((c) => c.cyrillic).join(' '),
+    confidence, ms: Math.round(performance.now() - t0), mode: lastMode, layoutMs, raw: colRes.map((c) => c.raw.map((r) => r.text)),
+  };
+}
+
+let lastMode = 'lexicon';
+
+/** snap all words: passage-constrained if a passage is hinted or clearly matches, else per-word lexicon */
+function snapPage(colRes: ColResult[], hint: Hint): Column[] {
+  const lx = lexicon!;
+  const flat: { ci: number; wi: number; raw: RawWord }[] = [];
+  colRes.forEach((c, ci) => c.raw.forEach((raw, wi) => flat.push({ ci, wi, raw })));
+  const recT = flat.map((f) => cleanTok(f.raw.text));
+  // candidate passages: hinted one, else all known passages
+  let passages: PassageJ[] = lx.passages;
+  if (hint.passage && hint.passage.length) {
+    passages = [{ id: 'hint', words: hint.passage.map((t) => ({ t: cleanTok(t.trad), tf: t.trad.replace(/[᠂᠃]/g, ''), c: t.cyrillic.replace(/[.,!?]/g, '') })).filter((e) => e.t) }];
+  }
+  let best: { p: PassageJ; map: number[]; cost: number } | null = null;
+  if (recT.length >= 3 && hint.mode !== 'lexicon') for (const p of passages) {
+    const r = alignToPassage(recT, p.words.map((e) => e.t));
+    if (!best || r.cost < best.cost) best = { p, ...r };
+  }
+  const usePassage = best && (best.p.id === 'hint' ? best.cost < 0.75 : best.cost < 0.45);
+  lastMode = usePassage ? `passage:${best!.p.id}` : 'lexicon';
+  const prefer = new Set((hint.passage || []).map((t) => cleanTok(t.trad)));
+  const out: Column[] = colRes.map((c) => ({ bbox: c.bbox, trad: '', cyrillic: '', words: [] as Word[] }));
+  flat.forEach((f, k) => {
+    let s = snapWord(f.raw.text, f.raw.conf, lx.words, prefer);
+    if (usePassage) {
+      const j = best!.map[k];
+      if (j >= 0) {
+        const e = best!.p.words[j], d = lev(recT[k], e.t), L = Math.max([...e.t].length, 1);
+        if (d / L <= 0.6) {
+          const conf = f.raw.conf * Math.max(0.3, 1 - d / L);
+          const others = s.candidates.filter((x) => cleanTok(x.trad) !== e.t).slice(0, 2);
+          s = { trad: e.tf, cyrillic: e.c, confidence: conf, candidates: [{ trad: e.tf, cyrillic: e.c, score: +conf.toFixed(3) }, ...others] };
+        }
+      }
+    }
+    const col = out[f.ci];
+    col.words.push({ bbox: colRes[f.ci].boxes[f.wi], trad: s.trad, cyrillic: s.cyrillic, confidence: +s.confidence.toFixed(3), candidates: s.candidates });
+  });
+  for (const c of out) { c.trad = c.words.map((w) => w.trad).join(' '); c.cyrillic = c.words.map((w) => w.cyrillic).join(' '); }
+  return out;
+}
+
+/** single word crop (vertical writing). Whole crop treated as one column. */
+export async function recognizeWordCore(rgba: Uint8ClampedArray, w: number, h: number, hint: Hint) {
+  const g: Gray = rgbaToGray(rgba, w, h);
+  // trim to ink with Sauvola bbox (+margin)
+  const ink = sauvola(g, Math.max(15, (Math.min(w, h) / 4) | 1));
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ink[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+  const m = Math.round(0.08 * Math.max(x1 - x0, 10));
+  x0 = Math.max(0, x0 - m); x1 = Math.min(w - 1, x1 + m); y0 = Math.max(0, y0 - m); y1 = Math.min(h - 1, y1 + m);
+  const sw = x1 - x0 + 1, sh = y1 - y0 + 1, d = new Float32Array(sw * sh);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) d[y * sw + x] = g.d[(y + y0) * w + x + x0];
+  const mi = stripToModelInput({ w: sw, h: sh, d });
+  const { logits, T, C } = await runModel(mi.data, mi.W);
+  const raw = decodeColumn(logits, T, C, charset!);
+  const text = raw.map((r) => r.text).join(' ').trim();
+  const conf = raw.length ? raw.reduce((s, r) => s + r.conf, 0) / raw.length : 0;
+  const lex = lexicon!.words.slice();
+  const prefer = new Set<string>();
+  if (hint.word) { const t = cleanTok(hint.word.trad); prefer.add(t); if (!lex.some((e) => e.t === t)) lex.push({ t, tf: hint.word.trad, c: hint.word.cyrillic }); }
+  const s = snapWord(text.replace(/ /g, ''), conf, lex, prefer);
+  const word: Word = { bbox: { x: x0, y: y0, w: sw, h: sh }, trad: s.trad, cyrillic: s.cyrillic, confidence: +s.confidence.toFixed(3), candidates: s.candidates };
+  return { word, raw: text };
+}

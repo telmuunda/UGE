@@ -1,0 +1,980 @@
+[
+ {
+  "id": "u1",
+  "title": "Эгшиг",
+  "subtitle": "Долоон эгшиг үсэг",
+  "lessons": [
+   {
+    "id": "u1l1",
+    "title": "А, Э, И",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠠ",
+      "answer": "а",
+      "options": [
+       "о",
+       "и",
+       "у",
+       "а"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠡ",
+      "answer": "э",
+      "options": [
+       "а",
+       "ө",
+       "э",
+       "о"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠢ",
+      "answer": "и",
+      "options": [
+       "ү",
+       "а",
+       "и",
+       "у"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "pick_script",
+      "prompt": "а",
+      "answer": "ᠠ",
+      "options": [
+       "ᠦ",
+       "ᠠ",
+       "ᠥ",
+       "ᠡ"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "э",
+      "answer": "ᠡ",
+      "options": [
+       "ᠥ",
+       "ᠦ",
+       "ᠤ",
+       "ᠡ"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "и",
+      "answer": "ᠢ",
+      "options": [
+       "ᠥ",
+       "ᠡ",
+       "ᠢ",
+       "ᠣ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "а",
+      "trad": "ᠠ"
+     }
+    ]
+   },
+   {
+    "id": "u1l2",
+    "title": "О, У, Ө, Ү",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠣ",
+      "answer": "о",
+      "options": [
+       "ө",
+       "э",
+       "и",
+       "о"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠤ",
+      "answer": "у",
+      "options": [
+       "и",
+       "ө",
+       "а",
+       "у"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠥ",
+      "answer": "ө",
+      "options": [
+       "ө",
+       "ү",
+       "о",
+       "у"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠦ",
+      "answer": "ү",
+      "options": [
+       "э",
+       "ү",
+       "ө",
+       "и"
+      ],
+      "q": "Энэ ямар эгшиг вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠣ",
+        "о"
+       ],
+       [
+        "ᠤ",
+        "у"
+       ],
+       [
+        "ᠥ",
+        "ө"
+       ],
+       [
+        "ᠦ",
+        "ү"
+       ]
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "о",
+      "answer": "ᠣ",
+      "options": [
+       "ᠣ",
+       "ᠥ",
+       "ᠠ",
+       "ᠢ"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "у",
+      "answer": "ᠤ",
+      "options": [
+       "ᠠ",
+       "ᠢ",
+       "ᠥ",
+       "ᠤ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "о",
+      "trad": "ᠣ"
+     }
+    ]
+   },
+   {
+    "id": "u1l3",
+    "title": "Долоон эгшиг",
+    "exercises": [
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠠ",
+        "а"
+       ],
+       [
+        "ᠡ",
+        "э"
+       ],
+       [
+        "ᠢ",
+        "и"
+       ],
+       [
+        "ᠣ",
+        "о"
+       ]
+      ]
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠣ",
+        "о"
+       ],
+       [
+        "ᠤ",
+        "у"
+       ],
+       [
+        "ᠥ",
+        "ө"
+       ],
+       [
+        "ᠦ",
+        "ү"
+       ]
+      ]
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠦ",
+      "answer": "ү",
+      "options": [
+       "и",
+       "ү",
+       "э",
+       "ө"
+      ]
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠥ",
+      "answer": "ө",
+      "options": [
+       "ө",
+       "ү",
+       "и",
+       "а"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "э",
+      "trad": "ᠡ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "u2",
+  "title": "Байрлалын хэлбэр",
+  "subtitle": "Эхэнд, дунд, төгсгөлд",
+  "lessons": [
+   {
+    "id": "u2l1",
+    "title": "А үсгийн гурван хэлбэр",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠠ‍",
+      "answer": "А — эхэнд",
+      "options": [
+       "А — эхэнд",
+       "А — дунд",
+       "А — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "‍ᠠ‍",
+      "answer": "А — дунд",
+      "options": [
+       "А — эхэнд",
+       "А — дунд",
+       "А — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "‍ᠠ",
+      "answer": "А — төгсгөлд",
+      "options": [
+       "А — эхэнд",
+       "А — дунд",
+       "А — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠠ‍",
+        "эхэнд"
+       ],
+       [
+        "‍ᠠ‍",
+        "дунд"
+       ],
+       [
+        "‍ᠠ",
+        "төгсгөлд"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "u2l2",
+    "title": "Н үсгийн гурван хэлбэр",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠨ‍",
+      "answer": "Н — эхэнд",
+      "options": [
+       "Н — эхэнд",
+       "Н — дунд",
+       "Н — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "‍ᠨ‍",
+      "answer": "Н — дунд",
+      "options": [
+       "Н — эхэнд",
+       "Н — дунд",
+       "Н — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "‍ᠨ",
+      "answer": "Н — төгсгөлд",
+      "options": [
+       "Н — эхэнд",
+       "Н — дунд",
+       "Н — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠨ‍",
+        "эхэнд"
+       ],
+       [
+        "‍ᠨ‍",
+        "дунд"
+       ],
+       [
+        "‍ᠨ",
+        "төгсгөлд"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "u2l3",
+    "title": "М үсгийн гурван хэлбэр",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠮ‍",
+      "answer": "М — эхэнд",
+      "options": [
+       "М — эхэнд",
+       "М — дунд",
+       "М — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "‍ᠮ‍",
+      "answer": "М — дунд",
+      "options": [
+       "М — эхэнд",
+       "М — дунд",
+       "М — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "‍ᠮ",
+      "answer": "М — төгсгөлд",
+      "options": [
+       "М — эхэнд",
+       "М — дунд",
+       "М — төгсгөлд"
+      ],
+      "q": "Үсэг үгийн аль хэсэгт байна вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠮ‍",
+        "эхэнд"
+       ],
+       [
+        "‍ᠮ‍",
+        "дунд"
+       ],
+       [
+        "‍ᠮ",
+        "төгсгөлд"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "u3",
+  "title": "Гийгүүлэгч",
+  "subtitle": "Үгийг бүтээгч үсгүүд",
+  "lessons": [
+   {
+    "id": "u3l1",
+    "title": "Н, Б, Х, Г, М",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠨ",
+      "answer": "н",
+      "options": [
+       "ч",
+       "т",
+       "н",
+       "в"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠪ",
+      "answer": "б",
+      "options": [
+       "т",
+       "л",
+       "й",
+       "б"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠬ",
+      "answer": "х",
+      "options": [
+       "х",
+       "ч",
+       "ж",
+       "в"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠨ",
+        "н"
+       ],
+       [
+        "ᠪ",
+        "б"
+       ],
+       [
+        "ᠬ",
+        "х"
+       ],
+       [
+        "ᠭ",
+        "г"
+       ]
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "г",
+      "answer": "ᠭ",
+      "options": [
+       "ᠰ",
+       "ᠭ",
+       "ᠵ",
+       "ᠨ"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "м",
+      "answer": "ᠮ",
+      "options": [
+       "ᠪ",
+       "ᠴ",
+       "ᠲ",
+       "ᠮ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "н",
+      "trad": "ᠨ"
+     }
+    ]
+   },
+   {
+    "id": "u3l2",
+    "title": "Л, С, Ш, Т, Д",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠯ",
+      "answer": "л",
+      "options": [
+       "л",
+       "й",
+       "х",
+       "г"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠰ",
+      "answer": "с",
+      "options": [
+       "с",
+       "б",
+       "х",
+       "т"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠱ",
+      "answer": "ш",
+      "options": [
+       "ш",
+       "х",
+       "д",
+       "с"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠯ",
+        "л"
+       ],
+       [
+        "ᠰ",
+        "с"
+       ],
+       [
+        "ᠱ",
+        "ш"
+       ],
+       [
+        "ᠲ",
+        "т"
+       ]
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "т",
+      "answer": "ᠲ",
+      "options": [
+       "ᠰ",
+       "ᠵ",
+       "ᠲ",
+       "ᠯ"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "д",
+      "answer": "ᠳ",
+      "options": [
+       "ᠸ",
+       "ᠭ",
+       "ᠳ",
+       "ᠬ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "л",
+      "trad": "ᠯ"
+     }
+    ]
+   },
+   {
+    "id": "u3l3",
+    "title": "Ч, Ж, Й, Р, В",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠴ",
+      "answer": "ч",
+      "options": [
+       "х",
+       "ч",
+       "в",
+       "д"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠵ",
+      "answer": "ж",
+      "options": [
+       "ж",
+       "х",
+       "т",
+       "с"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠶ",
+      "answer": "й",
+      "options": [
+       "т",
+       "ж",
+       "х",
+       "й"
+      ],
+      "q": "Энэ ямар гийгүүлэгч вэ?"
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠴ",
+        "ч"
+       ],
+       [
+        "ᠵ",
+        "ж"
+       ],
+       [
+        "ᠶ",
+        "й"
+       ],
+       [
+        "ᠷ",
+        "р"
+       ]
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "р",
+      "answer": "ᠷ",
+      "options": [
+       "ᠶ",
+       "ᠸ",
+       "ᠰ",
+       "ᠷ"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "в",
+      "answer": "ᠸ",
+      "options": [
+       "ᠭ",
+       "ᠸ",
+       "ᠪ",
+       "ᠨ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "ч",
+      "trad": "ᠴ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "u4",
+  "title": "Анхны үгс",
+  "subtitle": "Гэр бүл, байгаль, сургууль",
+  "lessons": [
+   {
+    "id": "u4l1",
+    "title": "Ээж, Аав, Нар",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠡᠵᠢ",
+      "answer": "ээж",
+      "options": [
+       "ус",
+       "эх",
+       "сайхан",
+       "ээж"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "аав",
+      "answer": "ᠠᠪᠤ",
+      "options": [
+       "ᠭᠡᠷ",
+       "ᠦᠭᠡ",
+       "ᠰᠤᠷᠤᠨᠠ",
+       "ᠠᠪᠤ"
+      ]
+     },
+     {
+      "type": "build_word",
+      "cyrillic": "нар",
+      "trad": "ᠨᠠᠷᠠ",
+      "tiles": [
+       "ᠨ",
+       "ᠪ",
+       "ᠷ",
+       "ᠠ",
+       "ᠠ",
+       "ᠣ"
+      ]
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠡᠵᠢ",
+        "ээж"
+       ],
+       [
+        "ᠠᠪᠤ",
+        "аав"
+       ],
+       [
+        "ᠨᠠᠷᠠ",
+        "нар"
+       ],
+       [
+        "ᠰᠠᠷᠠ",
+        "сар"
+       ]
+      ]
+     },
+     {
+      "type": "build_word",
+      "cyrillic": "сар",
+      "trad": "ᠰᠠᠷᠠ",
+      "tiles": [
+       "ᠸ",
+       "ᠷ",
+       "ᠠ",
+       "ᠯ",
+       "ᠰ",
+       "ᠠ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "ус",
+      "trad": "ᠤᠰᠤ"
+     }
+    ]
+   },
+   {
+    "id": "u4l2",
+    "title": "Гэр, Морь, Ном",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠭᠡᠷ",
+      "answer": "гэр",
+      "options": [
+       "монгол",
+       "нар",
+       "гэр",
+       "ах"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "морь",
+      "answer": "ᠮᠣᠷᠢ",
+      "options": [
+       "ᠠᠬᠠ",
+       "ᠪᠢᠴᠢᠭ",
+       "ᠭᠡᠷ",
+       "ᠮᠣᠷᠢ"
+      ]
+     },
+     {
+      "type": "build_word",
+      "cyrillic": "ном",
+      "trad": "ᠨᠣᠮ",
+      "tiles": [
+       "ᠣ",
+       "ᠷ",
+       "ᠥ",
+       "ᠮ",
+       "ᠨ"
+      ]
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠭᠡᠷ",
+        "гэр"
+       ],
+       [
+        "ᠮᠣᠷᠢ",
+        "морь"
+       ],
+       [
+        "ᠨᠣᠮ",
+        "ном"
+       ],
+       [
+        "ᠬᠦᠮᠦᠨ",
+        "хүн"
+       ]
+      ]
+     },
+     {
+      "type": "build_word",
+      "cyrillic": "хүн",
+      "trad": "ᠬᠦᠮᠦᠨ",
+      "tiles": [
+       "ᠬ",
+       "ᠦ",
+       "ᠨ",
+       "ᠯ",
+       "ᠷ",
+       "ᠦ",
+       "ᠮ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "бичиг",
+      "trad": "ᠪᠢᠴᠢᠭ"
+     }
+    ]
+   },
+   {
+    "id": "u4l3",
+    "title": "Монгол, Эх, Би",
+    "exercises": [
+     {
+      "type": "pick_cyrillic",
+      "prompt": "ᠮᠣᠩᠭᠣᠯ",
+      "answer": "монгол",
+      "options": [
+       "ном",
+       "сайхан",
+       "монгол",
+       "сайн"
+      ]
+     },
+     {
+      "type": "pick_script",
+      "prompt": "эх",
+      "answer": "ᠡᠬᠡ",
+      "options": [
+       "ᠮᠣᠷᠢ",
+       "ᠡᠬᠡ",
+       "ᠨᠣᠮ",
+       "ᠬᠡᠯᠡ"
+      ]
+     },
+     {
+      "type": "build_word",
+      "cyrillic": "би",
+      "trad": "ᠪᠢ",
+      "tiles": [
+       "ᠠ",
+       "ᠪ",
+       "ᠢ",
+       "ᠭ"
+      ]
+     },
+     {
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "ᠮᠣᠩᠭᠣᠯ",
+        "монгол"
+       ],
+       [
+        "ᠡᠬᠡ",
+        "эх"
+       ],
+       [
+        "ᠪᠢ",
+        "би"
+       ],
+       [
+        "ᠮᠣᠳᠤ",
+        "мод"
+       ]
+      ]
+     },
+     {
+      "type": "build_word",
+      "cyrillic": "мод",
+      "trad": "ᠮᠣᠳᠤ",
+      "tiles": [
+       "ᠣ",
+       "ᠤ",
+       "ᠮ",
+       "ᠱ",
+       "ᠳ",
+       "ᠵ"
+      ]
+     },
+     {
+      "type": "write_canvas",
+      "cyrillic": "нутаг",
+      "trad": "ᠨᠤᠲᠤᠭ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "u5",
+  "title": "Шалгалт",
+  "subtitle": "Гараараа бичсэн хуудсаа уншуул",
+  "lessons": [
+   {
+    "id": "u5l1",
+    "title": "Шалгалтын хуудас",
+    "exercises": [
+     {
+      "type": "write_page",
+      "passageId": "demo"
+     }
+    ]
+   }
+  ]
+ }
+]
