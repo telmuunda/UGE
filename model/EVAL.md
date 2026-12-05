@@ -1,6 +1,6 @@
-# ҮГЭ recognizer — evaluation (2026-12-05, 21:50)
+# ҮГЭ recognizer — evaluation (2026-12-05, model step 7000)
 
-All numbers come from the **real in-browser pipeline**: `app/src/recognizer`, run in headless Chrome with onnxruntime-web WASM in 1 thread, inside a Web Worker, on a 2-CPU sandbox while other work was running. The pipeline is flatten → Sauvola → columns → CRNN-CTC (int8 ONNX, 3 MB, trained to step 5000 on synthetic data only) → beam 10 → lexicon snap. Harness: `model/webtest/eval_browser.py`, `eval_words.py`.
+All numbers come from the **real in-browser pipeline**: `app/src/recognizer`, run in headless Chrome with onnxruntime-web WASM in 1 thread, inside a Web Worker, on a 2-CPU sandbox while other work was running. The pipeline is flatten → Sauvola → columns → CRNN-CTC (int8 ONNX, 3 MB, step 7000, synthetic data only; steps 5000→7000 added brush/marker-like strokes and stronger elastic distortion) → beam 10 → lexicon snap. Harness: `model/webtest/eval_browser.py`, `eval_words.py`.
 
 How the numbers are measured:
 - **CER** is computed on the page text after Unicode normalisation (FVS stripped, MVS→NNBSP, ᢉ→ᠭ, ᢈ→ᠬ).
@@ -11,28 +11,28 @@ How the numbers are measured:
 ## 1. Synthetic handwriting-like pages (held out, 50 A5 photos, 10–15 columns, 615 columns, ~6 000 words)
 | | raw | lexicon-snapped |
 |---|---|---|
-| CER | 7.2 % | 6.0 % |
-| word accuracy | 77.7 % | **86.6 %** |
+| CER | 5.2 % (step 5000: 7.2 %) | 4.8 % (6.0 %) |
+| word accuracy | 86.3 % (77.7 %) | **88.9 %** (86.6 %) |
 
 - Column segmentation recall (IoU>0.5 in x and y): **95.1 %**.
-- Latency: mean **5.0 s per page** (first page 6.6 s, including model load).
+- Latency: mean **4.5 s per page**.
 - Words on these pages are shuffled, so passage alignment never fires and the auto mode gives the same numbers.
 
 ## 2. DEMO passage, synthetic neat/handwriting-like pages (6 pages, 31 words each)
 | | raw | lexicon-snapped | passage-constrained |
 |---|---|---|---|
-| CER | 4.2 % | 1.2 % | **0.5 %** |
-| word accuracy | 74.6 % | 95.7 % | **98.4 %** |
+| CER | 2.7 % | 0.8 % | **0.1 %** |
+| word accuracy | 86.5 % | 98.4 % | **99.5 %** |
 
 - Column recall: 92.6 %.
 - Latency: 2.5 s per page.
 
 ## 3. App sample page "Жишээ хуудас" (`app/public/demo/sample-page.jpg`) — font-rendered, NOT handwriting
 - 7 of 7 columns found, left→right, with per-word boxes.
-- Lexicon-only: 30 of 31 words correct (96.8 %), CER 0.9 %. One "бичиг" was read as "бичих".
+- Lexicon-only (no passage prior): **31 of 31 words correct** (step 5000: 30 of 31).
 - With the DEMO passage prior: 31 of 31 words correct.
 - Raw (unsnapped) word accuracy: 61 %.
-- Latency: 3.1–3.6 s.
+- Latency: 2.3–3.6 s.
 - Figure: `model/eval_figure_sample.png`.
 
 ## 4. Real handwriting
@@ -41,13 +41,15 @@ How the numbers are measured:
 - For the stage demo, the DEMO passage is decoded with the passage prior. Section 2 shows this is near-perfect on neat writing that resembles the training distribution. On messy or brush writing it is not reliable.
 
 ## 5. Single words (`recognizeWord`, 80 synthetic vertical word crops, no hint)
-- Lexicon-snapped script: 92.5 %. Cyrillic: 91.3 %.
-- Median 30 ms per word.
+- Lexicon-snapped script: 85.0 %. Cyrillic: 83.8 %.
+- This is **worse than step 5000** (92.5 % / 91.3 %), a regression on isolated word crops that are rendered larger than in training.
+- Median 27 ms per word.
 
 ## Synthetic validation during training (greedy, no lexicon, line crops)
 - step 1000: CER 15.2 %
 - step 3000: CER 5.1 %
-- step 5000: **CER 3.3 %**, word accuracy 84.9 %
+- step 5000: CER 3.3 %, word accuracy 84.9 %
+- step 7000: **CER 1.95 %**, word accuracy 90.8 %
 
 ## Known weaknesses
 - Trained only on synthetic, font-derived "handwriting". It generalises poorly to real pen and brush styles. This is the main gap; it needs real labelled photos.

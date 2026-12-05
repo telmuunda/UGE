@@ -36,9 +36,9 @@ Source image `HH.MM.SS` = `Screenshot 2026-12-05 at HH.MM.SS.png`.
 | D | Digits ᠐᠑᠒᠓᠔᠕᠖᠗᠘᠙ (U+1810–1819) ↔ 0–9. | ᠒᠐᠒᠖ ↔ 2026 | numerals.jpg, 17.38.21 (numerals 1–10) |
 
 ## Accuracy (rules only, no lexicon)
-- Lexicon (366 rows), script → Cyrillic: 9.6 % (letter table) → 67.5 % (draft rules) → **72.7 %** (rules from the images).
-- Textbook sentences (46 pairs, 136 words): 60.3 % → **94.1 %** of words, 14 → 38 sentences exact.
-- Cyrillic → script (compared as галиг): 15.8 % → 22.7 % (unchanged in this pass).
+- Lexicon (366 rows), script → Cyrillic: 9.6 % (letter table) → 67.5 % (draft rules) → 72.7 % (rules from the images) → **73.5 %** (+ lexical exceptions).
+- Textbook sentences (46 pairs, 136 words): 60.3 % → 94.1 % → **97.1 %** of words, 14 → 42 sentences exact.
+- Cyrillic → script (compared as галиг): 15.8 % → 22.7 % → **31.4 %**. `modernToGalig()` is now analysis-by-synthesis: it enumerates classical spellings (long vowels, restored syncopated vowels, non-first-syllable о→u, нг+V→ngγ, final -u after х/ж/ч, suffix splits) by cost and keeps the cheapest one that `galigToModern()` maps back to the input word.
 - With lexicon first: 100 % of lexicon rows and the DEMO passage (`npx tsx --test converter/rules.test.ts`).
 
-Known gaps (lexicon covers them): лексик long vowels (ногоон, тойрон), ǰi- → жа/за (жаргал), -γa- elision vs kept (явган, аяга), syncope exceptions (үнэлэх, улирал).
+Lexical exceptions table (in `PRON`): жаргал, явган, аяга, үнэлэх, улирал, номло, аав, ээж, ах. Known gaps: lexical long vowels (ногоон, тойрон); in the Cyrillic → script direction, the forward mapping is many-to-one (бид ← bid/bide), so the cheapest candidate is often not the classical spelling.

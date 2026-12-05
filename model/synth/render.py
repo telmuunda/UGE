@@ -75,16 +75,21 @@ def render_words(words, size=None, fpath=None):
     return img, spans, ' '.join(words)
 
 def pen_redraw(img):
-    """skeletonize + redraw with a round pen of random radius -> ballpoint look"""
+    """skeletonize + redraw: round pen (ballpoint/marker) or flat anisotropic brush (calligraphy)"""
     sk = skeletonize(img > 127).astype(np.uint8) * 255
-    r = random.choice([1, 1, 1, 2, 2, 2, 3])
+    if random.random() < 0.25:   # flat brush: thick across one direction, thin across the other
+        a, b = random.randint(2, 5), 1
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * b + 1, 2 * a + 1) if random.random() < 0.7 else (2 * a + 1, 2 * b + 1))
+        out = cv2.dilate(sk, k)
+        return cv2.GaussianBlur(out, (3, 3), 0.8)
+    r = random.choice([1, 1, 1, 2, 2, 2, 3, 4])
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     out = cv2.dilate(sk, k)
     return cv2.GaussianBlur(out, (3, 3), 0.7)
 
 def elastic(img, alpha=None, sigma=None):
     h, w = img.shape
-    alpha = alpha if alpha is not None else random.uniform(1.0, 3.5)
+    alpha = alpha if alpha is not None else random.uniform(1.0, 4.5)
     sigma = sigma or random.uniform(5, 9)
     dx = cv2.GaussianBlur((np.random.rand(h, w).astype(np.float32) * 2 - 1), (0, 0), sigma) * alpha * sigma
     dy = cv2.GaussianBlur((np.random.rand(h, w).astype(np.float32) * 2 - 1), (0, 0), sigma) * alpha * sigma

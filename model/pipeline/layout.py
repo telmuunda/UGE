@@ -75,10 +75,12 @@ def components(ink, vk, hk=3):
         comps.append((x, x + w, y, y + h))
     return comps
 
-def segment_columns(ink):
-    """ink bool HxW -> list of dicts {x0,x1,y0,y1,slope} left->right.
+def segment_columns(ink0):
+    """ink bool HxW -> list of dicts {x0,x1,y0,y1,slope} left->right (mirrors app/src/recognizer/layout.ts).
     word-level components (small vertical dilation), chained into columns by a running line fit."""
-    H, W = ink.shape
+    H, W = ink0.shape
+    ink = ink0.copy(); bx, by = round(0.015 * W), round(0.01 * H)
+    ink[:, :bx] = False; ink[:, W - bx:] = False; ink[:by] = False; ink[H - by:] = False
     comps = components(ink, max(9, H // 70))
     if not comps: return []
     widths = sorted(c[1] - c[0] for c in comps); mw = widths[len(widths) // 2]
@@ -127,7 +129,25 @@ def segment_columns(ink):
         m = col['m']
         x0 = min(q[0] for q in m); x1 = max(q[1] for q in m); y0 = min(q[2] for q in m); y1 = max(q[3] for q in m)
         if y1 - y0 < H * 0.04 and len(m) < 2: continue
-        out.append({'x0': int(x0), 'x1': int(x1), 'y0': int(y0), 'y1': int(y1), 'slope': col['a']})
+        slope = 0.0
+        if len(m) >= 4:
+            ys = np.array([(q[2] + q[3]) / 2 for q in m]); xs = np.array([(q[0] + q[1]) / 2 for q in m]); wt = np.array([q[3] - q[2] for q in m], float)
+            ym, xm = (ys * wt).sum() / wt.sum(), (xs * wt).sum() / wt.sum(); den = (wt * (ys - ym) ** 2).sum()
+            slope = float(np.clip((wt * (ys - ym) * (xs - xm)).sum() / den, -0.08, 0.08)) if den > 0 else 0.0
+        out.append({'x0': int(x0), 'x1': int(x1), 'y0': int(y0), 'y1': int(y1), 'slope': slope})
+    # stacked pieces of one column (same x band, disjoint y) -> merge
+    again = True
+    while again:
+        again = False
+        for i in range(len(out)):
+            for j in range(i + 1, len(out)):
+                A, B = out[i], out[j]
+                ox = min(A['x1'], B['x1']) - max(A['x0'], B['x0']); oy = min(A['y1'], B['y1']) - max(A['y0'], B['y0'])
+                if ox >= 0.5 * min(A['x1'] - A['x0'], B['x1'] - B['x0']) and oy <= 0.1 * min(A['y1'] - A['y0'], B['y1'] - B['y0']):
+                    la, lb = A['y1'] - A['y0'], B['y1'] - B['y0']
+                    out[i] = {'x0': min(A['x0'], B['x0']), 'x1': max(A['x1'], B['x1']), 'y0': min(A['y0'], B['y0']), 'y1': max(A['y1'], B['y1']), 'slope': (A['slope'] * la + B['slope'] * lb) / (la + lb)}
+                    del out[j]; again = True; break
+            if again: break
     if out:
         lens = sorted(c['y1'] - c['y0'] for c in out); med = lens[len(lens) // 2]
         cw = sorted(c['x1'] - c['x0'] for c in out); medw = cw[len(cw) // 2]
@@ -151,3 +171,19 @@ def crop_column(gray, col, pad=6):
 def to_model_column(strip):
     """vertical strip (text top->bottom) -> rotate 90 CCW so text runs left->right"""
     return cv2.rotate(strip, cv2.ROTATE_90_COUNTERCLOCKWISE)
+
+
+def word_segments(ink, col, w_eff):
+    """split a column into words by vertical gaps along the slanted centre line -> [(y0,y1)]"""
+    H, W = ink.shape; ym = (col['y0'] + col['y1']) / 2; cx = (col['x0'] + col['x1']) / 2; half = w_eff / 2
+    prof = []
+    for y in range(col['y0'], col['y1']):
+        xc = cx + col['slope'] * (y - ym); prof.append(int(ink[y, max(0, round(xc - half)):min(W, round(xc + half))].sum()))
+    min_gap = max(6, round(0.22 * w_eff)); segs = []; start = -1; last = -10**9
+    for i, v in enumerate(prof):
+        if v > 1:
+            if start < 0: start = i
+            elif i - last > min_gap: segs.append((start, last + 1)); start = i
+            last = i
+    if start >= 0: segs.append((start, last + 1))
+    return [(a + col['y0'], b + col['y0']) for a, b in segs if b - a >= 4]

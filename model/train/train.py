@@ -112,6 +112,10 @@ def main():
     opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=1e-4)
     step = 0; best = 9.0
     ck = os.path.join(CK, a.tag + '.pt')
+    ap_init = os.path.join(CK, 'best.pt')
+    if not os.path.exists(ck) and os.path.exists(ap_init):
+        s = torch.load(ap_init, weights_only=False); m.load_state_dict(s['model']); step = s['step']; best = 9.0
+        print('init from best.pt step', step)
     if os.path.exists(ck):
         s = torch.load(ck, weights_only=False); m.load_state_dict(s['model']); opt.load_state_dict(s['opt']); step = s['step']; best = s.get('best', 9.0)
     real = pickle.load(open(a.real, 'rb')) if a.real else None
