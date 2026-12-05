@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { go } from '../lib/router';
 import { didToday, localDate, setState, useStore } from '../lib/store';
-import { ALL, UNITS, nextLesson, previewGlyph } from '../lib/content';
+import { ALL, LEVELS, UNITS, nextLesson, previewGlyph, unitUnlocked } from '../lib/content';
 import { Bichig, Icon, Progress } from '../components/ui';
 
 export function DayGrid() {
@@ -43,28 +43,37 @@ export default function Learn() {
       <Welcome />
       <div className="learn">
         <div className="stack-24" style={{ gap: 48 }}>
-          {UNITS.map((u, ui) => (
-            <section key={u.id} className="unit" aria-labelledby={u.id}>
+          {UNITS.map((u, ui) => {
+            const open = unitUnlocked(ui, s.done, s.demo); const lvStart = ui === 0 || UNITS[ui - 1].level !== u.level;
+            const lvUnits = UNITS.filter((x) => x.level === u.level && !x.kind); const lvDone = lvUnits.filter((x) => s.done.includes(x.lessons[x.lessons.length - 1].id)).length;
+            const num = UNITS.slice(0, ui + 1).filter((x) => !x.kind).length;
+            return (
+            <section key={u.id} className={'unit' + (open ? '' : ' locked')} aria-labelledby={u.id} style={open ? undefined : { opacity: .55 }}>
+              {lvStart && <div className="spread" style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '2px solid var(--line)' }}>
+                <h2 style={{ font: 'var(--text-h1)' }}>{u.level}. {LEVELS[u.level]}</h2>
+                <span className="chip line">{lvDone}/{lvUnits.length} бүлэг</span>
+              </div>}
               <div className="unithead">
-                <span className="avatar" style={{ width: 48, height: 48, fontSize: 18 }}>{ui + 1}</span>
-                <div><h2 id={u.id}>{u.title}</h2><p className="muted">{u.subtitle}</p></div>
+                <span className="avatar" style={{ width: 48, height: 48, fontSize: 18 }}>{open ? (u.kind ? <span style={{ width: 24, height: 24, display: "block" }}><Icon.trophy /></span> : num) : <Icon.lock />}</span>
+                <div><h2 id={u.id}>{u.title}</h2><p className="muted">{open ? u.subtitle : u.kind ? 'Түвшний бүх бүлгийг давбал нээгдэнэ' : 'Өмнөх бүлгийн шалгах цэгийг давбал нээгдэнэ'}</p></div>
               </div>
               <ol className="lessons">
                 {u.lessons.map((l, li) => {
-                  const done = s.done.includes(l.id), cur = l.id === next.id; const exam = l.exercises[0]?.type === 'write_page';
+                  const done = s.done.includes(l.id), cur = open && l.id === next.id; const page = l.exercises.some((e) => e.type === 'write_page'); const q = !!l.kind;
                   return (
                     <li key={l.id}>
-                      <button className={'lnode vfh' + (done ? ' done' : '') + (cur ? ' cur on' : '')} onClick={() => go('app/lesson/' + l.id)} aria-label={`${l.title}${done ? ', дууссан' : cur ? ', дараагийн хичээл' : ''}`}>
-                        <span className="gl">{exam ? <span style={{ width: 40, height: 40, display: 'block' }}><Icon.camera /></span> : <Bichig text={previewGlyph(l)} size={36} />}</span>
+                      <button className={'lnode vfh' + (done ? ' done' : '') + (cur ? ' cur on' : '')} disabled={!open} onClick={() => go('app/lesson/' + l.id)} aria-label={`${l.title}${!open ? ', түгжээтэй' : done ? ', дууссан' : cur ? ', дараагийн хичээл' : ''}`}>
+                        <span className="gl">{q ? <span style={{ width: 40, height: 40, display: 'block' }}>{l.kind === 'exam' ? <Icon.trophy /> : <Icon.star />}</span> : page ? <span style={{ width: 40, height: 40, display: 'block' }}><Icon.camera /></span> : <Bichig text={previewGlyph(l)} size={36} />}</span>
                         <span className="label">{l.title}</span>
-                        <span className="state">{done ? 'Дууссан' : cur ? 'Одоо эхлэх' : `${li + 1}-р хичээл`}</span>
+                        <span className="state">{!open ? 'Түгжээтэй' : done ? (q ? 'Давсан' : 'Дууссан') : cur ? 'Одоо эхлэх' : q ? `${l.exercises.length} асуулт · 80%` : `${li + 1}-р хичээл`}</span>
                       </button>
                     </li>
                   );
                 })}
               </ol>
             </section>
-          ))}
+            );
+          })}
         </div>
         <aside className="stack-24">
           <section className="card stack" style={{ background: 'var(--pine)', color: 'var(--on-pine)' }}>

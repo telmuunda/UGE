@@ -1,0 +1,2708 @@
+{
+ "аав": {
+  "trad": "ᠠᠪᠤ",
+  "galig": "abu",
+  "v": true,
+  "src": "user"
+ },
+ "авдаг": {
+  "trad": "ᠠᠪᠳᠠᠭ",
+  "galig": "abdaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "агаар": {
+  "trad": "ᠠᠭᠠᠷ",
+  "galig": "aγar",
+  "v": true,
+  "src": "user"
+ },
+ "адуу": {
+  "trad": "ᠠᠳᠤᠭᠤ",
+  "galig": "aduγu",
+  "v": true,
+  "src": "user"
+ },
+ "ажилчин": {
+  "trad": "ᠠᠵᠢᠯᠴᠢᠨ",
+  "galig": "aǰilčin",
+  "v": true,
+  "src": "user"
+ },
+ "айраг": {
+  "trad": "ᠠᠢᠷᠠᠭ",
+  "galig": "airaγ",
+  "v": true,
+  "src": "user"
+ },
+ "алдаа": {
+  "trad": "ᠠᠯᠳᠠᠭ᠎ᠠ",
+  "galig": "aldaγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "алтан": {
+  "trad": "ᠠᠯᠲᠠᠨ",
+  "galig": "altan",
+  "v": true,
+  "src": "user"
+ },
+ "алтнаас": {
+  "trad": "ᠠᠯᠲᠠᠨ ᠠᠴᠠ",
+  "galig": "altan-ača",
+  "v": true,
+  "src": "lexicon"
+ },
+ "алхах": {
+  "trad": "ᠠᠯᠬᠤᠬᠤ",
+  "galig": "alququ",
+  "v": true,
+  "src": "user"
+ },
+ "аль": {
+  "trad": "ᠠᠯᠢ",
+  "galig": "ali",
+  "v": true,
+  "src": "user"
+ },
+ "ам": {
+  "trad": "ᠠᠮᠠ",
+  "galig": "ama",
+  "v": true,
+  "src": "user"
+ },
+ "амжилттай": {
+  "trad": "ᠠᠮᠵᠢᠯᠲᠠᠲᠠᠢ",
+  "galig": "amǰiltatai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "амралтын": {
+  "trad": "ᠠᠮᠠᠷᠠᠯᠲᠠ ᠶ᠋ᠢᠨ",
+  "galig": "amaralta-yin",
+  "v": true,
+  "src": "lexicon"
+ },
+ "амьдардаг": {
+  "trad": "ᠠᠮᠢᠳᠤᠷᠠᠳᠠᠭ",
+  "galig": "amiduradaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "амьдралын": {
+  "trad": "ᠠᠮᠢᠳᠤᠷᠠᠯ ᠤ᠋ᠨ",
+  "galig": "amidural-un",
+  "v": true,
+  "src": "lexicon"
+ },
+ "амьтан": {
+  "trad": "ᠠᠮᠢᠲᠠᠨ",
+  "galig": "amitan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "анги": {
+  "trad": "ᠠᠩᠭᠢ",
+  "galig": "angγi",
+  "v": true,
+  "src": "user"
+ },
+ "англи": {
+  "trad": "ᠠᠩᠭᠯᠢ",
+  "galig": "angγli",
+  "v": true,
+  "src": "lexicon"
+ },
+ "арав": {
+  "trad": "ᠠᠷᠪᠠ",
+  "galig": "arba",
+  "v": true,
+  "src": "user"
+ },
+ "ард": {
+  "trad": "ᠠᠷᠠᠳ",
+  "galig": "arad",
+  "v": true,
+  "src": "lexicon"
+ },
+ "асуулт": {
+  "trad": "ᠠᠰᠠᠭᠤᠯᠲᠠ",
+  "galig": "asaγulta",
+  "v": true,
+  "src": "user"
+ },
+ "асуух": {
+  "trad": "ᠠᠰᠠᠭᠤᠬᠤ",
+  "galig": "asaγuqu",
+  "v": true,
+  "src": "user"
+ },
+ "ах": {
+  "trad": "ᠠᠬ᠎ᠠ",
+  "galig": "aq-a",
+  "v": true,
+  "src": "user"
+ },
+ "аяга": {
+  "trad": "ᠠᠶᠠᠭ᠎ᠠ",
+  "galig": "ayaγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "баавгай": {
+  "trad": "ᠪᠠᠭᠠᠪᠠᠭᠠᠢ",
+  "galig": "baγabaγai",
+  "v": true,
+  "src": "user"
+ },
+ "багш": {
+  "trad": "ᠪᠠᠭᠰᠢ",
+  "galig": "baγsi",
+  "v": true,
+  "src": "user"
+ },
+ "багшаа": {
+  "trad": "ᠪᠠᠭᠰᠢ ᠪᠠᠨ",
+  "galig": "baγsi-ban",
+  "v": true,
+  "src": "lexicon"
+ },
+ "багшийн": {
+  "trad": "ᠪᠠᠭᠰᠢ ᠶ᠋ᠢᠨ",
+  "galig": "baγsi-yin",
+  "v": true,
+  "src": "lexicon"
+ },
+ "байгаль": {
+  "trad": "ᠪᠠᠢᠭᠠᠯᠢ",
+  "galig": "baiγali",
+  "v": true,
+  "src": "lexicon"
+ },
+ "байгуулсан": {
+  "trad": "ᠪᠠᠢᠭᠤᠯᠤᠭᠰᠠᠨ",
+  "galig": "baiγuluγsan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "байдаг": {
+  "trad": "ᠪᠠᠢᠳᠠᠭ",
+  "galig": "baidaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "байж": {
+  "trad": "ᠪᠠᠢᠵᠤ",
+  "galig": "baiǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "байхын": {
+  "trad": "ᠪᠠᠢᠬᠤ ᠶ᠋ᠢᠨ",
+  "galig": "baiqu-yin",
+  "v": true,
+  "src": "lexicon"
+ },
+ "байшин": {
+  "trad": "ᠪᠠᠢᠰᠢᠩ",
+  "galig": "baising",
+  "v": true,
+  "src": "user"
+ },
+ "барилдаж": {
+  "trad": "ᠪᠠᠷᠢᠯᠳᠤᠵᠤ",
+  "galig": "barilduǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бас": {
+  "trad": "ᠪᠠᠰᠠ",
+  "galig": "basa",
+  "v": true,
+  "src": "user"
+ },
+ "баялаг": {
+  "trad": "ᠪᠠᠶᠠᠯᠢᠭ",
+  "galig": "bayaliγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "баян": {
+  "trad": "ᠪᠠᠶᠠᠨ",
+  "galig": "bayan",
+  "v": true,
+  "src": "user"
+ },
+ "баяр": {
+  "trad": "ᠪᠠᠶᠠᠷ",
+  "galig": "bayar",
+  "v": true,
+  "src": "user"
+ },
+ "би": {
+  "trad": "ᠪᠢ",
+  "galig": "bi",
+  "v": true,
+  "src": "user"
+ },
+ "бид": {
+  "trad": "ᠪᠢᠳᠡ",
+  "galig": "bide",
+  "v": true,
+  "src": "user"
+ },
+ "бидний": {
+  "trad": "ᠪᠢᠳᠡᠨ ᠦ᠋",
+  "galig": "biden-ü",
+  "v": true,
+  "src": "user"
+ },
+ "бие": {
+  "trad": "ᠪᠡᠢ᠎ᠡ",
+  "galig": "bei-e",
+  "v": true,
+  "src": "user"
+ },
+ "бий": {
+  "trad": "ᠪᠤᠢ",
+  "galig": "bui",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бичгийг": {
+  "trad": "ᠪᠢᠴᠢᠭ ᠢ",
+  "galig": "bičig-i",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бичгээр": {
+  "trad": "ᠪᠢᠴᠢᠭ ᠢᠶ᠋ᠡᠷ",
+  "galig": "bičig-iyer",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бичдэг": {
+  "trad": "ᠪᠢᠴᠢᠳᠡᢉ",
+  "galig": "bičideγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бичив": {
+  "trad": "ᠪᠢᠴᠢᠪᠡ",
+  "galig": "bičibe",
+  "v": false,
+  "src": "converter"
+ },
+ "бичиг": {
+  "trad": "ᠪᠢᠴᠢᠭ",
+  "galig": "bičig",
+  "v": true,
+  "src": "user"
+ },
+ "бичих": {
+  "trad": "ᠪᠢᠴᠢᢈᠦ",
+  "galig": "bičikü",
+  "v": true,
+  "src": "user"
+ },
+ "бичсэн": {
+  "trad": "ᠪᠢᠴᠢᠭᠰᠡᠨ",
+  "galig": "bičiγsen",
+  "v": true,
+  "src": "lexicon"
+ },
+ "богино": {
+  "trad": "ᠪᠣᠭᠤᠨᠢ",
+  "galig": "boγuni",
+  "v": true,
+  "src": "user"
+ },
+ "бол": {
+  "trad": "ᠪᠣᠯ",
+  "galig": "bol",
+  "v": true,
+  "src": "user"
+ },
+ "болгосон": {
+  "trad": "ᠪᠣᠯᠭᠠᠭᠰᠠᠨ",
+  "galig": "bolγaγsan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "болно": {
+  "trad": "ᠪᠣᠯᠤᠨ᠎ᠠ",
+  "galig": "bolun-a",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бор": {
+  "trad": "ᠪᠣᠷᠤ",
+  "galig": "boru",
+  "v": true,
+  "src": "user"
+ },
+ "бороо": {
+  "trad": "ᠪᠣᠷᠤᠭᠠ",
+  "galig": "boruγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "босож": {
+  "trad": "ᠪᠣᠰᠤᠵᠤ",
+  "galig": "bosuǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "босох": {
+  "trad": "ᠪᠣᠰᠬᠤ",
+  "galig": "bosqu",
+  "v": true,
+  "src": "user"
+ },
+ "бохир": {
+  "trad": "ᠪᠣᢈᠢᠷ",
+  "galig": "boqir",
+  "v": true,
+  "src": "user"
+ },
+ "бөх": {
+  "trad": "ᠪᠥᢈᠡ",
+  "galig": "böqe",
+  "v": true,
+  "src": "user"
+ },
+ "будаа": {
+  "trad": "ᠪᠤᠳᠠᠭ᠎ᠠ",
+  "galig": "budaγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "булаг": {
+  "trad": "ᠪᠤᠯᠠᠭ",
+  "galig": "bulaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "буруу": {
+  "trad": "ᠪᠤᠷᠤᠭᠤ",
+  "galig": "buruγu",
+  "v": true,
+  "src": "user"
+ },
+ "бууз": {
+  "trad": "ᠪᠤᠤᠵᠠ",
+  "galig": "buuǰa",
+  "v": true,
+  "src": "user"
+ },
+ "бүл": {
+  "trad": "ᠪᠦᠯᠢ",
+  "galig": "büli",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бүлдээ": {
+  "trad": "ᠪᠦᠯᠢ ᠳ᠋ᠦ ᠪᠡᠨ",
+  "galig": "büli-dü-ben",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бүр": {
+  "trad": "ᠪᠦᠷᠢ",
+  "galig": "büri",
+  "v": true,
+  "src": "lexicon"
+ },
+ "бүргэд": {
+  "trad": "ᠪᠦᠷᢉᠦᠳ",
+  "galig": "bürgüd",
+  "v": true,
+  "src": "user"
+ },
+ "бяслаг": {
+  "trad": "ᠪᠢᠰᠢᠯᠠᠭ",
+  "galig": "bisilaγ",
+  "v": true,
+  "src": "user"
+ },
+ "газар": {
+  "trad": "ᠭᠠᠵᠠᠷ",
+  "galig": "γaǰar",
+  "v": true,
+  "src": "user"
+ },
+ "гал": {
+  "trad": "ᠭᠠᠯ",
+  "galig": "γal",
+  "v": true,
+  "src": "user"
+ },
+ "гар": {
+  "trad": "ᠭᠠᠷ",
+  "galig": "γar",
+  "v": true,
+  "src": "user"
+ },
+ "гарах": {
+  "trad": "ᠭᠠᠷᠬᠤ",
+  "galig": "γarqu",
+  "v": true,
+  "src": "user"
+ },
+ "гаруй": {
+  "trad": "ᠭᠠᠷᠤᠢ",
+  "galig": "γarui",
+  "v": true,
+  "src": "lexicon"
+ },
+ "говь": {
+  "trad": "ᠭᠣᠪᠢ",
+  "galig": "γobi",
+  "v": true,
+  "src": "user"
+ },
+ "говьтой": {
+  "trad": "ᠭᠣᠪᠢᠲᠠᠢ",
+  "galig": "γobitai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "гоё": {
+  "trad": "ᠭᠣᠶᠤ",
+  "galig": "γoyu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "гол": {
+  "trad": "ᠭᠣᠣᠯ",
+  "galig": "γool",
+  "v": true,
+  "src": "user"
+ },
+ "гурав": {
+  "trad": "ᠭᠤᠷᠪᠠ",
+  "galig": "γurba",
+  "v": true,
+  "src": "user"
+ },
+ "гурил": {
+  "trad": "ᠭᠤᠯᠢᠷ",
+  "galig": "γulir",
+  "v": true,
+  "src": "user"
+ },
+ "гутал": {
+  "trad": "ᠭᠤᠲᠤᠯ",
+  "galig": "γutul",
+  "v": true,
+  "src": "user"
+ },
+ "гүйх": {
+  "trad": "ᢉᠦᠶᠦᢈᠦ",
+  "galig": "güyükü",
+  "v": true,
+  "src": "user"
+ },
+ "гэр": {
+  "trad": "ᢉᠡᠷ",
+  "galig": "ger",
+  "v": true,
+  "src": "user"
+ },
+ "гэрийн": {
+  "trad": "ᢉᠡᠷ ᠦ᠋ᠨ",
+  "galig": "ger-ün",
+  "v": false,
+  "src": "converter"
+ },
+ "гэрт": {
+  "trad": "ᢉᠡᠷ ᠲᠦ",
+  "galig": "ger-tü",
+  "v": false,
+  "src": "converter"
+ },
+ "гэрэл": {
+  "trad": "ᢉᠡᠷᠡᠯ",
+  "galig": "γerel",
+  "v": true,
+  "src": "lexicon"
+ },
+ "даалгавар": {
+  "trad": "ᠳᠠᠭᠠᠭᠠᠯᠭᠠᠪᠤᠷᠢ",
+  "galig": "daγaγalγaburi",
+  "v": true,
+  "src": "user"
+ },
+ "давс": {
+  "trad": "ᠳᠠᠪᠤᠰᠤ",
+  "galig": "dabusu",
+  "v": true,
+  "src": "user"
+ },
+ "далай": {
+  "trad": "ᠳᠠᠯᠠᠢ",
+  "galig": "dalai",
+  "v": true,
+  "src": "user"
+ },
+ "дасгал": {
+  "trad": "ᠳᠠᠰᠬᠠᠯ",
+  "galig": "dasqal",
+  "v": true,
+  "src": "user"
+ },
+ "дахь": {
+  "trad": "ᠳᠠᢈᠢ",
+  "galig": "daqi",
+  "v": true,
+  "src": "lexicon"
+ },
+ "долоо": {
+  "trad": "ᠳᠣᠯᠤᠭ᠎ᠠ",
+  "galig": "doluγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "доош": {
+  "trad": "ᠳᠣᠭᠤᠭᠰᠢ",
+  "galig": "doγuγsi",
+  "v": true,
+  "src": "lexicon"
+ },
+ "дөрвөн": {
+  "trad": "ᠳᠥᠷᠪᠡᠨ",
+  "galig": "dörben",
+  "v": true,
+  "src": "lexicon"
+ },
+ "дөрөв": {
+  "trad": "ᠳᠥᠷᠪᠡ",
+  "galig": "dörbe",
+  "v": true,
+  "src": "user"
+ },
+ "дугуй": {
+  "trad": "ᠳᠤᠭᠤᠢ",
+  "galig": "duγui",
+  "v": true,
+  "src": "user"
+ },
+ "дулаан": {
+  "trad": "ᠳᠤᠯᠠᠭᠠᠨ",
+  "galig": "dulaγan",
+  "v": true,
+  "src": "user"
+ },
+ "дуртай": {
+  "trad": "ᠳᠤᠷᠠᠲᠠᠢ",
+  "galig": "duratai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "дуу": {
+  "trad": "ᠳᠠᠭᠤᠤ",
+  "galig": "daγuu",
+  "v": true,
+  "src": "user"
+ },
+ "дүрэм": {
+  "trad": "ᠳᠦᠷᠢᠮ",
+  "galig": "dürim",
+  "v": true,
+  "src": "user"
+ },
+ "дүү": {
+  "trad": "ᠳᠡᢉᠦᠦ",
+  "galig": "degüü",
+  "v": true,
+  "src": "user"
+ },
+ "дэвтэр": {
+  "trad": "ᠳᠡᠪᠲᠡᠷ",
+  "galig": "debter",
+  "v": true,
+  "src": "user"
+ },
+ "дэлхий": {
+  "trad": "ᠳᠡᠯᠡᢈᠡᠢ",
+  "galig": "delekei",
+  "v": true,
+  "src": "user"
+ },
+ "дэлхийд": {
+  "trad": "ᠳᠡᠯᠡᢈᠡᠢ ᠳ᠋ᠦ",
+  "galig": "delekei-dü",
+  "v": true,
+  "src": "lexicon"
+ },
+ "дээдсийнхээ": {
+  "trad": "ᠳᠡᢉᠡᠳᠦᠰ ᠦ᠋ᠨ ᠢᠶᠡᠨ",
+  "galig": "deγedüs-ün-iyen",
+  "v": true,
+  "src": "lexicon"
+ },
+ "дээл": {
+  "trad": "ᠳᠡᠪᠡᠯ",
+  "galig": "debel",
+  "v": true,
+  "src": "user"
+ },
+ "дээрээ": {
+  "trad": "ᠳᠡᢉᠡᠷ᠎ᠡ ᠪᠡᠨ",
+  "galig": "deγer-e-ben",
+  "v": true,
+  "src": "lexicon"
+ },
+ "дээрээс": {
+  "trad": "ᠳᠡᢉᠡᠷ᠎ᠡ ᠡᠴᠡ",
+  "galig": "deγer-e-eče",
+  "v": true,
+  "src": "lexicon"
+ },
+ "ес": {
+  "trad": "ᠶᠢᠰᠦ",
+  "galig": "yisü",
+  "v": true,
+  "src": "user"
+ },
+ "ёстой": {
+  "trad": "ᠶᠣᠰᠤᠲᠠᠢ",
+  "galig": "yosutai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "жижиг": {
+  "trad": "ᠵᠢᠵᠢᢉ",
+  "galig": "ǰiǰig",
+  "v": true,
+  "src": "user"
+ },
+ "жил": {
+  "trad": "ᠵᠢᠯ",
+  "galig": "ǰil",
+  "v": true,
+  "src": "user"
+ },
+ "жилийн": {
+  "trad": "ᠵᠢᠯ ᠦ᠋ᠨ",
+  "galig": "ǰil-ün",
+  "v": true,
+  "src": "lexicon"
+ },
+ "жимс": {
+  "trad": "ᠵᠢᠮᠢᠰ",
+  "galig": "ǰimis",
+  "v": true,
+  "src": "user"
+ },
+ "жолооч": {
+  "trad": "ᠵᠢᠯᠤᠭᠤᠴᠢ",
+  "galig": "ǰiluγuči",
+  "v": true,
+  "src": "user"
+ },
+ "заадаг": {
+  "trad": "ᠵᠢᠭᠠᠳᠠᠭ",
+  "galig": "ǰiγadaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "заах": {
+  "trad": "ᠵᠢᠭᠠᠬᠤ",
+  "galig": "ǰiγaqu",
+  "v": true,
+  "src": "user"
+ },
+ "загас": {
+  "trad": "ᠵᠢᠭᠠᠰᠤ",
+  "galig": "ǰiγasu",
+  "v": true,
+  "src": "user"
+ },
+ "залуу": {
+  "trad": "ᠵᠠᠯᠠᠭᠤ",
+  "galig": "ǰalaγu",
+  "v": true,
+  "src": "user"
+ },
+ "заримдаа": {
+  "trad": "ᠵᠠᠷᠢᠮᠳᠠᠭᠠᠨ",
+  "galig": "ǰarimdaγan",
+  "v": true,
+  "src": "user"
+ },
+ "захидал": {
+  "trad": "ᠵᠠᢈᠢᠳᠠᠯ",
+  "galig": "ǰaqidal",
+  "v": true,
+  "src": "lexicon"
+ },
+ "зогсох": {
+  "trad": "ᠵᠣᠭᠰᠤᠬᠤ",
+  "galig": "ǰoγsuqu",
+  "v": true,
+  "src": "user"
+ },
+ "зохиол": {
+  "trad": "ᠵᠣᢈᠢᠶᠠᠯ",
+  "galig": "ǰoqiyal",
+  "v": true,
+  "src": "user"
+ },
+ "зохион": {
+  "trad": "ᠵᠣᢈᠢᠶᠠᠨ",
+  "galig": "ǰoqiyan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "зочин": {
+  "trad": "ᠵᠣᠴᠢᠨ",
+  "galig": "ǰočin",
+  "v": true,
+  "src": "user"
+ },
+ "зөв": {
+  "trad": "ᠵᠥᠪ",
+  "galig": "ǰöb",
+  "v": true,
+  "src": "user"
+ },
+ "зун": {
+  "trad": "ᠵᠤᠨ",
+  "galig": "ǰun",
+  "v": true,
+  "src": "user"
+ },
+ "зураг": {
+  "trad": "ᠵᠢᠷᠤᠭ",
+  "galig": "ǰiruγ",
+  "v": true,
+  "src": "user"
+ },
+ "зургаа": {
+  "trad": "ᠵᠢᠷᠭᠤᠭ᠎ᠠ",
+  "galig": "ǰirγuγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "зуу": {
+  "trad": "ᠵᠤᠤ",
+  "galig": "ǰuu",
+  "v": true,
+  "src": "user"
+ },
+ "зүрх": {
+  "trad": "ᠵᠢᠷᠦᢈᠡ",
+  "galig": "ǰirüqe",
+  "v": true,
+  "src": "user"
+ },
+ "иддэг": {
+  "trad": "ᠢᠳᠡᠳᠡᢉ",
+  "galig": "idedeγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "идэж": {
+  "trad": "ᠢᠳᠡᠵᠦ",
+  "galig": "ideǰü",
+  "v": true,
+  "src": "lexicon"
+ },
+ "идэх": {
+  "trad": "ᠢᠳᠡᢈᠦ",
+  "galig": "idekü",
+  "v": true,
+  "src": "user"
+ },
+ "ирэв": {
+  "trad": "ᠢᠷᠡᠪᠡ",
+  "galig": "irebe",
+  "v": false,
+  "src": "converter"
+ },
+ "ирэх": {
+  "trad": "ᠢᠷᠡᢈᠦ",
+  "galig": "irekü",
+  "v": true,
+  "src": "user"
+ },
+ "их": {
+  "trad": "ᠶᠡᢈᠡ",
+  "galig": "yeke",
+  "v": true,
+  "src": "user"
+ },
+ "маань": {
+  "trad": "ᠮᠠᠨᠢ",
+  "galig": "mani",
+  "v": true,
+  "src": "lexicon"
+ },
+ "мал": {
+  "trad": "ᠮᠠᠯ",
+  "galig": "mal",
+  "v": true,
+  "src": "user"
+ },
+ "малаа": {
+  "trad": "ᠮᠠᠯ ᠢᠶᠠᠨ",
+  "galig": "mal-iyan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "малгай": {
+  "trad": "ᠮᠠᠯᠠᠭᠠᠢ",
+  "galig": "malaγai",
+  "v": true,
+  "src": "user"
+ },
+ "малладаг": {
+  "trad": "ᠮᠠᠯᠯᠠᠳᠠᠭ",
+  "galig": "malladaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "малчид": {
+  "trad": "ᠮᠠᠯᠴᠢᠳ",
+  "galig": "malčid",
+  "v": true,
+  "src": "lexicon"
+ },
+ "малчин": {
+  "trad": "ᠮᠠᠯᠴᠢᠨ",
+  "galig": "malčin",
+  "v": true,
+  "src": "user"
+ },
+ "манай": {
+  "trad": "ᠮᠠᠨ ᠤ᠋",
+  "galig": "man-u",
+  "v": true,
+  "src": "lexicon"
+ },
+ "маргааш": {
+  "trad": "ᠮᠠᠷᠭᠠᠰᠢ",
+  "galig": "marγasi",
+  "v": true,
+  "src": "user"
+ },
+ "мах": {
+  "trad": "ᠮᠢᠬ᠎ᠠ",
+  "galig": "miq-a",
+  "v": true,
+  "src": "user"
+ },
+ "маш": {
+  "trad": "ᠮᠠᠰᠢ",
+  "galig": "masi",
+  "v": true,
+  "src": "user"
+ },
+ "машин": {
+  "trad": "ᠮᠠᠱᠢᠨ",
+  "galig": "mašin",
+  "v": true,
+  "src": "user"
+ },
+ "миний": {
+  "trad": "ᠮᠢᠨᠦ",
+  "galig": "minü",
+  "v": true,
+  "src": "user"
+ },
+ "минут": {
+  "trad": "ᠮᠢᠨᠦᠢᠲ",
+  "galig": "minüit",
+  "v": true,
+  "src": "user"
+ },
+ "мод": {
+  "trad": "ᠮᠣᠳᠤ",
+  "galig": "modu",
+  "v": true,
+  "src": "user"
+ },
+ "монгол": {
+  "trad": "ᠮᠣᠩᠭᠤᠯ",
+  "galig": "mongγul",
+  "v": true,
+  "src": "user"
+ },
+ "монголд": {
+  "trad": "ᠮᠣᠩᠭᠤᠯ ᠳ᠋ᠤ",
+  "galig": "mongγul-du",
+  "v": true,
+  "src": "lexicon"
+ },
+ "монголчуудын": {
+  "trad": "ᠮᠣᠩᠭᠤᠯᠴᠤᠳ ᠤ᠋ᠨ",
+  "galig": "mongγulčud-un",
+  "v": true,
+  "src": "lexicon"
+ },
+ "морь": {
+  "trad": "ᠮᠣᠷᠢ",
+  "galig": "mori",
+  "v": true,
+  "src": "user"
+ },
+ "мөнгөн": {
+  "trad": "ᠮᠥᠩᢈᠦᠨ",
+  "galig": "möngkün",
+  "v": true,
+  "src": "user"
+ },
+ "муу": {
+  "trad": "ᠮᠠᠭᠤ",
+  "galig": "maγu",
+  "v": true,
+  "src": "user"
+ },
+ "муур": {
+  "trad": "ᠮᠤᠤᠷ",
+  "galig": "muur",
+  "v": true,
+  "src": "user"
+ },
+ "мэдлэг": {
+  "trad": "ᠮᠡᠳᠡᠯᢉᠡ",
+  "galig": "medelge",
+  "v": true,
+  "src": "user"
+ },
+ "мэдлэгийн": {
+  "trad": "ᠮᠡᠳᠡᠯᠢᢉ ᠦ᠋ᠨ",
+  "galig": "medelig-ün",
+  "v": true,
+  "src": "lexicon"
+ },
+ "мэдэх": {
+  "trad": "ᠮᠡᠳᠡᢈᠦ",
+  "galig": "medekü",
+  "v": true,
+  "src": "user"
+ },
+ "наадам": {
+  "trad": "ᠨᠠᠭᠠᠳᠤᠮ",
+  "galig": "naγadum",
+  "v": true,
+  "src": "user"
+ },
+ "наадамд": {
+  "trad": "ᠨᠠᠭᠠᠳᠤᠮ ᠳ᠋ᠤ",
+  "galig": "naγadum-du",
+  "v": true,
+  "src": "lexicon"
+ },
+ "найз": {
+  "trad": "ᠨᠠᠢᠵᠠ",
+  "galig": "naiǰa",
+  "v": true,
+  "src": "user"
+ },
+ "найм": {
+  "trad": "ᠨᠠᠢᠮᠠ",
+  "galig": "naima",
+  "v": true,
+  "src": "user"
+ },
+ "найман": {
+  "trad": "ᠨᠠᠢᠮᠠᠨ",
+  "galig": "naiman",
+  "v": true,
+  "src": "lexicon"
+ },
+ "нам": {
+  "trad": "ᠨᠠᠮ",
+  "galig": "nam",
+  "v": true,
+  "src": "user"
+ },
+ "намар": {
+  "trad": "ᠨᠠᠮᠤᠷ",
+  "galig": "namur",
+  "v": true,
+  "src": "user"
+ },
+ "намхан": {
+  "trad": "ᠨᠠᠮᠬᠠᠨ",
+  "galig": "namqan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "нар": {
+  "trad": "ᠨᠠᠷ",
+  "galig": "nar",
+  "v": true,
+  "src": "user"
+ },
+ "нарийн": {
+  "trad": "ᠨᠠᠷᠢᠨ",
+  "galig": "narin",
+  "v": true,
+  "src": "user"
+ },
+ "нарыг": {
+  "trad": "ᠨᠠᠷᠠᠨ ᠢ",
+  "galig": "naran-i",
+  "v": true,
+  "src": "lexicon"
+ },
+ "нас": {
+  "trad": "ᠨᠠᠰᠤ",
+  "galig": "nasu",
+  "v": true,
+  "src": "user"
+ },
+ "нийслэл": {
+  "trad": "ᠨᠡᠢᠰᠯᠡᠯ",
+  "galig": "neislel",
+  "v": true,
+  "src": "lexicon"
+ },
+ "ногоо": {
+  "trad": "ᠨᠣᠭᠤᠭ᠎ᠠ",
+  "galig": "noγuγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "ногоон": {
+  "trad": "ᠨᠣᠭᠤᠭᠠᠨ",
+  "galig": "noγuγan",
+  "v": true,
+  "src": "user"
+ },
+ "ном": {
+  "trad": "ᠨᠣᠮ",
+  "galig": "nom",
+  "v": true,
+  "src": "user"
+ },
+ "номыг": {
+  "trad": "ᠨᠣᠮ ᠢ",
+  "galig": "nom-i",
+  "v": false,
+  "src": "converter"
+ },
+ "номын": {
+  "trad": "ᠨᠣᠮ ᠤ᠋ᠨ",
+  "galig": "nom-un",
+  "v": true,
+  "src": "lexicon"
+ },
+ "нохой": {
+  "trad": "ᠨᠣᠬᠠᠢ",
+  "galig": "noqai",
+  "v": true,
+  "src": "user"
+ },
+ "нөхөр": {
+  "trad": "ᠨᠥᢈᠦᠷ",
+  "galig": "nöqür",
+  "v": true,
+  "src": "user"
+ },
+ "нуруу": {
+  "trad": "ᠨᠢᠷᠤᠭᠤ",
+  "galig": "niruγu",
+  "v": true,
+  "src": "user"
+ },
+ "нутаг": {
+  "trad": "ᠨᠤᠲᠤᠭ",
+  "galig": "nutuγ",
+  "v": true,
+  "src": "user"
+ },
+ "нуур": {
+  "trad": "ᠨᠠᠭᠤᠷ",
+  "galig": "naγur",
+  "v": true,
+  "src": "user"
+ },
+ "нүд": {
+  "trad": "ᠨᠢᠳᠦ",
+  "galig": "nidü",
+  "v": true,
+  "src": "user"
+ },
+ "нүүр": {
+  "trad": "ᠨᠢᠭᠤᠷ",
+  "galig": "niγur",
+  "v": true,
+  "src": "user"
+ },
+ "нь": {
+  "trad": "ᠨᠢ",
+  "galig": "ni",
+  "v": true,
+  "src": "lexicon"
+ },
+ "нэг": {
+  "trad": "ᠨᠢᢉᠡ",
+  "galig": "nige",
+  "v": true,
+  "src": "user"
+ },
+ "нэр": {
+  "trad": "ᠨᠡᠷ᠎ᠡ",
+  "galig": "ner-e",
+  "v": true,
+  "src": "user"
+ },
+ "од": {
+  "trad": "ᠣᠳᠤ",
+  "galig": "odu",
+  "v": true,
+  "src": "user"
+ },
+ "одоо": {
+  "trad": "ᠣᠳᠤ",
+  "galig": "odu",
+  "v": true,
+  "src": "user"
+ },
+ "ой": {
+  "trad": "ᠣᠢ",
+  "galig": "oi",
+  "v": true,
+  "src": "user"
+ },
+ "ойлгох": {
+  "trad": "ᠣᠢᠯᠠᠭᠠᠬᠤ",
+  "galig": "oilaγaqu",
+  "v": true,
+  "src": "user"
+ },
+ "олж": {
+  "trad": "ᠣᠯᠵᠤ",
+  "galig": "olǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "олон": {
+  "trad": "ᠣᠯᠠᠨ",
+  "galig": "olan",
+  "v": true,
+  "src": "user"
+ },
+ "оноо": {
+  "trad": "ᠣᠨ ᠢᠶᠠᠨ",
+  "galig": "on iyan",
+  "v": true,
+  "src": "user"
+ },
+ "ор": {
+  "trad": "ᠣᠷᠤ",
+  "galig": "oru",
+  "v": true,
+  "src": "user"
+ },
+ "ордог": {
+  "trad": "ᠣᠷᠤᠳᠠᠭ",
+  "galig": "orudaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "орно": {
+  "trad": "ᠣᠷᠤᠨ᠎ᠠ",
+  "galig": "orun-a",
+  "v": true,
+  "src": "lexicon"
+ },
+ "орой": {
+  "trad": "ᠣᠷᠤᠢ",
+  "galig": "orui",
+  "v": true,
+  "src": "user"
+ },
+ "орон": {
+  "trad": "ᠣᠷᠤᠨ",
+  "galig": "orun",
+  "v": true,
+  "src": "user"
+ },
+ "орондоо": {
+  "trad": "ᠣᠷᠤᠨ ᠳ᠋ᠤ ᠪᠠᠨ",
+  "galig": "orun-du-ban",
+  "v": true,
+  "src": "lexicon"
+ },
+ "орос": {
+  "trad": "ᠣᠷᠤᠰ",
+  "galig": "orus",
+  "v": true,
+  "src": "lexicon"
+ },
+ "орох": {
+  "trad": "ᠣᠷᠤᠬᠤ",
+  "galig": "oruqu",
+  "v": true,
+  "src": "user"
+ },
+ "охин": {
+  "trad": "ᠦᢈᠢᠨ",
+  "galig": "ükin",
+  "v": true,
+  "src": "user"
+ },
+ "очдог": {
+  "trad": "ᠣᠴᠢᠳᠠᠭ",
+  "galig": "očidaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "очиж": {
+  "trad": "ᠣᠴᠢᠵᠤ",
+  "galig": "očiǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "очих": {
+  "trad": "ᠣᠴᠢᠬᠤ",
+  "galig": "očiqu",
+  "v": true,
+  "src": "user"
+ },
+ "оюутан": {
+  "trad": "ᠣᠶᠤᠲᠠᠨ",
+  "galig": "oyutan",
+  "v": true,
+  "src": "user"
+ },
+ "өв": {
+  "trad": "ᠥᠪ",
+  "galig": "öb",
+  "v": true,
+  "src": "user"
+ },
+ "өвгөн": {
+  "trad": "ᠡᠪᠦᢉᠡᠨ",
+  "galig": "ebügen",
+  "v": false,
+  "src": "converter"
+ },
+ "өвөг": {
+  "trad": "ᠡᠪᠦᢉᠡ",
+  "galig": "ebüγe",
+  "v": true,
+  "src": "lexicon"
+ },
+ "өвөл": {
+  "trad": "ᠡᠪᠦᠯ",
+  "galig": "ebül",
+  "v": true,
+  "src": "user"
+ },
+ "өвөө": {
+  "trad": "ᠡᠪᠦᢉᠡ",
+  "galig": "ebüγe",
+  "v": true,
+  "src": "user"
+ },
+ "өвс": {
+  "trad": "ᠡᠪᠡᠰᠦ",
+  "galig": "ebesü",
+  "v": true,
+  "src": "user"
+ },
+ "өвчин": {
+  "trad": "ᠡᠪᠡᠳᠴᠢᠨ",
+  "galig": "ebedčin",
+  "v": true,
+  "src": "user"
+ },
+ "өгдөг": {
+  "trad": "ᠥᢉᠳᠡᢉ",
+  "galig": "ögdeγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "өглөө": {
+  "trad": "ᠥᠷᠯᠦᢉᠡ",
+  "galig": "örlüge",
+  "v": true,
+  "src": "user"
+ },
+ "өгүүлбэр": {
+  "trad": "ᠥᢉᠦᠯᠡᠪᠦᠷᠢ",
+  "galig": "öγülebüri",
+  "v": true,
+  "src": "user"
+ },
+ "өдөр": {
+  "trad": "ᠡᠳᠦᠷ",
+  "galig": "edür",
+  "v": true,
+  "src": "user"
+ },
+ "өмнө": {
+  "trad": "ᠡᠮᠦᠨ᠎ᠡ",
+  "galig": "emün-e",
+  "v": true,
+  "src": "user"
+ },
+ "өндөг": {
+  "trad": "ᠥᠨᠳᠡᢈᠡ",
+  "galig": "öndeke",
+  "v": true,
+  "src": "user"
+ },
+ "өндөр": {
+  "trad": "ᠥᠨᠳᠦᠷ",
+  "galig": "öndür",
+  "v": true,
+  "src": "user"
+ },
+ "өнөөдөр": {
+  "trad": "ᠥᠨᠦᠳᠦᠷ",
+  "galig": "önüdür",
+  "v": true,
+  "src": "user"
+ },
+ "өргөн": {
+  "trad": "ᠡᠷᢉᠦᠨ",
+  "galig": "ergün",
+  "v": true,
+  "src": "user"
+ },
+ "өчигдөр": {
+  "trad": "ᠥᠴᠦᢉᠡᠳᠦᠷ",
+  "galig": "öčüγedür",
+  "v": true,
+  "src": "user"
+ },
+ "саарал": {
+  "trad": "ᠰᠠᠷᠠᠯ",
+  "galig": "saral",
+  "v": true,
+  "src": "user"
+ },
+ "сав": {
+  "trad": "ᠰᠠᠪᠠ",
+  "galig": "saba",
+  "v": true,
+  "src": "user"
+ },
+ "сайн": {
+  "trad": "ᠰᠠᠢᠨ",
+  "galig": "sain",
+  "v": true,
+  "src": "user"
+ },
+ "сайхан": {
+  "trad": "ᠰᠠᠢᠬᠠᠨ",
+  "galig": "saiqan",
+  "v": true,
+  "src": "user"
+ },
+ "салхи": {
+  "trad": "ᠰᠠᠯᢈᠢ",
+  "galig": "salqi",
+  "v": true,
+  "src": "user"
+ },
+ "салхитай": {
+  "trad": "ᠰᠠᠯᢈᠢᠨᠲᠠᠢ",
+  "galig": "salkintai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "самбар": {
+  "trad": "ᠰᠠᠮᠪᠠᠷ᠎ᠠ",
+  "galig": "sambar-a",
+  "v": true,
+  "src": "user"
+ },
+ "санах": {
+  "trad": "ᠰᠠᠨᠠᠬᠤ",
+  "galig": "sanaqu",
+  "v": true,
+  "src": "user"
+ },
+ "санд": {
+  "trad": "ᠰᠠᠩ ᠳ᠋ᠤ",
+  "galig": "sang-du",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сандал": {
+  "trad": "ᠰᠠᠨᠳᠠᠯ",
+  "galig": "sandal",
+  "v": true,
+  "src": "user"
+ },
+ "сар": {
+  "trad": "ᠰᠠᠷ᠎ᠠ",
+  "galig": "sara",
+  "v": true,
+  "src": "user"
+ },
+ "саруул": {
+  "trad": "ᠰᠠᠷᠠᠭᠤᠯ",
+  "galig": "saraγul",
+  "v": true,
+  "src": "lexicon"
+ },
+ "соёлын": {
+  "trad": "ᠰᠣᠶᠤᠯ ᠤ᠋ᠨ",
+  "galig": "soyul-un",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сонгодог": {
+  "trad": "ᠰᠣᠩᠭᠤᠳᠠᠭ",
+  "galig": "songγudaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сонсох": {
+  "trad": "ᠰᠣᠨᠤᠰᠬᠤ",
+  "galig": "sonusqu",
+  "v": true,
+  "src": "user"
+ },
+ "судар": {
+  "trad": "ᠰᠤᠳᠤᠷ",
+  "galig": "sudur",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сур": {
+  "trad": "ᠰᠤᠷ",
+  "galig": "sur",
+  "v": true,
+  "src": "user"
+ },
+ "сурав": {
+  "trad": "ᠰᠤᠷᠤᠪᠠ",
+  "galig": "suruba",
+  "v": false,
+  "src": "converter"
+ },
+ "сурагч": {
+  "trad": "ᠰᠤᠷᠤᠭᠴᠢ",
+  "galig": "suruγči",
+  "v": true,
+  "src": "user"
+ },
+ "сурагчид": {
+  "trad": "ᠰᠤᠷᠤᠭᠴᠢᠳ",
+  "galig": "suruγčid",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сурах": {
+  "trad": "ᠰᠤᠷᠬᠤ",
+  "galig": "surqu",
+  "v": true,
+  "src": "user"
+ },
+ "сурвал": {
+  "trad": "ᠰᠤᠷᠤᠪᠠᠯ",
+  "galig": "surubal",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сургаал": {
+  "trad": "ᠰᠤᠷᠭᠠᠭᠠᠯ",
+  "galig": "surγaγal",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сургууль": {
+  "trad": "ᠰᠤᠷᠭᠠᠭᠤᠯᠢ",
+  "galig": "surγaγuli",
+  "v": true,
+  "src": "user"
+ },
+ "сургуульд": {
+  "trad": "ᠰᠤᠷᠭᠠᠭᠤᠯᠢ ᠳ᠋ᠤ",
+  "galig": "surγaγuli-du",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сурдаг": {
+  "trad": "ᠰᠤᠷᠤᠳᠠᠭ",
+  "galig": "surudaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "суух": {
+  "trad": "ᠰᠠᠭᠤᠬᠤ",
+  "galig": "saγuqu",
+  "v": true,
+  "src": "user"
+ },
+ "сүү": {
+  "trad": "ᠰᠦᠨ",
+  "galig": "sün",
+  "v": true,
+  "src": "user"
+ },
+ "сэргэнэ": {
+  "trad": "ᠰᠡᠷᢉᠦᠨ᠎ᠡ",
+  "galig": "serγün-e",
+  "v": true,
+  "src": "lexicon"
+ },
+ "сэрүүн": {
+  "trad": "ᠰᠡᠷᠢᢉᠦᠨ",
+  "galig": "seriγün",
+  "v": true,
+  "src": "user"
+ },
+ "сэрэх": {
+  "trad": "ᠰᠡᠷᠡᢈᠦ",
+  "galig": "serekü",
+  "v": true,
+  "src": "user"
+ },
+ "та": {
+  "trad": "ᠲᠠ",
+  "galig": "ta",
+  "v": true,
+  "src": "user"
+ },
+ "тав": {
+  "trad": "ᠲᠠᠪᠤ",
+  "galig": "tabu",
+  "v": true,
+  "src": "user"
+ },
+ "таваг": {
+  "trad": "ᠲᠠᠪᠠᠭ",
+  "galig": "tabaγ",
+  "v": true,
+  "src": "user"
+ },
+ "таван": {
+  "trad": "ᠲᠠᠪᠤᠨ",
+  "galig": "tabun",
+  "v": true,
+  "src": "lexicon"
+ },
+ "тал": {
+  "trad": "ᠲᠠᠯ᠎ᠠ",
+  "galig": "tal-a",
+  "v": true,
+  "src": "user"
+ },
+ "талх": {
+  "trad": "ᠲᠠᠯᠬ᠎ᠠ",
+  "galig": "talq-a",
+  "v": true,
+  "src": "user"
+ },
+ "таны": {
+  "trad": "ᠲᠠᠨ ᠤ᠋",
+  "galig": "tan-u",
+  "v": true,
+  "src": "user"
+ },
+ "тараг": {
+  "trad": "ᠲᠠᠷᠠᠭ",
+  "galig": "taraγ",
+  "v": true,
+  "src": "user"
+ },
+ "тахиа": {
+  "trad": "ᠲᠠᢈᠢᠢ᠎ᠠ",
+  "galig": "taqii-a",
+  "v": true,
+  "src": "user"
+ },
+ "тоглох": {
+  "trad": "ᠲᠣᠭᠯᠠᠬᠤ",
+  "galig": "toγlaqu",
+  "v": true,
+  "src": "user"
+ },
+ "тойрон": {
+  "trad": "ᠲᠣᠭᠤᠷᠢᠨ",
+  "galig": "toγurin",
+  "v": true,
+  "src": "lexicon"
+ },
+ "толгой": {
+  "trad": "ᠲᠣᠯᠤᠭᠠᠢ",
+  "galig": "toluγai",
+  "v": true,
+  "src": "user"
+ },
+ "том": {
+  "trad": "ᠲᠣᠮᠤ",
+  "galig": "tomu",
+  "v": true,
+  "src": "user"
+ },
+ "тоо": {
+  "trad": "ᠲᠣᠭ᠎ᠠ",
+  "galig": "toγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "тос": {
+  "trad": "ᠲᠣᠰᠤ",
+  "galig": "tosu",
+  "v": true,
+  "src": "user"
+ },
+ "төвд": {
+  "trad": "ᠲᠥᠪᠡᠳ",
+  "galig": "töbed",
+  "v": true,
+  "src": "lexicon"
+ },
+ "төрийн": {
+  "trad": "ᠲᠥᠷᠦ ᠶ᠋ᠢᠨ",
+  "galig": "törü-yin",
+  "v": true,
+  "src": "lexicon"
+ },
+ "тулд": {
+  "trad": "ᠲᠤᠯᠠ ᠳ᠋ᠤ",
+  "galig": "tula-du",
+  "v": true,
+  "src": "lexicon"
+ },
+ "туулай": {
+  "trad": "ᠲᠠᠤᠯᠠᠢ",
+  "galig": "taulai",
+  "v": true,
+  "src": "user"
+ },
+ "түмэн": {
+  "trad": "ᠲᠦᠮᠡᠨ",
+  "galig": "tümen",
+  "v": true,
+  "src": "lexicon"
+ },
+ "түүний": {
+  "trad": "ᠲᠡᢉᠦᠨ ᠦ᠋",
+  "galig": "tegün-ü",
+  "v": true,
+  "src": "user"
+ },
+ "түүх": {
+  "trad": "ᠲᠡᠦᢈᠡ",
+  "galig": "teüqe",
+  "v": true,
+  "src": "user"
+ },
+ "түүхтэй": {
+  "trad": "ᠲᠡᠦᢈᠡᠲᠡᠢ",
+  "galig": "teüqetei",
+  "v": true,
+  "src": "lexicon"
+ },
+ "тэд": {
+  "trad": "ᠲᠡᠳᠡ",
+  "galig": "tede",
+  "v": true,
+  "src": "user"
+ },
+ "тэмээ": {
+  "trad": "ᠲᠡᠮᠡᢉᠡ",
+  "galig": "temege",
+  "v": true,
+  "src": "user"
+ },
+ "тэнгэр": {
+  "trad": "ᠲᠩᠷᠢ",
+  "galig": "tngri",
+  "v": true,
+  "src": "user"
+ },
+ "тэнд": {
+  "trad": "ᠲᠡᠨᠳᠡ",
+  "galig": "tende",
+  "v": true,
+  "src": "lexicon"
+ },
+ "тэр": {
+  "trad": "ᠲᠡᠷᠡ",
+  "galig": "tere",
+  "v": true,
+  "src": "user"
+ },
+ "угаах": {
+  "trad": "ᠤᠭᠠᠬᠤ",
+  "galig": "uγaqu",
+  "v": true,
+  "src": "user"
+ },
+ "удаан": {
+  "trad": "ᠤᠳᠠᠭᠠᠨ",
+  "galig": "udaγan",
+  "v": true,
+  "src": "user"
+ },
+ "улаан": {
+  "trad": "ᠤᠯᠠᠭᠠᠨ",
+  "galig": "ulaγan",
+  "v": true,
+  "src": "user"
+ },
+ "улаанбаатар": {
+  "trad": "ᠤᠯᠠᠭᠠᠨᠪᠠᠭᠠᠲᠤᠷ",
+  "galig": "ulaγanbaγatur",
+  "v": true,
+  "src": "user"
+ },
+ "улирал": {
+  "trad": "ᠤᠯᠠᠷᠢᠯ",
+  "galig": "ularil",
+  "v": true,
+  "src": "user"
+ },
+ "улс": {
+  "trad": "ᠤᠯᠤᠰ",
+  "galig": "ulus",
+  "v": true,
+  "src": "user"
+ },
+ "улсыг": {
+  "trad": "ᠤᠯᠤᠰ ᠢ",
+  "galig": "ulus-i",
+  "v": true,
+  "src": "lexicon"
+ },
+ "унадаг": {
+  "trad": "ᠤᠨᠠᠳᠠᠭ",
+  "galig": "unadaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "унах": {
+  "trad": "ᠤᠨᠠᠬᠤ",
+  "galig": "unaqu",
+  "v": true,
+  "src": "user"
+ },
+ "унтах": {
+  "trad": "ᠤᠨᠲᠠᠬᠤ",
+  "galig": "untaqu",
+  "v": true,
+  "src": "user"
+ },
+ "уншвал": {
+  "trad": "ᠤᠩᠰᠢᠪᠠᠯ",
+  "galig": "ungsibal",
+  "v": true,
+  "src": "lexicon"
+ },
+ "уншдаг": {
+  "trad": "ᠤᠩᠰᠢᠳᠠᠭ",
+  "galig": "ungsidaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "уншиж": {
+  "trad": "ᠤᠩᠰᠢᠵᠤ",
+  "galig": "ungsiǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "унших": {
+  "trad": "ᠤᠩᠰᠢᠬᠤ",
+  "galig": "ungsiqu",
+  "v": true,
+  "src": "user"
+ },
+ "уран": {
+  "trad": "ᠤᠷᠠᠨ",
+  "galig": "uran",
+  "v": true,
+  "src": "user"
+ },
+ "ургадаг": {
+  "trad": "ᠤᠷᠭᠤᠳᠠᠭ",
+  "galig": "urγudaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "ургамал": {
+  "trad": "ᠤᠷᠭᠤᠮᠠᠯ",
+  "galig": "urγumal",
+  "v": true,
+  "src": "lexicon"
+ },
+ "урт": {
+  "trad": "ᠤᠷᠲᠤ",
+  "galig": "urtu",
+  "v": true,
+  "src": "user"
+ },
+ "ус": {
+  "trad": "ᠤᠰᠤ",
+  "galig": "usu",
+  "v": true,
+  "src": "user"
+ },
+ "усаа": {
+  "trad": "ᠤᠰᠤ ᠪᠠᠨ",
+  "galig": "usu-ban",
+  "v": true,
+  "src": "lexicon"
+ },
+ "устай": {
+  "trad": "ᠤᠰᠤᠲᠠᠢ",
+  "galig": "usutai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "утас": {
+  "trad": "ᠤᠲᠠᠰᠤ",
+  "galig": "utasu",
+  "v": true,
+  "src": "user"
+ },
+ "уудам": {
+  "trad": "ᠠᠭᠤᠳᠠᠮ",
+  "galig": "aγudam",
+  "v": true,
+  "src": "lexicon"
+ },
+ "уул": {
+  "trad": "ᠠᠭᠤᠯᠠ",
+  "galig": "aγula",
+  "v": true,
+  "src": "user"
+ },
+ "уулд": {
+  "trad": "ᠠᠭᠤᠯᠠ ᠳ᠋ᠤ",
+  "galig": "aγula-du",
+  "v": false,
+  "src": "converter"
+ },
+ "уулын": {
+  "trad": "ᠠᠭᠤᠯᠠ ᠶ᠋ᠢᠨ",
+  "galig": "aγula-yin",
+  "v": false,
+  "src": "converter"
+ },
+ "уух": {
+  "trad": "ᠤᠤᠭᠤᠬᠤ",
+  "galig": "uuγuqu",
+  "v": true,
+  "src": "user"
+ },
+ "ухаан": {
+  "trad": "ᠤᠬᠠᠭᠠᠨ",
+  "galig": "uqaγan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "ухаантай": {
+  "trad": "ᠤᠬᠠᠭᠠᠨᠲᠠᠢ",
+  "galig": "uqaγantai",
+  "v": true,
+  "src": "user"
+ },
+ "үг": {
+  "trad": "ᠦᢉᠡ",
+  "galig": "üge",
+  "v": true,
+  "src": "user"
+ },
+ "үд": {
+  "trad": "ᠦᠳᠡ",
+  "galig": "üde",
+  "v": true,
+  "src": "user"
+ },
+ "үзэг": {
+  "trad": "ᠦᠵᠦᢉ",
+  "galig": "üǰüγ",
+  "v": true,
+  "src": "user"
+ },
+ "үзэх": {
+  "trad": "ᠦᠵᠡᢈᠦ",
+  "galig": "üǰeqü",
+  "v": true,
+  "src": "user"
+ },
+ "үндэс": {
+  "trad": "ᠦᠨᠳᠦᠰᠦ",
+  "galig": "ündüsü",
+  "v": true,
+  "src": "lexicon"
+ },
+ "үндэсний": {
+  "trad": "ᠦᠨᠳᠦᠰᠦᠨ ᠦ᠋",
+  "galig": "ündüsün-ü",
+  "v": true,
+  "src": "lexicon"
+ },
+ "үнэг": {
+  "trad": "ᠦᠨᠡᢉᠡ",
+  "galig": "ünege",
+  "v": true,
+  "src": "user"
+ },
+ "үнэт": {
+  "trad": "ᠦᠨᠡᠲᠦ",
+  "galig": "ünetü",
+  "v": true,
+  "src": "lexicon"
+ },
+ "үнэтэй": {
+  "trad": "ᠦᠨᠡᠲᠡᠢ",
+  "galig": "ünetei",
+  "v": true,
+  "src": "lexicon"
+ },
+ "үргэлж": {
+  "trad": "ᠦᠷᢉᠦᠯᠵᠢ",
+  "galig": "ürgülǰi",
+  "v": true,
+  "src": "user"
+ },
+ "үс": {
+  "trad": "ᠦᠰᠦ",
+  "galig": "üsü",
+  "v": true,
+  "src": "user"
+ },
+ "үсэг": {
+  "trad": "ᠦᠰᠦᢉ",
+  "galig": "üsüγ",
+  "v": true,
+  "src": "user"
+ },
+ "үүл": {
+  "trad": "ᠡᢉᠦᠯᠡ",
+  "galig": "egüle",
+  "v": true,
+  "src": "user"
+ },
+ "үүн": {
+  "trad": "ᠡᢉᠦᠨ",
+  "galig": "egün",
+  "v": true,
+  "src": "lexicon"
+ },
+ "үхэр": {
+  "trad": "ᠦᢈᠡᠷ",
+  "galig": "üker",
+  "v": true,
+  "src": "user"
+ },
+ "хаалга": {
+  "trad": "ᠬᠠᠭᠠᠯᠭ᠎ᠠ",
+  "galig": "qaγalγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "хаан": {
+  "trad": "ᠬᠠᠭᠠᠨ",
+  "galig": "qaγan",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хаана": {
+  "trad": "ᠬᠠᠮᠢᠭ᠎ᠠ",
+  "galig": "qamiγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "хавар": {
+  "trad": "ᠬᠠᠪᠤᠷ",
+  "galig": "qabur",
+  "v": true,
+  "src": "user"
+ },
+ "хадгалах": {
+  "trad": "ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ",
+  "galig": "qadaγalaqu",
+  "v": true,
+  "src": "user"
+ },
+ "хайрладаг": {
+  "trad": "ᠬᠠᠢᠷᠠᠯᠠᠳᠠᠭ",
+  "galig": "qairaladaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хайртай": {
+  "trad": "ᠬᠠᠢᠷᠠᠲᠠᠢ",
+  "galig": "qairatai",
+  "v": true,
+  "src": "lexicon"
+ },
+ "халбага": {
+  "trad": "ᠬᠠᠯᠪᠠᠭᠠ",
+  "galig": "qalbaγa",
+  "v": true,
+  "src": "user"
+ },
+ "халуун": {
+  "trad": "ᠬᠠᠯᠠᠭᠤᠨ",
+  "galig": "qalaγun",
+  "v": true,
+  "src": "user"
+ },
+ "хамаатан": {
+  "trad": "ᠬᠠᠮᠢᠶᠠᠲᠠᠨ",
+  "galig": "qamiyatan",
+  "v": true,
+  "src": "user"
+ },
+ "хамар": {
+  "trad": "ᠬᠠᠪᠠᠷ",
+  "galig": "qabar",
+  "v": true,
+  "src": "user"
+ },
+ "хамгаалах": {
+  "trad": "ᠬᠠᠮᠠᠭᠠᠯᠠᠬᠤ",
+  "galig": "qamaγalaqu",
+  "v": true,
+  "src": "user"
+ },
+ "хамгийн": {
+  "trad": "ᠬᠠᠮᠤᠭ ᠤ᠋ᠨ",
+  "galig": "qamuγ-un",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хамт": {
+  "trad": "ᠬᠠᠮᠲᠤ",
+  "galig": "qamtu",
+  "v": true,
+  "src": "user"
+ },
+ "хар": {
+  "trad": "ᠬᠠᠷ᠎ᠠ",
+  "galig": "qar-a",
+  "v": true,
+  "src": "user"
+ },
+ "харандаа": {
+  "trad": "ᠬᠠᠷᠠᠨᠳᠠ",
+  "galig": "qaranda",
+  "v": true,
+  "src": "user"
+ },
+ "харах": {
+  "trad": "ᠬᠠᠷᠠᠬᠤ",
+  "galig": "qaraqu",
+  "v": true,
+  "src": "user"
+ },
+ "харвадаг": {
+  "trad": "ᠬᠠᠷᠪᠤᠳᠠᠭ",
+  "galig": "qarbudaγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хариулах": {
+  "trad": "ᠬᠠᠷᠢᠭᠤᠯᠠᠬᠤ",
+  "galig": "qariγulaqu",
+  "v": true,
+  "src": "user"
+ },
+ "хариулт": {
+  "trad": "ᠬᠠᠷᠢᠭᠤᠯᠲᠠ",
+  "galig": "qariγulta",
+  "v": true,
+  "src": "user"
+ },
+ "хийвэл": {
+  "trad": "ᢈᠢᠪᠡᠯ",
+  "galig": "kibel",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хийх": {
+  "trad": "ᢈᠢᢈᠦ",
+  "galig": "kikü",
+  "v": true,
+  "src": "user"
+ },
+ "хими": {
+  "trad": "ᢈᠢᠮᠢ",
+  "galig": "qimi",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хичээл": {
+  "trad": "ᢈᠢᠴᠢᠶᠡᠯ",
+  "galig": "qičiyel",
+  "v": true,
+  "src": "user"
+ },
+ "хичээлээ": {
+  "trad": "ᢈᠢᠴᠢᠶᠡᠯ ᠢᠶᠡᠨ",
+  "galig": "qičiyel-iyen",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хоёр": {
+  "trad": "ᠬᠣᠶᠠᠷ",
+  "galig": "qoyar",
+  "v": true,
+  "src": "user"
+ },
+ "хойно": {
+  "trad": "ᠬᠣᠢᠨ᠎ᠠ",
+  "galig": "qoin-a",
+  "v": true,
+  "src": "user"
+ },
+ "хоног": {
+  "trad": "ᠬᠣᠨᠤᠭ",
+  "galig": "qonuγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хонь": {
+  "trad": "ᠬᠣᠨᠢ",
+  "galig": "qoni",
+  "v": true,
+  "src": "user"
+ },
+ "хоол": {
+  "trad": "ᠬᠣᠭᠤᠯᠠ",
+  "galig": "qoγula",
+  "v": true,
+  "src": "user"
+ },
+ "хот": {
+  "trad": "ᠬᠣᠲᠠ",
+  "galig": "qota",
+  "v": true,
+  "src": "user"
+ },
+ "хотын": {
+  "trad": "ᠬᠣᠲᠠ ᠶ᠋ᠢᠨ",
+  "galig": "qota-yin",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хөгшин": {
+  "trad": "ᢈᠥᢉᠰᠢᠨ",
+  "galig": "kögsin",
+  "v": true,
+  "src": "user"
+ },
+ "хөдөө": {
+  "trad": "ᢈᠥᠳᠡᢉᠡ",
+  "galig": "qödeγe",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хөл": {
+  "trad": "ᢈᠥᠯ",
+  "galig": "köl",
+  "v": true,
+  "src": "user"
+ },
+ "хөнгөн": {
+  "trad": "ᢈᠥᠩᢉᠡᠨ",
+  "galig": "könggen",
+  "v": true,
+  "src": "user"
+ },
+ "хөөрхөн": {
+  "trad": "ᢈᠥᢉᠡᠷᠦᢈᠦᠨ",
+  "galig": "kögerükün",
+  "v": true,
+  "src": "user"
+ },
+ "хөрс": {
+  "trad": "ᢈᠥᠷᠦᠰᠦ",
+  "galig": "qörüsü",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хөрш": {
+  "trad": "ᢈᠥᠷᠰᠢ",
+  "galig": "körsi",
+  "v": true,
+  "src": "user"
+ },
+ "хөх": {
+  "trad": "ᢈᠥᢈᠡ",
+  "galig": "köke",
+  "v": true,
+  "src": "user"
+ },
+ "хувцас": {
+  "trad": "ᠬᠤᠪᠴᠠᠰᠤ",
+  "galig": "qubčasu",
+  "v": true,
+  "src": "user"
+ },
+ "хулгана": {
+  "trad": "ᠬᠤᠯᠤᠭᠠᠨ᠎ᠠ",
+  "galig": "quluγan-a",
+  "v": true,
+  "src": "user"
+ },
+ "хурдан": {
+  "trad": "ᠬᠤᠷᠳᠤᠨ",
+  "galig": "qurdun",
+  "v": true,
+  "src": "user"
+ },
+ "хуруу": {
+  "trad": "ᠬᠤᠷᠤᠭᠤ",
+  "galig": "quruγu",
+  "v": true,
+  "src": "user"
+ },
+ "хуучин": {
+  "trad": "ᠬᠠᠭᠤᠴᠢᠨ",
+  "galig": "qaγučin",
+  "v": true,
+  "src": "user"
+ },
+ "хүйтэн": {
+  "trad": "ᢈᠦᠢᠲᠡᠨ",
+  "galig": "küiten",
+  "v": true,
+  "src": "user"
+ },
+ "хүмүүс": {
+  "trad": "ᢈᠦᠮᠦᠰ",
+  "galig": "qümüs",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хүн": {
+  "trad": "ᢈᠦᠮᠦᠨ",
+  "galig": "kümün",
+  "v": true,
+  "src": "user"
+ },
+ "хүнд": {
+  "trad": "ᢈᠦᠨᠳᠦ",
+  "galig": "kündü",
+  "v": true,
+  "src": "user"
+ },
+ "хүнтэй": {
+  "trad": "ᢈᠦᠮᠦᠨᠲᠡᠢ",
+  "galig": "kümüntei",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хүү": {
+  "trad": "ᢈᠦᠦ",
+  "galig": "küü",
+  "v": true,
+  "src": "user"
+ },
+ "хүүхдүүд": {
+  "trad": "ᢈᠡᠦᢈᠡᠳ ᠦ᠋ᠳ",
+  "galig": "qeüqed-üd",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хүүхэд": {
+  "trad": "ᢈᠡᠦᢈᠡᠳ",
+  "galig": "qeüqed",
+  "v": true,
+  "src": "user"
+ },
+ "хүч": {
+  "trad": "ᢈᠦᠴᠦ",
+  "galig": "küčü",
+  "v": true,
+  "src": "user"
+ },
+ "хүчтэй": {
+  "trad": "ᢈᠦᠴᠦᠲᠡᠢ",
+  "galig": "qüčütei",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хэд": {
+  "trad": "ᢈᠡᠳᠦ",
+  "galig": "kedü",
+  "v": true,
+  "src": "user"
+ },
+ "хэзээ": {
+  "trad": "ᢈᠡᠵᠢᠢ᠎ᠡ",
+  "galig": "keǰii-e",
+  "v": true,
+  "src": "user"
+ },
+ "хэл": {
+  "trad": "ᢈᠡᠯᠡ",
+  "galig": "kele",
+  "v": true,
+  "src": "user"
+ },
+ "хэлэх": {
+  "trad": "ᢈᠡᠯᠡᢈᠦ",
+  "galig": "kelekü",
+  "v": true,
+  "src": "user"
+ },
+ "хэн": {
+  "trad": "ᢈᠡᠨ",
+  "galig": "ken",
+  "v": true,
+  "src": "user"
+ },
+ "хэрэгтэй": {
+  "trad": "ᢈᠡᠷᠡᢉᠲᠡᠢ",
+  "galig": "qereγtei",
+  "v": true,
+  "src": "lexicon"
+ },
+ "хэцүү": {
+  "trad": "ᢈᠡᠴᠡᢉᠦᠦ",
+  "galig": "kečegüü",
+  "v": true,
+  "src": "user"
+ },
+ "хялбар": {
+  "trad": "ᢈᠢᠯᠪᠠᠷ",
+  "galig": "qilbar",
+  "v": true,
+  "src": "user"
+ },
+ "хятад": {
+  "trad": "ᢈᠢᠲᠠᠳ",
+  "galig": "qitad",
+  "v": true,
+  "src": "lexicon"
+ },
+ "цаас": {
+  "trad": "ᠴᠠᠭᠠᠰᠤ",
+  "galig": "čaγasu",
+  "v": true,
+  "src": "user"
+ },
+ "цаг": {
+  "trad": "ᠴᠠᠭ",
+  "galig": "čaγ",
+  "v": true,
+  "src": "user"
+ },
+ "цагаан": {
+  "trad": "ᠴᠠᠭᠠᠨ",
+  "galig": "čaγan",
+  "v": true,
+  "src": "user"
+ },
+ "цай": {
+  "trad": "ᠴᠠᠢ",
+  "galig": "čai",
+  "v": true,
+  "src": "user"
+ },
+ "цас": {
+  "trad": "ᠴᠠᠰᠤ",
+  "galig": "času",
+  "v": true,
+  "src": "user"
+ },
+ "цасаар": {
+  "trad": "ᠴᠠᠰᠤ ᠪᠠᠷ",
+  "galig": "času-bar",
+  "v": true,
+  "src": "lexicon"
+ },
+ "цонх": {
+  "trad": "ᠴᠣᠩᠬᠤ",
+  "galig": "čongqu",
+  "v": true,
+  "src": "user"
+ },
+ "цус": {
+  "trad": "ᠴᠢᠰᠤ",
+  "galig": "čisu",
+  "v": true,
+  "src": "user"
+ },
+ "цүнх": {
+  "trad": "ᠴᠦᠩᢈᠦ",
+  "galig": "čüngkü",
+  "v": true,
+  "src": "user"
+ },
+ "цэвэр": {
+  "trad": "ᠴᠡᠪᠡᠷ",
+  "galig": "čeber",
+  "v": true,
+  "src": "user"
+ },
+ "цэцэг": {
+  "trad": "ᠴᠡᠴᠡᢉ",
+  "galig": "čečeγ",
+  "v": true,
+  "src": "user"
+ },
+ "чи": {
+  "trad": "ᠴᠢ",
+  "galig": "či",
+  "v": true,
+  "src": "user"
+ },
+ "чингис": {
+  "trad": "ᠴᠢᠩᢉᠢᠰ",
+  "galig": "čingγis",
+  "v": true,
+  "src": "lexicon"
+ },
+ "чиний": {
+  "trad": "ᠴᠢᠨᠤ",
+  "galig": "činu",
+  "v": true,
+  "src": "user"
+ },
+ "чих": {
+  "trad": "ᠴᠢᢈᠢ",
+  "galig": "čiki",
+  "v": true,
+  "src": "user"
+ },
+ "чихэр": {
+  "trad": "ᠰᠢᢈᠢᠷ",
+  "galig": "sikir",
+  "v": true,
+  "src": "user"
+ },
+ "чоно": {
+  "trad": "ᠴᠢᠨᠤ᠎ᠠ",
+  "galig": "činu-a",
+  "v": true,
+  "src": "user"
+ },
+ "чулуу": {
+  "trad": "ᠴᠢᠯᠠᠭᠤ",
+  "galig": "čilaγu",
+  "v": true,
+  "src": "user"
+ },
+ "чухал": {
+  "trad": "ᠴᠢᠬᠤᠯᠠ",
+  "galig": "čiqula",
+  "v": true,
+  "src": "lexicon"
+ },
+ "шалгалт": {
+  "trad": "ᠰᠢᠯᠭᠠᠯᠲᠠ",
+  "galig": "silγalta",
+  "v": true,
+  "src": "user"
+ },
+ "шалгалтандаа": {
+  "trad": "ᠰᠢᠯᠭᠠᠯᠲᠠ ᠳ᠋ᠤ ᠪᠠᠨ",
+  "galig": "silγalta-du-ban",
+  "v": true,
+  "src": "lexicon"
+ },
+ "шар": {
+  "trad": "ᠰᠢᠷ᠎ᠠ",
+  "galig": "sir-a",
+  "v": true,
+  "src": "user"
+ },
+ "шинэ": {
+  "trad": "ᠰᠢᠨ᠎ᠡ",
+  "galig": "sin-e",
+  "v": true,
+  "src": "user"
+ },
+ "ширээ": {
+  "trad": "ᠰᠢᠷᠡᢉᠡ",
+  "galig": "sirege",
+  "v": true,
+  "src": "user"
+ },
+ "шороо": {
+  "trad": "ᠰᠢᠷᠤᠢ",
+  "galig": "sirui",
+  "v": true,
+  "src": "user"
+ },
+ "шөл": {
+  "trad": "ᠱᠥᠯᠦ",
+  "galig": "šölü",
+  "v": true,
+  "src": "user"
+ },
+ "шөнө": {
+  "trad": "ᠰᠥᠨᠢ",
+  "galig": "söni",
+  "v": true,
+  "src": "user"
+ },
+ "шувуу": {
+  "trad": "ᠰᠢᠪᠠᠭᠤ",
+  "galig": "sibaγu",
+  "v": true,
+  "src": "user"
+ },
+ "шүд": {
+  "trad": "ᠰᠢᠳᠦ",
+  "galig": "sidü",
+  "v": true,
+  "src": "user"
+ },
+ "эгч": {
+  "trad": "ᠡᢉᠡᠴᠢ",
+  "galig": "eγeči",
+  "v": true,
+  "src": "user"
+ },
+ "элс": {
+  "trad": "ᠡᠯᠡᠰᠦ",
+  "galig": "elesü",
+  "v": true,
+  "src": "user"
+ },
+ "эм": {
+  "trad": "ᠡᠮ",
+  "galig": "em",
+  "v": true,
+  "src": "user"
+ },
+ "эмч": {
+  "trad": "ᠡᠮᠴᠢ",
+  "galig": "emči",
+  "v": true,
+  "src": "user"
+ },
+ "эмээ": {
+  "trad": "ᠡᠮᠡᢉᠡ",
+  "galig": "emeγe",
+  "v": true,
+  "src": "user"
+ },
+ "энд": {
+  "trad": "ᠡᠨᠳᠡ",
+  "galig": "ende",
+  "v": true,
+  "src": "lexicon"
+ },
+ "энэ": {
+  "trad": "ᠡᠨᠡ",
+  "galig": "ene",
+  "v": true,
+  "src": "user"
+ },
+ "эргэдэг": {
+  "trad": "ᠡᠷᢉᠢᠳᠡᢉ",
+  "galig": "erγideγ",
+  "v": true,
+  "src": "lexicon"
+ },
+ "эрдэм": {
+  "trad": "ᠡᠷᠳᠡᠮ",
+  "galig": "erdem",
+  "v": true,
+  "src": "user"
+ },
+ "эрдэнэ": {
+  "trad": "ᠡᠷᠳᠡᠨᠢ",
+  "galig": "erdeni",
+  "v": true,
+  "src": "lexicon"
+ },
+ "эрт": {
+  "trad": "ᠡᠷᠲᠡ",
+  "galig": "erte",
+  "v": true,
+  "src": "user"
+ },
+ "эрүүл": {
+  "trad": "ᠡᠷᠡᢉᠦᠯ",
+  "galig": "ereγül",
+  "v": true,
+  "src": "user"
+ },
+ "эх": {
+  "trad": "ᠡᢈᠡ",
+  "galig": "eke",
+  "v": true,
+  "src": "lexicon"
+ },
+ "эхнэр": {
+  "trad": "ᠡᢈᠡᠨᠡᠷ",
+  "galig": "ekener",
+  "v": true,
+  "src": "user"
+ },
+ "ээж": {
+  "trad": "ᠡᠵᠢ",
+  "galig": "eǰi",
+  "v": true,
+  "src": "user"
+ },
+ "ээжээс": {
+  "trad": "ᠡᠵᠢ ᠡᠴᠡ",
+  "galig": "eǰi-eče",
+  "v": false,
+  "src": "converter"
+ },
+ "юу": {
+  "trad": "ᠶᠠᠭᠤ",
+  "galig": "yaγu",
+  "v": true,
+  "src": "user"
+ },
+ "яагаад": {
+  "trad": "ᠶᠠᠭᠠᢈᠢᠭᠠᠳ",
+  "galig": "yaγaqiγad",
+  "v": true,
+  "src": "user"
+ },
+ "явав": {
+  "trad": "ᠶᠠᠪᠤᠪᠠ",
+  "galig": "yabuba",
+  "v": false,
+  "src": "converter"
+ },
+ "явах": {
+  "trad": "ᠶᠠᠪᠤᠬᠤ",
+  "galig": "yabuqu",
+  "v": true,
+  "src": "user"
+ },
+ "явж": {
+  "trad": "ᠶᠠᠪᠤᠵᠤ",
+  "galig": "yabuǰu",
+  "v": true,
+  "src": "lexicon"
+ },
+ "ягаан": {
+  "trad": "ᠶᠠᠭᠠᠨ",
+  "galig": "yaγan",
+  "v": true,
+  "src": "user"
+ },
+ "ядуу": {
+  "trad": "ᠶᠠᠳᠠᠭᠤ",
+  "galig": "yadaγu",
+  "v": true,
+  "src": "user"
+ },
+ "ямаа": {
+  "trad": "ᠢᠮᠠᠭ᠎ᠠ",
+  "galig": "imaγ-a",
+  "v": true,
+  "src": "user"
+ },
+ "ямар": {
+  "trad": "ᠶᠠᠮᠠᠷ",
+  "galig": "yamar",
+  "v": true,
+  "src": "user"
+ },
+ "ярих": {
+  "trad": "ᠶᠠᠷᠢᠬᠤ",
+  "galig": "yariqu",
+  "v": true,
+  "src": "user"
+ }
+}

@@ -20,7 +20,9 @@ export const data = { lexicon: [] as LexEntry[], passages: [] as Passage[], conv
 export async function loadData() {
   const base = import.meta.env.BASE_URL;
   const [lex, pas] = await Promise.all(['data/lexicon.csv', 'data/passages.csv'].map((p) => fetch(base + p).then((r) => (r.ok ? r.text() : '')).catch(() => '')));
-  data.lexicon = parseCSV(lex) as unknown as LexEntry[];
+  const rows = parseCSV(lex);
+  // alt_trad ("|"-separated): older/alternative spellings the converter should still accept (primary trad stays first)
+  data.lexicon = [...rows, ...rows.flatMap((r) => (r.alt_trad ? r.alt_trad.split('|').filter(Boolean).map((t) => ({ ...r, trad: t })) : []))] as unknown as LexEntry[];
   data.passages = parseCSV(pas).map((p) => ({ id: p.id, cyrillic: p.cyrillic, trad: p.trad, source: p.source, words: +p.words || 0 }));
   data.converter = new Converter(data.lexicon); data.ready = true;
 }
