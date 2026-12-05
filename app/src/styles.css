@@ -111,6 +111,9 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
   .rail .navbtn[aria-current=page]{color:var(--pine);background:var(--card)}
   .rail .navbtn[aria-current=page] svg{color:var(--pine)}
   .rail .navbtn[aria-current=page]::after{opacity:1;inset:-3px}
+  /* side menu: bracket corners shaped like the logo's (short straight arms, small radius) */
+  .rail .navbtn{border-radius:8px}
+  .rail .navbtn::after{border-radius:10px;--l:22px}
   .rail .railfoot{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding:0 8px}
   .bottomnav,.mobile-only{display:none}
   .page{padding:16px 48px 64px}
