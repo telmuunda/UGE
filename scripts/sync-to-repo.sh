@@ -4,7 +4,7 @@
 set -euo pipefail
 SRC="${1:-/home/claude/uge}"; DEST="${2:-/home/claude/uge-repo}"
 rsync -a --delete --prune-empty-dirs --max-size=50m \
-  --exclude='/.git' --exclude='/.github' --exclude='/README.md' --exclude='/LICENSE' --exclude='/.gitignore' \
+  --exclude='/.git' --exclude='/.github' --exclude='/site/' --exclude='/.nojekyll' --exclude='/index.html' --exclude='/README.md' --exclude='/LICENSE' --exclude='/.gitignore' \
   --exclude='node_modules/' --exclude='dist/' --exclude='dist-ssr/' --exclude='.vite/' --exclude='__pycache__/' \
   --exclude='*.pt' --exclude='*.pth' --exclude='*.pkl' --exclude='*.log' --exclude='.DS_Store' \
   --exclude='/app/android/' --exclude='/app/ios/' --exclude='/app/test-results/' --exclude='/app/playwright-report/' \

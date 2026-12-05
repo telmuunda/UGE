@@ -1,10 +1,14 @@
 name: Web (GitHub Pages)
+# Pages is served from "Deploy from a branch: main / (root)": root index.html redirects to site/,
+# which this workflow rebuilds and commits. The deploy-pages job is kept (non-blocking) for when
+# Pages is switched to "GitHub Actions" later.
 on:
   push:
     branches: [main]
+    paths-ignore: ['site/**']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -13,9 +17,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -24,18 +25,38 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
-      - run: npm run build
+        working-directory: app
+      - name: Build for /UGE/site/ (branch Pages)
+        run: npm run build
+        working-directory: app
+        env:
+          VITE_BASE: /UGE/site/
+      - name: Commit built site into site/
+        run: |
+          rm -rf site && cp -r app/dist site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site
+          if git diff --cached --quiet; then echo "site unchanged"; exit 0; fi
+          git commit -m "Web: rebuild site/ from ${GITHUB_SHA::7} [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+      - name: Build for /UGE/ (Actions Pages)
+        run: npm run build
+        working-directory: app
         env:
           VITE_BASE: /UGE/
       - uses: actions/upload-pages-artifact@v4
+        continue-on-error: true
         with:
           path: app/dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
