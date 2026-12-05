@@ -187,7 +187,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
   if (phase !== 'result' || !res) {
     panel = (
       <section className="panel" aria-label="Тайлбар">
-        {mode === 'check' && variant !== 'lesson' && (
+        {mode === 'check' && variant !== 'lesson' && phase !== 'empty' && (
           <div className="stack" style={{ gap: 8 }}>
             <label className="label" htmlFor="psg">Аль эхийг бичсэн бэ?</label>
             <select id="psg" className="input" value={pid} onChange={(e) => setPid(e.target.value)}>
@@ -201,7 +201,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
           <ol className="stack" style={{ gap: 10, margin: 0, paddingLeft: 20 }}>
             <li>Зүүн талд хуудас чинь үг бүрээрээ хүрээлэгдэнэ.</li>
             <li>Баруун талд кирилл бичвэр гарна.</li>
-            <li>Үг дээр очиход хоёр талд зэрэг тодорно. Дарвал босоо бичиг, галиг, өөр хувилбарууд нь гарна.</li>
+            <li>Үг дээр очиход хоёр талд зэрэг тодорно. Дарвал босоо бичиг, кирилл уншлага, өөр хувилбарууд нь гарна.</li>
           </ol>
         </div>
         <MockBadge />
@@ -243,7 +243,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
           <div className="worddetail" aria-live="polite">
             <div className="stack" style={{ alignItems: 'center', gap: 6, minWidth: 72 }}>
               <Bichig text={selWord.trad || '—'} size={52} />
-              {selWord.trad && <Galig text={selWord.trad} style={{ textAlign: 'center' }} />}
+              {variant === 'lesson' && selWord.trad && selWord.cyrillic && <Galig text={selWord.cyrillic} style={{ textAlign: 'center' }} />}
             </div>
             <div className="stack" style={{ gap: 8 }}>
               <p translate="no" style={{ font: '800 30px/36px var(--font-display)' }}>{selWord.cyrillic || '—'}</p>
@@ -252,7 +252,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
               <div className="stack" style={{ gap: 2 }}>
                 <p className="small muted">Магадгүй:</p>
                 {selWord.candidates.slice(0, 3).map((c, j) => (
-                  <div key={j} className="cand"><Bichig text={c.trad} size={24} style={{ maxHeight: 56 }} /><span className="label" translate="no">{c.cyrillic}</span><Galig text={c.trad} style={{ display: 'inline' }} /></div>
+                  <div key={j} className="cand"><Bichig text={c.trad} size={24} style={{ maxHeight: 56 }} />{variant === 'lesson' && c.cyrillic && <span className="label" lang="mn" translate="no">{c.cyrillic}</span>}</div>
                 ))}
               </div>
             </div>

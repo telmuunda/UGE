@@ -1,6 +1,6 @@
 """charset.json, lexicon.json, layout.json -> app/public/models (+ ort wasm runtime files)"""
 import csv, json, re, os, shutil
-ROOT = '/home/claude/uge'; OUT = f'{ROOT}/app/public/models'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); OUT = f'{ROOT}/app/public/models'
 os.makedirs(OUT, exist_ok=True)
 NN, MVS = ' ', '᠎'
 norm = lambda s: re.sub('[\u180b-\u180d\u200c\u200d]', '', s.replace(MVS, NN).replace('\u1889', '\u182d').replace('\u1888', '\u182c')).strip()

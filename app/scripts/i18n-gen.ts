@@ -21,14 +21,15 @@ const HAND: Record<string, string> = {
   'Унших': 'ungsiqu', 'Хөрвүүлэх': 'körbegülkü', 'Хөрвүүлэгч': 'körbegülügči', 'Хичээл': 'kičiyel', 'Жагсаалт': 'ǰiγsaγalta', 'Би': 'bi',
   'Нүүр хуудас': 'niγur qaγudasu', 'хоног': 'qonuγ', 'Шалгах': 'silγaqu', 'Кирилл': 'kiril', 'Монгол бичиг': 'mongγul bičig', 'Цэс': 'čes',
   'Бич. Уншуул. Сур.': 'biči. ungsiγul. sur.', 'Өдрийн өнгө': 'edür-ün öngge', 'Оройн өнгө': 'orui-yin öngge', 'Хичээл эхлэх': 'kičiyel ekilekü',
-  'Туршаад үз': 'turšiγad üǰe', 'Галигтай': 'γaliγ-tai', 'Галиггүй': 'γaliγ ügei', 'Жишээ бичвэр': 'ǰiǰiγ-e bičibüri', 'Хуулах': 'qaγulqu', 'Арилгах': 'arilγaqu',
+  'Туршаад үз': 'turšiγad üǰe', 'Жишээ бичвэр': 'ǰiǰiγ-e bičibüri', 'Хуулах': 'qaγulqu', 'Арилгах': 'arilγaqu',
   'Апп нээх': 'app negekü', 'Кирилл зурагнаас': 'kiril ǰiruγ-ača', 'Чиглэлийг солих': 'čiγlel-i soliqu', 'Үндсэн хэсэг рүү': 'ündüsün kesig rüü', 'ноорог': 'noγuraγ',
 };
 const file = path.join(app, 'src/i18n/mong.json');
 const old: Record<string, string> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 const out: Record<string, string> = {};
-for (const s of strings) out[s] = HAND[s] ? galigToScript(HAND[s]) : old[s] ?? conv.cyrToTrad(s).text.replace(/\?/g, '?').replace(/:/g, '᠄');
-for (const [k, g] of Object.entries(HAND)) out[k] = galigToScript(g);
+const standardizeBichig = (key: string, value: string) => /бичиг/i.test(key) ? value.replaceAll('\u1889', 'ᠭ') : value;
+for (const s of strings) out[s] = standardizeBichig(s, HAND[s] ? galigToScript(HAND[s]) : old[s] ?? conv.cyrToTrad(s).text.replace(/\?/g, '?').replace(/:/g, '᠄'));
+for (const [k, g] of Object.entries(HAND)) out[k] = standardizeBichig(k, galigToScript(g));
 fs.writeFileSync(path.join(app, 'src/i18n/strings.json'), JSON.stringify(strings, null, 1));
 fs.writeFileSync(file, JSON.stringify(out, null, 1));
 console.log(strings.length, 'UI strings;', Object.keys(HAND).length, 'hand-checked');

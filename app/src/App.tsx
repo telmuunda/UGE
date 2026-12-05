@@ -17,10 +17,10 @@ const NAV = [
   { id: 'scan', label: 'Унших', icon: Icon.read },
   { id: 'convert', label: 'Хөрвүүлэх', icon: Icon.swap },
   { id: 'learn', label: 'Хичээл', icon: Icon.book },
-  { id: 'leaders', label: 'Жагсаалт', icon: Icon.trophy },
+  { id: 'leaders', label: 'Ахиц', icon: Icon.trophy },
   { id: 'profile', label: 'Би', icon: Icon.user },
 ];
-const TITLES: Record<string, string> = { scan: 'Унших', convert: 'Хөрвүүлэгч', learn: 'Хичээл', leaders: 'Жагсаалт', profile: 'Би', lesson: 'Хичээл' };
+const TITLES: Record<string, string> = { scan: 'Унших', convert: 'Хөрвүүлэгч', learn: 'Хичээл', leaders: 'Миний ахиц', profile: 'Би', lesson: 'Хичээл' };
 
 type BIP = Event & { prompt: () => Promise<void> };
 let installEvt: BIP | null = null;

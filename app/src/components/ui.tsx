@@ -1,4 +1,3 @@
-import { scriptToGalig } from '../../../converter/index';
 import { useEffect, type ReactNode, type CSSProperties } from 'react';
 import { RECOGNIZER_KIND } from '../recognizer';
 import { data } from '../lib/data';
@@ -22,9 +21,9 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
 export function Bichig({ text, size = 40, style }: { text: string; size?: number; style?: CSSProperties }) {
   return <span className="bichig" lang="mn-Mong" style={{ fontSize: size, lineHeight: 1.35, ...style }}>{text}</span>;
 }
-/** galig (letter-by-letter Latin) under a script word: small muted text */
+/** Mongolian Galig under a script word: small muted Cyrillic text */
 export function Galig({ text, style }: { text: string; style?: CSSProperties }) {
-  return <span className="small muted" style={{ display: 'block', fontStyle: 'italic', letterSpacing: 0.2, ...style }}>{scriptToGalig(text)}</span>;
+  return <span className="small muted" lang="mn" translate="no" style={{ display: 'block', fontStyle: 'italic', letterSpacing: 0.2, ...style }}>{text}</span>;
 }
 export function Progress({ value, label = "Явц" }: { value: number; label?: string }) {
   return <div className="track" role="progressbar" aria-label={label} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} /></div>;
@@ -64,14 +63,13 @@ export function readability(conf: number) {
   const word = conf >= 0.8 ? 'Тод' : conf >= 0.6 ? 'Дунд зэрэг' : 'Бүдэг';
   return RECOGNIZER_KIND === 'model' ? `${word}, ${Math.round(conf * 100)}%` : word;
 }
-/** Manuscript margin: a section word in vertical script with its galig. Uses lexicon spelling only. */
+/** Manuscript margin: a section word in vertical script. Uses lexicon spelling only. */
 export function Margin({ cyr }: { cyr: string }) {
   const e = data.lexicon.find((l) => l.cyrillic === cyr);
   if (!e) return <div className="margin" aria-hidden="true" />;
   return (
     <div className="margin" aria-hidden="true">
       <span className="bichig" lang="mn-Mong">{e.trad}</span>
-      <span className="g">{scriptToGalig(e.trad)}</span>
     </div>
   );
 }

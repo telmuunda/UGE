@@ -10,12 +10,6 @@ import ScriptView from '../components/ScriptView';
 import { DayGrid } from './Learn';
 import { ThemeToggle, LangToggle, useInstall } from '../App';
 
-// Team roles are placeholders until the team confirms them.
-const TEAM = [
-  { name: 'Т.Зоригт', role: 'Үүсгэн байгуулагч' },
-  { name: 'Д.Тэлмүүн', role: 'Үүсгэн байгуулагч' },
-  { name: 'Б.Билэгзаяа', role: 'Үүсгэн байгуулагч' },
-];
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
 function Signature() {
@@ -34,7 +28,7 @@ function Signature() {
     <div className="sig" ref={sig} style={{ ['--fin' as string]: fin }} aria-label="Гараар бичсэн «монгол бичиг» гэсэн үгийг жааз хүрээлж, кириллээр уншиж байна" role="img">
       <div className="paper" />
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
-        <div className="word" ref={word} lang="mn-Mong"><span>ᠮᠣᠩᠭᠤᠯ</span><span>ᠪᠢᠴᠢᢉ</span></div>
+        <div className="word" ref={word} lang="mn-Mong"><span>ᠮᠣᠩᠭᠤᠯ</span><span>ᠪᠢᠴᠢᠭ</span></div>
       </div>
       <div className="frame" aria-hidden="true"><i className="tl" /><i className="tr" /><i className="br" /><i className="bl" /></div>
       <div className="out" aria-hidden="true">монгол бичиг</div>
@@ -56,7 +50,7 @@ function ConverterTeaser() {
         </div>
       </div>
       <div className="scriptbox" style={{ background: 'var(--mist)', minHeight: 280 }} aria-live="polite">
-        {r ? <ScriptView text={r.text} words={r.words} galig size={36} /> : <p className="muted" style={{ margin: 'auto' }}>Бичихэд энд босоо гарна.</p>}
+        {r ? <ScriptView words={r.words} size={36} /> : <p className="muted" style={{ margin: 'auto' }}>Бичихэд энд босоо гарна.</p>}
       </div>
     </div>
   );
@@ -127,7 +121,7 @@ export default function Landing() {
             <h2 id="how" className="sech">Цаас, утас, гурван алхам.</h2>
             <ol className="steps">
               <li className="stepc">
-                <div className="art" style={{ display: 'grid', placeItems: 'center', background: '#F7F5EC' }}><span className="hand" style={{ fontSize: 64, color: '#1d2b4a' }} lang="mn-Mong">ᠪᠢᠴᠢᢉ</span></div>
+                <div className="art" style={{ display: 'grid', placeItems: 'center', background: '#F7F5EC' }}><span className="hand" style={{ fontSize: 64, color: '#1d2b4a' }} lang="mn-Mong">ᠪᠢᠴᠢᠭ</span></div>
                 <span className="n">1</span><h3>Бич</h3><p className="muted">Цаасан дээр, өөрийн гараар монгол бичгээр бич.</p>
               </li>
               <li className="stepc">
@@ -136,7 +130,7 @@ export default function Landing() {
               </li>
               <li className="stepc">
                 <div className="art row" style={{ justifyContent: 'center', gap: 20 }}>
-                  <span style={{ padding: '10px 6px', borderRadius: 10, boxShadow: 'inset 0 0 0 2.5px var(--pine)' }}><Bichig text="ᠪᠢᠴᠢᢉ" size={44} /></span>
+                  <span style={{ padding: '10px 6px', borderRadius: 10, boxShadow: 'inset 0 0 0 2.5px var(--pine)' }}><Bichig text="ᠪᠢᠴᠢᠭ" size={44} /></span>
                   <span className="stack" style={{ gap: 6 }}><b style={{ font: '800 26px/30px var(--font-display)' }}>бичиг</b><span className="small muted">Нэг засвар: төгсгөлийг тод бич</span></span>
                 </div>
                 <span className="n">3</span><h3>Уншуулж, засвараа ав</h3><p className="muted">Үг бүр кирилл болно. Хамгийн чухал нэг засварыг л хэлнэ.</p>
@@ -165,7 +159,7 @@ export default function Landing() {
           <Margin cyr="үсэг" />
           <div>
             <h2 id="convh" className="sech">Кириллээр бич, монгол бичгээр хар.</h2>
-            <p className="secp">Үг бүрийн доор галиг нь гарна. Толь бичигт байхгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
+            <p className="secp">Толь бичигт байхгүй үгийг дүрмээр хөрвүүлж «ноорог» гэж тэмдэглэнэ.</p>
             <ConverterTeaser />
           </div>
         </div>
@@ -208,19 +202,6 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="teamh">
-        <div className="wrap">
-          <Margin cyr="бид" />
-          <div>
-            <h2 id="teamh" className="sech">Баг</h2>
-            <p className="secp">Монгол бичгийг өдөр тутмын зүйл болгохыг хүссэн сурагчид.</p>
-            <ul className="team" style={{ listStyle: 'none', padding: 0, margin: '40px 0 0' }}>
-              {TEAM.map((m) => <li key={m.name} className="member"><span className="avatar">{m.name.split('.')[1]?.[0] ?? m.name[0]}</span><span><b style={{ font: '800 20px/26px var(--font-display)' }}>{m.name}</b><br /><span className="muted">{m.role}</span></span></li>)}
-            </ul>
-          </div>
-        </div>
-      </section>
-
       <section className="cta" aria-labelledby="ctah">
         <div className="wrap">
           <h2 id="ctah">Өнөөдөр нэг үг бичээд үз.</h2>
@@ -236,7 +217,7 @@ export default function Landing() {
           <span className="row" style={{ gap: 16 }}><Lockup height={32} reversed={s.theme === 'light'} /><span>Бич. Уншуул. Сур.</span></span>
           <span className="row small" style={{ gap: 20, flexWrap: 'wrap' }}>
             <a href="#/app/scan">Унших</a><a href="#/app/convert">Хөрвүүлэгч</a><a href="#/app/learn">Хичээл</a>
-            <a href="https://github.com/telmuunda/UGE" target="_blank" rel="noreferrer">GitHub</a><span>© 2026 ҮГЭ баг</span>
+            <a href="https://github.com/telmuunda/UGE" target="_blank" rel="noreferrer">GitHub</a>
           </span>
         </div>
       </footer>

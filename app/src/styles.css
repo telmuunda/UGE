@@ -255,10 +255,6 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .whoc{background:var(--card);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink)}
 .whoc h3{font:800 22px/28px var(--font-display)}
 .whoc .go{margin-top:auto;padding-top:12px;font:700 15px/20px var(--font-body);color:var(--pine)}
-.team{display:grid;gap:24px;margin-top:40px}
-@media (min-width:760px){.team{grid-template-columns:repeat(3,1fr)}}
-.member{display:flex;gap:16px;align-items:center}
-.member .avatar{width:64px;height:64px;font-size:22px}
 .cta{background:var(--pine);color:var(--on-pine);padding:96px 0}
 .cta .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .cta h2{font:800 clamp(36px,5vw,64px)/1.05 var(--font-display);letter-spacing:-.02em;max-width:16ch}
@@ -292,7 +288,8 @@ html.mong .page.vflow{padding:24px 112px 24px 24px;width:100%}
 html.mong .lp.vflow .lp-top{position:sticky;left:0;top:auto;z-index:40}
 html.mong .lp.vflow .lp-top .wrap{height:auto;padding:20px 12px;gap:12px}
 html.mong .lp.vflow .lp-top a.navl{display:inline-block}
-html.mong .wordcols,html.mong .scriptflow{writing-mode:vertical-lr}
+html.mong .wordcols{writing-mode:horizontal-tb;flex-direction:row}
+html.mong .scriptflow{writing-mode:vertical-lr}
 /* the nav: icon above a short vertical label, items side by side */
 html.mong .navbtn{writing-mode:vertical-lr;min-width:0;padding:10px 6px}
 html.mong .navbtn svg{writing-mode:horizontal-tb}
