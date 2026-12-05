@@ -25,4 +25,4 @@ ok = sum(norm(r['trad']) == norm(g['trad']) for r, g in zip(res, gt)); okc = sum
 okraw = sum(norm(r['raw']) == norm(g['trad']) for r, g in zip(res, gt))
 ms = sorted(r['ms'] for r in res)
 out = {'words': len(gt), 'acc_snapped': ok / len(gt), 'acc_cyrillic': okc / len(gt), 'acc_raw_candidate': okraw / len(gt), 'ms_median': ms[len(ms) // 2]}
-print(json.dumps(out)); json.dump(out, open(f'{ROOT}/model/webtest/last_words.json', 'w'))
+print(json.dumps(out)); json.dump({'summary': out, 'res': res, 'gt': gt}, open(f'{ROOT}/model/webtest/last_words.json', 'w'), ensure_ascii=False)

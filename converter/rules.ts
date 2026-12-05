@@ -57,7 +57,9 @@ export function galigToModern(galig: string): string {
 }
 /** R17 stems whose classical final -n is an "их инхэлэг н" (Screenshot 17.37.40, Сануулга) */
 export const PRON: Record<string, string> = { 'minu': 'миний', 'mini': 'миний', 'man-u': 'манай', 'ene': 'энэ', 'tere': 'тэр', 'inu': 'нь', 'ni': 'нь', 'bui': 'бий', 'kümün': 'хүн', 'yeke': 'их',
-  'čini': 'чиний', 'činu': 'чиний', 'tan-u': 'таны', 'egün-ü': 'үүний', 'tegün-ü': 'түүний', 'ken-ü': 'хэний', 'eyimü': 'ийм', 'teyimü': 'тийм', 'ende': 'энд', 'tende': 'тэнд', 'keǰiy-e': 'хэзээ', 'qamiγ-a': 'хаана', 'tede': 'тэд', 'ede': 'эд' };
+  'čini': 'чиний', 'činu': 'чиний', 'tan-u': 'таны', 'egün-ü': 'үүний', 'tegün-ü': 'түүний', 'ken-ü': 'хэний', 'eyimü': 'ийм', 'teyimü': 'тийм', 'ende': 'энд', 'tende': 'тэнд', 'keǰiy-e': 'хэзээ', 'qamiγ-a': 'хаана', 'tede': 'тэд', 'ede': 'эд',
+  // lexical exceptions the rules can't predict (ǰi->жа, kept -γa-, no syncope)
+  'ǰirγal': 'жаргал', 'yabuγan': 'явган', 'ayaγ-a': 'аяга', 'ayaγa': 'аяга', 'ayaγ': 'аяга', 'ünelekü': 'үнэлэх', 'ularil': 'улирал', 'nomla': 'номло', 'abu': 'аав', 'eǰi': 'ээж', 'aq-a': 'ах' };
 export const FLEETING_N: Record<string, string> = { 'sün': 'сүү', 'naran': 'нар', 'temegen': 'тэмээ', 'ebügen': 'өвгөн', 'modun': 'мод', 'usun': 'ус', 'nidün': 'нүд', 'üsün': 'үс', 'aman': 'ам', 'čikin': 'чих', 'salqin': 'салхи', 'mingγan': 'мянга', 'yisün': 'ес' };
 
 /** textbook Кирил галиг (classical spelling in Cyrillic letters, slide-1 "кирил галиг" column) -> Latin галиг */
@@ -206,8 +208,93 @@ const SUF_INV: [RegExp, (back: boolean) => string][] = [
   [/(аар|ээр|оор|өөр)$/, (b) => (b ? '-iyar' : '-iyer')],
   [/(аас|ээс|оос|өөс)$/, (b) => (b ? '-ača' : '-eče')],
 ];
-/** modern Cyrillic word -> classical galig (rules; draft) */
+/** modern Cyrillic word -> classical galig. Analysis by synthesis: enumerate classical spellings
+ * (long vowels, restored short vowels, final vowels, suffix splits) and keep the cheapest one that the
+ * forward rules galigToModern() map back to exactly this word; otherwise fall back to the direct rules. */
 export function modernToGalig(word: string): string {
+  const w = word.toLowerCase();
+  if (!/^[а-яёөү]+$/.test(w) || w.length > 14) return modernToGaligDirect(w);
+  const hit = searchGalig(w);
+  return hit ?? modernToGaligDirect(w);
+}
+const SUF_SEARCH: [RegExp, (b: boolean) => string[]][] = [
+  [/(ын|ийн|ий|ы|ны|ний)$/, (b) => (b ? ['-yin', '-un', '-u'] : ['-yin', '-ün', '-ü'])],
+  [/(ыг|ийг|г)$/, () => ['-i', '-yi']],
+  [/(аар|ээр|оор|өөр|гаар|гээр|гоор|гөөр)$/, (b) => (b ? ['-iyar', '-bar'] : ['-iyer', '-ber'])],
+  [/(аас|ээс|оос|өөс|гаас|гээс|гоос|гөөс)$/, (b) => (b ? ['-ača'] : ['-eče'])],
+  [/(д|т|ад|эд|од|өд)$/, (b) => (b ? ['-du', '-tu', '-dur'] : ['-dü', '-tü', '-dür'])],
+  [/(аа|ээ|оо|өө)$/, (b) => (b ? ['-ban', '-iyan'] : ['-ben', '-iyen'])],
+  [/(ууд|үүд)$/, (b) => (b ? ['-ud'] : ['-üd'])],
+  [/(тай|тэй|той)$/, (b) => (b ? ['-tai'] : ['-tei'])],
+];
+export function searchGalig(w: string): string | null {
+  const back = /[аоуяёюы]/.test(w);
+  const splits: [string, string][] = [[w, '']];
+  for (const [re, f] of SUF_SEARCH) { const m = w.match(re); if (m && w.length - m[0].length >= 2) for (const s of f(back)) splits.push([w.slice(0, -m[0].length), s]); }
+  let best: { g: string; c: number } | null = null;
+  for (let mc = 0; mc <= 4 && !best; mc++) for (const [stem, suf] of splits) {
+    for (const [g, c] of stemCands(stem, back, mc)) {
+      const cand = g + suf, cost = c + (suf ? 0.5 : 0);
+      if (best && cost >= best.c) continue;
+      let out = ''; try { out = galigToModern(cand); } catch { continue; }
+      if (out === w) best = { g: cand, c: cost };
+    }
+  }
+  return best?.g ?? null;
+}
+/** classical stem candidates with a cost (number of non-default choices), capped */
+export function stemCands(stem: string, back: boolean, maxCost = 3): [string, number][] {
+  const V = back ? ['a', 'u', 'o', 'i'] : ['e', 'ü', 'ö', 'i'];
+  const q = back ? 'q' : 'k', g = back ? 'γ' : 'g';
+  // tokenise into option lists
+  const opts: [string, number][][] = [];
+  const s = stem.replace(/ь$/, 'ь');
+  const VOWC = 'аэиоуөүыяеёю';
+  let seenVowel = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], d = s.slice(i, i + 2), later = seenVowel;
+    if (VOWC.includes(c)) seenVowel = true;
+    if (d === 'нг' && VOWC.includes(s[i + 2] ?? '')) { opts.push([[back ? 'ngγ' : 'ngg', 0], ['ng', 1]]); i++; continue; }
+    if (later && c === 'о') { opts.push([['u', 0], ['o', 1], ['a', 1]]); continue; }
+    if (later && c === 'ө') { opts.push([['ü', 0], ['ö', 1], ['e', 1]]); continue; }
+    if (c === 'ш' && !VOWC.includes(s[i + 1] ?? 'x')) { opts.push([['si', 0], ['s', 1]]); continue; }
+    const L: Record<string, [string, number][]> = {
+      аа: [['aγa', 0], ['a', 1], ['aγu', 1], ['uγa', 1]], ээ: [['ege', 0], ['iye', 1], ['e', 1]], оо: [['oγu', 0], ['oγa', 1], ['o', 1]],
+      уу: [['aγu', 0], ['uγu', 1], ['u', 1]], өө: [['öge', 0], ['ö', 1], ['ebü', 1]], үү: [['ügü', 0], ['ü', 1], ['egü', 1]],
+      ий: [['i', 0], ['iy', 1]], ай: [['ai', 0], ['ayi', 1]], ой: [['oi', 0], ['ui', 1]], уй: [['ui', 0]], эй: [['ei', 0]], нг: [['ng', 0], ['ngγ', 1]],
+    };
+    if (L[d]) { opts.push(L[d]); i++; continue; }
+    const one: Record<string, [string, number][]> = {
+      а: [['a', 0]], э: [['e', 0]], и: [['i', 0]], о: [['o', 0], ['u', 1]], у: [['u', 0]], ө: [['ö', 0], ['ü', 1]], ү: [['ü', 0]], ы: [['i', 0]],
+      й: [['i', 0]], е: [['ye', 0], ['i', 1]], ё: [['yo', 0]], я: [['ya', 0], ['i', 1]], ю: [['yu', 0]],
+      б: [['b', 0]], в: [['b', 0], ['w', 1]], г: [[g, 0]], д: [['d', 0], ['t', 1]], ж: [['ǰ', 0]], з: [['ǰ', 0]], к: [['k', 0]], л: [['l', 0]],
+      м: [['m', 0]], н: [['n', 0]], п: [['p', 0]], р: [['r', 0]], с: [['s', 0]], т: [['t', 0], ['d', 1]], ф: [['f', 0]], х: [[q, 0]],
+      ц: [['č', 0]], ч: [['č', 0]], ш: [['s', 0]], щ: [['s', 0]], ь: [['i', 0], ['', 1]], ъ: [['', 0]],
+    };
+    opts.push(one[c] ?? [[c, 0]]);
+    // optional restored short vowel between two consonants (syncope)
+    const nx = s[i + 1];
+    if (nx && !VOWC.includes(c) && !VOWC.includes(nx) && c !== 'ь' && nx !== 'ь' && i > 0) opts.push([['', 0], ...V.map((v) => [v, 1] as [string, number])]);
+  }
+  // final vowel
+  const last = s[s.length - 1];
+  if (!VOWC.includes(last)) {
+    const u = back ? 'u' : 'ü', zero = /[хжч]$/.test(s) && s.length > 2; // verb -qu/-kü, converb -ǰu/-ǰü
+    opts.push(zero ? [[u, 0], ['', 1], ...V.filter((v) => v !== u).map((v) => [v, 1] as [string, number])]
+      : [['', 0], ...[...V, back ? 'a' : 'e'].map((v) => [v, 1] as [string, number]), [back ? '-a' : '-e', 1]]);
+  }
+  // enumerate cheapest first (cost <= 3), cap
+  const out: [string, number][] = [];
+  const rec = (k: number, acc: string, cost: number) => {
+    if (out.length > 6000 || cost > maxCost) return;
+    if (k === opts.length) { out.push([acc, cost]); return; }
+    for (const [t, c] of opts[k]) rec(k + 1, acc + t, cost + c);
+  };
+  rec(0, '', 0);
+  return out.sort((a, b) => a[1] - b[1]);
+}
+/** direct letter rules (draft fallback) */
+function modernToGaligDirect(word: string): string {
   let w = word.toLowerCase();
   const back = /[аоуяёюы]/.test(w);
   let suffix = '';
