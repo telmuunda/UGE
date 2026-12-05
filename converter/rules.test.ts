@@ -1,5 +1,6 @@
 // Run: npx tsx --test converter/rules.test.ts  (from repo root)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
+import { galigTextToModern } from './rules';
 import { Converter, scriptToGalig, galigToModern, toMongDigits, fromMongDigits, cyrillicToScript, scriptToCyrillic, tradRules, cyrRules, modernToGalig, galigToScript } from './index';
 const dir = path.dirname(new URL(import.meta.url).pathname);
 const csv = (f: string) => { const [h, ...rows] = fs.readFileSync(path.join(dir, '../shared', f), 'utf8').trim().split('\n'); const k = h.split(',');
@@ -21,7 +22,7 @@ test('digits both ways', () => {
 });
 test('rules: classical reading -> modern spelling (examples from RULES.md)', () => {
   const cases: [string, string][] = [['mongγul', 'монгол'], ['surudaγ', 'сурдаг'], ['qota-yin', 'хотын'], ['bičig-i', 'бичгийг'], ['surγaγuli-du', 'сургуульд'],
-    ['deγer-e-eče', 'дээрээс'], ['ebüge', 'өвөө'], ['edür', 'өдөр'], ['yabuqu', 'явах'], ['ungsiǰu', 'уншиж'], ['baγsi', 'багш'], ['času-bar', 'цасаар'], ['qoyar', 'хоёр'], ['soyul-un', 'соёлын'], ['imaγ-a', 'ямаа'], ['qitad', 'хятад']];
+    ['deγer-e-eče', 'дээрээс'], ['ebüge', 'өвөг'], ['сүн', 'сүү'], ['сүн-ү', 'сүүний'], ['абуба', 'авав'], ['абулуг-а', 'авлаа'], ['орун-а', 'орно'], ['edür', 'өдөр'], ['yabuqu', 'явах'], ['ungsiǰu', 'уншиж'], ['baγsi', 'багш'], ['času-bar', 'цасаар'], ['qoyar', 'хоёр'], ['soyul-un', 'соёлын'], ['imaγ-a', 'ямаа'], ['qitad', 'хятад']];
   for (const [g, c] of cases) assert.equal(galigToModern(g), c, g);
 });
 test('accuracy report (rules only, no lexicon)', () => {
@@ -32,4 +33,13 @@ test('accuracy report (rules only, no lexicon)', () => {
   const pc = (n: number) => (100 * n / lex.length).toFixed(1) + '%';
   console.log(`script->Cyrillic rules exact: before ${pc(before)} after ${pc(after)} (n=${lex.length}); Cyrillic->script rules exact (галиг): before ${pc(inv0)} after ${pc(inv1)}`);
   assert.ok(after > before);
+});
+
+test('textbook Кирил галиг sentences (converter/data/textbook-pairs.tsv, from the team\'s rules-alphabet images)', () => {
+  const rows = fs.readFileSync(path.join(dir, 'data/textbook-pairs.tsv'), 'utf8').trim().split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split('\t'));
+  let ok = 0, n = 0, sent = 0;
+  for (const [g, c] of rows) { const o = galigTextToModern(g).split(' '), e = c.split(' '); n += e.length; e.forEach((x, i) => { if (o[i] === x) ok++; }); if (o.join(' ') === c) sent++; }
+  console.log(`textbook words exact ${(100 * ok / n).toFixed(1)}% (${ok}/${n}), sentences ${sent}/${rows.length}`);
+  assert.equal(galigTextToModern('сүн'), 'сүү');
+  assert.ok(ok / n > 0.9);
 });
