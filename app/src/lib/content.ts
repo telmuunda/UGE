@@ -10,7 +10,7 @@ export type Exercise = Meta & (
   | { type: 'write_canvas'; cyrillic: string; trad: string }
   | { type: 'write_page'; passageId: string }
   | { type: 'type_cyrillic'; trad: string; answer: string; galig?: string }
-  | { type: 'suffix_choice'; word: string; stemTrad: string; answer: string; options: string[] }
+  | { type: 'suffix_choice'; word: string; stemTrad: string; answer: string; options: string[]; q?: string }
   | { type: 'spot_error'; items: { cyrillic: string; trad: string }[]; wrong: number; correct: string }
   | { type: 'order_sentence'; cyrillic: string; tokens: string[] }
   | { type: 'old_to_modern'; trad: string; galig: string; answer: string; options: string[] }

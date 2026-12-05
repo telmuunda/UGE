@@ -115,7 +115,7 @@ function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean;
     case 'write_canvas': return <Write ex={ex} locked={locked} onResult={onResult} />;
     case 'write_page': return <WritePage passageId={ex.passageId} locked={locked} onResult={onResult} />;
     case 'type_cyrillic': return <TypeCyr ex={ex} locked={locked} onResult={onResult} />;
-    case 'suffix_choice': return <Pick q={`«${ex.word}» болгохын тулд аль нөхцөлийг залгах вэ?`} prompt={<span className="row" style={{ gap: 4, alignItems: 'flex-start' }}><Bichig text={ex.stemTrad} size={72} /><span className="bichig" aria-hidden="true" style={{ fontSize: 72, lineHeight: 1.35, opacity: .35 }}>…</span></span>} options={ex.options} answer={ex.answer} script locked={locked} onResult={onResult} />;
+    case 'suffix_choice': return <Pick q={ex.q ?? `«${ex.word}» болгохын тулд аль нөхцөлийг залгах вэ?`} prompt={<span className="row" style={{ gap: 4, alignItems: 'flex-start' }}><Bichig text={ex.stemTrad} size={72} /><span className="bichig" aria-hidden="true" style={{ fontSize: 72, lineHeight: 1.35, opacity: .35 }}>…</span></span>} options={ex.options} answer={ex.answer} script locked={locked} onResult={onResult} />;
     case 'old_to_modern': return <Pick q="Энэ үгийг өнөөдөр яаж уншдаг вэ?" prompt={<span className="stack" style={{ alignItems: 'center', gap: 8 }}><Bichig text={ex.trad} size={80} /><span className="small muted" translate="no">галиг: <b>{ex.galig}</b></span></span>} options={ex.options} answer={ex.answer} locked={locked} onResult={onResult} />;
     case 'spot_error': return <SpotError ex={ex} locked={locked} onResult={onResult} />;
     case 'order_sentence': return <Order ex={ex} locked={locked} onResult={onResult} />;

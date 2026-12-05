@@ -460,3 +460,6 @@ if (args.includes('--report')) {
   for (const [c, n] of changes) console.log(`   ${c}: ${prevWords[c].trad}${prevWords[c].v ? '' : ' (ноорог)'} -> ${n.trad}${n.v ? ' verified' : ''}`);
   console.log(`  still unverified: ${unvUsed.length} (see src/content/UNVERIFIED.md)`);
 }
+
+// Grammar unit (тийн ялгал) is generated separately and inserted after u16.
+await import('./gen-durem.mjs');
