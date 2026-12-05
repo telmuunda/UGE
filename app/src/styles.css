@@ -371,3 +371,21 @@ html.mong .navbtn svg{writing-mode:horizontal-tb}
 html.mong .vflow :is(textarea:not([lang=mn-Mong]),input,select){writing-mode:horizontal-tb}
 html.mong .vflow textarea:not([lang=mn-Mong]){width:min(360px,80vw);height:100%;min-height:0}
 html.mong .vflow :is(.cand .label,b,span)[translate=no]{writing-mode:horizontal-tb}
+
+/* ---------- phones: keep header/nav inside the screen (no sideways drag, no white strip on the right) ---------- */
+#root{overflow-x:clip}
+@media (max-width:519px){
+  .apptop{gap:8px;padding-inline:12px}
+  .lp-top .wrap{gap:6px}
+  .langtog{padding:6px 10px;gap:4px}
+  .langtog > .on{display:none}
+}
+@media (max-width:419px){
+  .lp-top .btn.sm{display:none}
+  .apptop .iconbtn{min-width:40px;width:40px}
+}
+@media (max-width:359px){
+  .apptop{gap:6px}
+  .langtog > [aria-hidden]{display:none}
+  .apptop .chip{padding-inline:8px}
+}
