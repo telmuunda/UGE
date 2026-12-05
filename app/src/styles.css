@@ -18,6 +18,9 @@ a{color:var(--pine)}
 :focus-visible{outline:3px solid var(--pine);outline-offset:3px;border-radius:12px}
 .bichig{font:var(--text-bichig);writing-mode:vertical-lr;text-orientation:sideways}
 .hand{font-family:"Gege Huree",var(--font-bichig);writing-mode:vertical-lr;text-orientation:sideways}
+.script-preview-frame{display:grid;place-items:center;padding:10px 8px;border-radius:10px;box-shadow:inset 0 0 0 2.5px var(--pine);overflow:visible}
+/* Noto Sans Mongolian's sideways glyph ink sits left of its advance-box center. */
+.script-preview-frame .bichig{display:block;transform:translateX(.32em)}
 kbd{font:700 12px/1 var(--font-body);padding:3px 6px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink-muted)}
 
 /* ---------- viewfinder ---------- */
@@ -162,7 +165,7 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .unithead{display:flex;gap:20px;align-items:center}
 .lessons{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .lnode{width:100%;border:0;cursor:pointer;background:var(--card);border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:168px;text-align:center;color:var(--ink)}
-.lnode .gl{height:72px;display:grid;place-items:center}
+.lnode .gl{min-height:72px;display:grid;place-items:center;overflow:visible}
 .lnode.done{background:color-mix(in srgb,var(--pine) 10%,var(--card))}
 .lnode.cur{background:var(--pine);color:var(--on-pine)}
 .lnode .state{font:700 12px/16px var(--font-body);color:var(--ink-muted)}
@@ -204,7 +207,7 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .sig{position:relative;justify-self:center;width:min(100%,440px);aspect-ratio:4/5}
 .sig .paper{position:absolute;inset:0;background:#F7F5EC;border-radius:20px;transform:rotate(-2.2deg);display:grid;place-items:center;overflow:hidden;
   background-image:repeating-linear-gradient(90deg,transparent 0 70px,rgb(15 92 85 / .07) 70px 72px)}
-.sig .word{font-family:"Gege Huree",var(--font-bichig);font-size:clamp(64px,9vw,100px);line-height:1.2;color:#1d2b4a;display:flex;gap:18px;align-items:flex-start;animation:ink 7s infinite;transform:rotate(-2.2deg)}
+.sig .word{font-family:var(--font-bichig);font-size:clamp(36px,5.5vw,64px);line-height:1.2;color:#1d2b4a;display:flex;gap:18px;align-items:flex-start;writing-mode:horizontal-tb;text-orientation:mixed;padding:.16em .2em;animation:ink 7s infinite;transform:rotate(-2.2deg)}
 .sig .word span{writing-mode:vertical-lr;text-orientation:sideways}
 .sig .frame{position:absolute;inset:4%;transform:rotate(-2.2deg);animation:close 7s infinite}
 .sig .frame i{position:absolute;width:48px;height:48px;border:7px solid var(--saffron)}
@@ -241,6 +244,12 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 @media (min-width:860px){.steps{grid-template-columns:repeat(3,1fr)}}
 .stepc{background:var(--mist);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
 .stepc .art{height:200px;border-radius:16px;background:var(--card)}
+.stepc .script-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center}
+.script-preview .script-preview-frame{padding:8px}
+.script-frame{width:68px;height:76px;flex:none;display:flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2.5px var(--pine)}
+.script-caption{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.script-caption b{font:800 24px/28px var(--font-display)}
+.script-caption .small{max-width:24ch;font-size:13px;line-height:18px}
 .stepc .n{font:800 15px/20px var(--font-display);color:var(--pine)}
 .stepc h3{font:800 24px/30px var(--font-display)}
 .mini-page{display:flex;gap:14px;height:100%;align-items:flex-start;padding:28px 36px}
@@ -258,6 +267,52 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .cta{background:var(--pine);color:var(--on-pine);padding:96px 0}
 .cta .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .cta h2{font:800 clamp(36px,5vw,64px)/1.05 var(--font-display);letter-spacing:-.02em;max-width:16ch}
+.cta .wrap{align-items:flex-start}
+@media (max-width:959px){
+  .lp-top .wrap{height:64px}
+  .hero{padding:32px 0 64px}
+  .hero .wrap{gap:32px}
+  .hero h1{font-size:clamp(48px,10vw,72px)}
+  .hero .lead{font-size:18px;line-height:28px}
+  .sig{width:min(100%,380px)}
+  .sec{padding:64px 0}
+  .sech{font-size:clamp(34px,7vw,44px)}
+  .steps{gap:16px;margin-top:32px}
+  .who{gap:16px;margin-top:32px}
+  .statgrid{margin-top:32px}
+  .source{margin-top:24px}
+}
+@media (max-width:519px){
+  .wrap{padding-inline:16px}
+  .lp-top .wrap{height:60px}
+  .lp-top .iconbtn{min-width:40px}
+  .hero{padding:28px 0 48px}
+  .hero h1{font-size:44px;margin-bottom:20px}
+  .hero .lead{font-size:17px;line-height:26px}
+  .hero .ctas{margin-top:24px}
+  .sig{width:min(100%,320px)}
+  .sec{padding:48px 0}
+  .margin{margin-bottom:4px}
+  .sech{font-size:32px;margin-bottom:12px}
+  .secp{font-size:16px;line-height:24px}
+  .stepc{padding:16px;border-radius:20px}
+  .stepc .art{height:180px}
+  .stepc h3{font-size:22px;line-height:28px}
+  .script-frame{width:64px;height:72px}
+  .script-caption b{font-size:22px;line-height:26px}
+  .script-caption .small{font-size:12px;line-height:16px}
+  .stat{padding:32px 24px}
+  .stat .num{font-size:72px}
+  .stat .words{font-size:20px;line-height:28px}
+  .lawcard{padding:24px}
+  .convteaser{gap:16px}
+  .lessonprev{gap:24px}
+  .whoc{padding:24px}
+  .cta{padding:64px 0}
+  .cta h2{font-size:36px}
+  .foot{padding:28px 0 40px}
+  .foot .wrap{align-items:flex-start}
+}
 .foot{padding:32px 0 48px;background:var(--pine);color:var(--on-pine);border-top:1px solid color-mix(in srgb,var(--on-pine) 18%,transparent)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
 .foot a{color:var(--on-pine)}
@@ -270,9 +325,9 @@ textarea.input{resize:vertical;min-height:160px;line-height:26px}
 .sr-only:focus{position:fixed;left:16px;top:16px;width:auto;height:auto;clip:auto;z-index:100;background:var(--pine);color:var(--on-pine);padding:10px 16px;border-radius:999px}
 
 /* ---------- language switch + whole-site traditional-script mode (html.mong, lang=mn-Mong) ---------- */
-.langtog{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:0;background:var(--card);color:var(--ink-muted);font:700 13px/18px var(--font-body);cursor:pointer;white-space:nowrap}
+.langtog{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:0;background:var(--card);color:var(--ink-muted);font:700 13px/18px var(--font-body);cursor:pointer;white-space:nowrap;writing-mode:horizontal-tb;text-orientation:mixed;overflow:visible}
 .langtog .on{color:var(--pine)}
-.langtog .mg{font-family:var(--font-bichig);font-size:13px;writing-mode:vertical-lr;line-height:1;max-height:72px}
+.langtog .mg{font-family:var(--font-bichig);font-size:13px;line-height:1.2;white-space:nowrap;writing-mode:horizontal-tb;text-orientation:mixed;max-height:none}
 .langtog.onpine{background:transparent;color:var(--on-pine);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-pine) 40%,transparent)}
 .langtog.onpine .on{color:var(--on-pine);text-decoration:underline;text-underline-offset:4px}
 .navgroup{display:contents}
@@ -282,11 +337,9 @@ html.mong .vflow{writing-mode:vertical-lr;text-orientation:mixed;overflow-x:auto
 html.mong .vflow :is(.main,.wrap,.pagehead p,.lead,.note){max-width:none}
 html.mong .vflow :is(h1,h2,h3){letter-spacing:0}
 html.mong .vflow img,html.mong .vflow canvas,html.mong .vflow video{writing-mode:horizontal-tb}
-html.mong .langtog{writing-mode:horizontal-tb}
-html.mong .langtog .mg{writing-mode:vertical-lr;font-size:13px;line-height:1}
 html.mong .page.vflow{padding:24px 112px 24px 24px;width:100%}
-html.mong .lp.vflow .lp-top{position:sticky;left:0;top:auto;z-index:40}
-html.mong .lp.vflow .lp-top .wrap{height:auto;padding:20px 12px;gap:12px}
+html.mong .lp.vflow .lp-top{position:sticky;top:0;left:auto;z-index:40;writing-mode:horizontal-tb}
+html.mong .lp.vflow .lp-top .wrap{height:auto;padding:20px 12px;gap:12px;writing-mode:horizontal-tb;flex-direction:row;align-items:center}
 html.mong .lp.vflow .lp-top a.navl{display:inline-block}
 html.mong .wordcols{writing-mode:horizontal-tb;flex-direction:row}
 html.mong .scriptflow{writing-mode:vertical-lr}
@@ -304,6 +357,10 @@ html.mong .navbtn svg{writing-mode:horizontal-tb}
   html.mong .page.vflow{height:calc(100dvh - 64px - 96px - env(safe-area-inset-bottom));padding:8px 16px}
   html.mong .bottomnav .navbtn{gap:6px;padding:6px 4px;max-height:96px}
   html.mong .apptop .chip{writing-mode:horizontal-tb}
+}
+@media (max-width:760px){
+  .lp .margin{writing-mode:horizontal-tb;flex-direction:row;align-items:center}
+  .lp .margin .bichig{writing-mode:horizontal-tb;text-orientation:mixed}
 }
 @media (min-width:960px){
   html.mong .rail{padding:28px 12px}
