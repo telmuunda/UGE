@@ -61,13 +61,13 @@ Ramp inside every unit: recognise (intro) → choose (pick/match) → build (bui
 - u8l1 Бие, Толгой, Нүүр (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u8l2 Шүд, Хэл, Үс (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u8l3 Нуруу, Цус, Эрүүл (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, type_cyrillic, write_canvas)
-- u8q **Checkpoint quiz** (10: type_cyrillic, pick_cyrillic, pick_script)
+- u8q **Checkpoint quiz** (10: pick_cyrillic, type_cyrillic, pick_script)
 
 ### u9 Өнгө · хэлбэр — Улаан, цагаан, хөх, том
 - u9l1 Улаан, Цагаан, Хар (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u9l2 Бор, Ягаан, Алтан (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u9l3 Богино, Өндөр, Нам (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, type_cyrillic, write_canvas)
-- u9q **Checkpoint quiz** (10: type_cyrillic, pick_script, pick_cyrillic)
+- u9q **Checkpoint quiz** (10: pick_cyrillic, pick_script, type_cyrillic)
 
 ### u10 Байгаль — Нар, од, уул, гол
 - u10l1 Нар, Од, Тэнгэр (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
@@ -112,10 +112,10 @@ Ramp inside every unit: recognise (intro) → choose (pick/match) → build (bui
 - u16l1 -ын / -ийн (11: intro, suffix_choice, pick_script, pick_cyrillic)
 - u16l2 -д / -т (11: intro, suffix_choice, pick_script, pick_cyrillic)
 - u16l3 -ыг, -аар, -аас (12: intro, suffix_choice, pick_script, pick_cyrillic)
-- u16q **Checkpoint quiz** (10: pick_script, suffix_choice)
+- u16q **Checkpoint quiz** (10: suffix_choice, pick_script)
 
 ### x2 Дунд түвшний шалгалт — 20 асуулт · сонголтоор цагтай
-- x2e **Level exam** (20: pick_script, type_cyrillic, pick_cyrillic)
+- x2e **Level exam** (20: suffix_choice, pick_cyrillic, pick_script, type_cyrillic)
 
 ## Level 3 · Хэцүү
 
@@ -124,7 +124,7 @@ Ramp inside every unit: recognise (intro) → choose (pick/match) → build (bui
 - u17l2 Гүйх, Алхах, Унах (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u17l3 Бичих, Унших, Сурах (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u17l4 Хэлэх, Асуух, Хариулах (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, type_cyrillic, write_canvas)
-- u17q **Checkpoint quiz** (10: type_cyrillic, pick_script, pick_cyrillic)
+- u17q **Checkpoint quiz** (10: pick_cyrillic, pick_script, type_cyrillic)
 
 ### u18 Цаг ба хэлбэр — -даг, -сан, -на, -ж, -в
 - u18l1 -даг / -дэг (10: intro, pick_cyrillic, pick_script, type_cyrillic)
@@ -137,10 +137,10 @@ Ramp inside every unit: recognise (intro) → choose (pick/match) → build (bui
 - u19l2 Хаана, Хэзээ, Яагаад (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u19l3 Хөөрхөн, Халуун, Хүйтэн (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, write_canvas)
 - u19l4 Бохир, Баян, Ядуу (12: intro, pick_cyrillic, pick_script, match_pairs, build_word, type_cyrillic, write_canvas)
-- u19q **Checkpoint quiz** (10: pick_script, pick_cyrillic, type_cyrillic)
+- u19q **Checkpoint quiz** (10: pick_cyrillic, type_cyrillic, pick_script)
 
 ### u20 Өгүүлбэр бүтээх — Үгийг зөв дараалалд
-- u20l1 Богино өгүүлбэр (11: intro, order_sentence, type_cyrillic)
+- u20l1 Богино өгүүлбэр (10: intro, order_sentence, type_cyrillic)
 - u20l2 Нөхцөлтэй өгүүлбэр (10: order_sentence, type_cyrillic)
 - u20l3 Урт өгүүлбэр (10: order_sentence, type_cyrillic)
 - u20q **Checkpoint quiz** (10: type_cyrillic, order_sentence)
@@ -165,4 +165,4 @@ Ramp inside every unit: recognise (intro) → choose (pick/match) → build (bui
 - u23q **Checkpoint quiz** (10: type_cyrillic, pick_cyrillic)
 
 ### x3 Хэцүү түвшний шалгалт — 20 асуулт · сонголтоор цагтай
-- x3e **Level exam** (20: pick_cyrillic, spot_error, type_cyrillic, old_to_modern, pick_script, order_sentence)
+- x3e **Level exam** (20: spot_error, type_cyrillic, pick_script, pick_cyrillic, old_to_modern)

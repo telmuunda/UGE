@@ -8,7 +8,9 @@ export type ConvResult = { text: string; words: ConvWord[]; draft: boolean };
 
 const NNBSP = ' ';
 const STRIP = /[᠋-᠍᠏‌‍]/g; // FVS + ZWJ/ZWNJ
-const norm = (s: string) => s.toLowerCase().replace(STRIP, '').replace(/᠎/g, '').trim();
+/** U+1888/U+1889 (Ali Gali I/KA) were once used for front k/g: accept them as input, read them as QA/GA */
+export const fixFront = (s: string) => s.replace(/\u1888/g, '\u182C').replace(/\u1889/g, '\u182D');
+const norm = (s: string) => fixFront(s).toLowerCase().replace(STRIP, '').replace(/᠎/g, '').trim();
 
 export class Converter {
   private c2t = new Map<string, string[]>();
@@ -33,6 +35,7 @@ export class Converter {
     return { text: toMongDigits(out.replace(/[,]/g, '᠂').replace(/\./g, '᠃')), words, draft };
   }
   tradToCyr(text: string): ConvResult {
+    text = fixFront(text);
     const words: ConvWord[] = []; let draft = false;
     text = joinSuffixes(text);
     const out = text.replace(/[ᠠ-ᡸᢀ-᢯\u202F\u180B-\u180F\u200D]+/g, (w) => {
@@ -140,6 +143,7 @@ export function galigToScript(galig: string, map: GaligMap = G0): string {
 
 /** traditional script -> galig (inverse of galigToScript; FVS dropped, NNBSP/MVS -> '-') */
 export function scriptToGalig(text: string, map: GaligMap = G0): string {
+  text = fixFront(text);
   return text.split(/[ \t\n]+/).filter(Boolean).map((w) => {
     const back = /[ᠠᠣᠤ]/.test(w);
     return [...w].map((ch) => {

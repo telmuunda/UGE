@@ -1,5 +1,5 @@
 {
- "_doc": "galig <-> traditional script table. Replace freely. letters: galig letter/digraph -> script letter (longest match first). canonical: script letter -> galig used by scriptToGalig. q/k and γ/g are chosen by vowel harmony; in front/neutral words Mongolia-standard encoding uses frontK/frontG (U+1888/U+1889). '-' (or a space before a known suffix) = suffix separator -> NNBSP; a lone -a/-e after a consonant = MVS + a/e.",
+ "_doc": "galig <-> traditional script table. Replace freely. letters: galig letter/digraph -> script letter (longest match first). canonical: script letter -> galig used by scriptToGalig. q/k and γ/g are chosen by vowel harmony; front k/g are the same letters QA/GA (U+182C/U+182D); the font picks the feminine shape from context. U+1888/U+1889 (Ali Gali) are accepted as input only. '-' (or a space before a known suffix) = suffix separator -> NNBSP; a lone -a/-e after a consonant = MVS + a/e.",
  "letters": {
   "a": "ᠠ",
   "e": "ᠡ",
@@ -81,8 +81,8 @@
   "k": "k",
   "g": "g"
  },
- "frontK": "ᢈ",
- "frontG": "ᢉ",
+ "frontK": "ᠬ",
+ "frontG": "ᠭ",
  "backVowels": "aou",
  "backKiAsFrontK": true,
  "suffixFvs1": [
