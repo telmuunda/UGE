@@ -159,6 +159,7 @@ function posLesson(cs) {
   const fs = cs.map(([c, g]) => FORMS.find((f) => f.c === c && (!g || f.g === g)));
   const ex = [];
   for (const f of fs) ex.push({ type: 'intro', trad: formsOf(f).map(([, t]) => t).join(' '), cyrillic: `${fl(f).toUpperCase()}: ${formsOf(f).map(([n]) => n).join(' · ')}`, tip: f.note ?? 'Нэг үсэг үгийн эхэнд, дунд, адагт өөр өөр хэлбэртэй. Зүүнээс баруун тийш харна уу.' });
+  for (const f of fs) if (f.pair) ex.push({ type: 'intro', trad: f.pair.map(([t]) => t).join(' '), cyrillic: f.pair.map(([, c]) => c).join(' · '), tip: f.note });
   for (const f of fs) for (const [name, t] of shuffle(formsOf(f)).slice(0, 2)) ex.push({ type: 'pick_cyrillic', prompt: t, answer: name, options: POSN.map((p) => p[0]), q: `«${fl(f)}» үсэг үгийн аль хэсэгт байна вэ?`, ...(f.note ? { tip: f.note } : {}) });
   ex.push(...fs.slice(0, 2).map((f) => ({ type: 'match_pairs', pairs: uniqBy(formsOf(f), 0).map(([n, t]) => [t, n]) })));
   return ex.slice(0, 12);
@@ -168,8 +169,9 @@ const posQs = FORMS.flatMap((f) => formsOf(f).map(([name, t]) => ({ type: 'pick_
 unit(1, 'Байрлалын хэлбэр', 'Эхэнд, дунд, адагт', [
   { title: 'А, Э, И', ex: posLesson([['а'], ['э'], ['и']]) },
   { title: 'О, Ө, Н', ex: posLesson([['о'], ['ө'], ['н']]) },
-  { title: 'Х, Г, Д', ex: posLesson([['х', 'q'], ['х', 'k'], ['г', 'γ'], ['д']]) },
-  { title: 'Б, М, Т, Нг', ex: posLesson([['б'], ['м'], ['т'], ['нг']]) },
+  { title: 'Х, Г', ex: posLesson([['х', 'q'], ['х', 'k'], ['г', 'γ'], ['г', 'g']]) },
+  { title: 'Д, Т, Нг', ex: posLesson([['д'], ['т'], ['нг']]) },
+  { title: 'Б, М, Л', ex: posLesson([['б'], ['м'], ['л']]) },
 ], posQs);
 
 const cE = CONS.map((g) => g.map(([c, t, gl]) => ({ cyrillic: c, trad: card(c, gl), galig: gl, v: true })));
