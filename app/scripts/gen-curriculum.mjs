@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const { galigToScript, modernToGalig, scriptToGalig } = await import('../../converter/index.ts');
 const { FLEETING_N } = await import('../../converter/rules.ts');
+import { FORMS, card, glyphAt } from './letter-forms.mjs';
 
 const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SHARED = path.resolve(APP, '../shared');
@@ -75,7 +76,8 @@ const CONS = [
   [['ч', 'ᠴ', 'č'], ['ж', 'ᠵ', 'ǰ'], ['й', 'ᠶ', 'y'], ['нг', 'ᠩ', 'ng'], ['ш', 'ᠱ', 'š']],
 ];
 const CONFUSE = [['о', 'у'], ['ө', 'ү'], ['т', 'д'], ['ᠣ', 'ᠤ'], ['ᠥ', 'ᠦ'], ['ᠲ', 'ᠳ']];
-const clash = (a, b) => CONFUSE.some((g) => g.includes(a) && g.includes(b));
+const bare = (x) => x.replace(/[\u200D\u180B-\u180F]/g, '');
+const clash = (a, b) => bare(a) === bare(b) || CONFUSE.some((g) => g.includes(bare(a)) && g.includes(bare(b)));
 /** 4 options: answer + distractors from pool, never a look-alike of the answer */
 function opts(ans, pool, n = 4) {
   const ds = shuffle(uniq(pool).filter((p) => p !== ans && !clash(p, ans))).slice(0, n - 1);
@@ -92,7 +94,12 @@ const pickFromGalig = (e, pool) => ({ type: 'pick_script', prompt: e.galig, answ
 const match = (es) => ({ type: 'match_pairs', pairs: es.map((e) => [e.trad, e.cyrillic]), ...vflag(...es) });
 const LETTERS = [...VOW.map((v) => v[1]), ...CONS.flat().map((c) => c[1])];
 const buildable = (e) => /^[ᠠ-ᡂ]+$/.test(e.trad) && [...e.trad].length <= 7 && [...e.trad].length >= 2;
-const build = (e, tip) => { const t = [...e.trad]; const extra = sample(LETTERS.filter((l) => !t.includes(l)), 2); return { type: 'build_word', cyrillic: e.cyrillic, trad: e.trad, tiles: shuffle([...t, ...extra]), ...(tip ? { tip } : {}), ...vflag(e) }; };
+const build = (e, tip) => {
+  const t = [...e.trad]; const extra = sample(LETTERS.filter((l) => !t.includes(l)), 2);
+  // each tile shows the form the letter takes at its place in this word (chart-checked); distractors show the medial form
+  const order = shuffle([...t.map((x, i) => ({ x, gl: glyphAt(x, i, e.trad) })), ...extra.map((x) => ({ x, gl: glyphAt(x, 1, 'ᠠ' + x + 'ᠠ') }))]);
+  return { type: 'build_word', cyrillic: e.cyrillic, trad: e.trad, tiles: order.map((o) => o.x), glyphs: order.map((o) => o.gl), ...(tip ? { tip } : {}), ...vflag(e) };
+};
 const write = (e) => ({ type: 'write_canvas', cyrillic: e.cyrillic, trad: e.trad, ...vflag(e) });
 const typeC = (e, tip) => ({ type: 'type_cyrillic', trad: e.trad, answer: e.cyrillic, ...(e.galig ? { galig: e.galig } : {}), ...(tip ? { tip } : {}), ...vflag(e) });
 
@@ -129,7 +136,7 @@ function exam(level, title) {
 // =====================================================================
 // LEVEL 1 · Хялбар
 // =====================================================================
-const vE = VOW.map(([c, t, g]) => ({ cyrillic: c, trad: t, galig: g, v: true }));
+const vE = VOW.map(([c, t, g]) => ({ cyrillic: c, trad: card(c), galig: g, v: true }));
 const VQ = 'Энэ ямар эгшиг вэ?';
 unit(1, 'Эгшиг', 'Долоон эгшиг үсэг', [
   { title: 'А, Э, И', ex: [
@@ -145,24 +152,27 @@ unit(1, 'Эгшиг', 'Долоон эгшиг үсэг', [
     match([vE[0], vE[1], vE[2], vE[3]]), match([vE[1], vE[2], vE[5], vE[0]]), ...shuffle(vE).slice(0, 4).map((e) => pickC(e, vE, VQ)), ...shuffle(vE).slice(0, 3).map((e) => pickS(e, vE)), write(vE[1])] },
 ], [...vE.map((e) => pickC(e, vE, VQ)), ...vE.map((e) => pickS(e, vE))]);
 
-const POS = [['эхэнд', (g) => g + ZWJ], ['дунд', (g) => ZWJ + g + ZWJ], ['төгсгөлд', (g) => ZWJ + g]];
-const POSQ = 'Үсэг үгийн аль хэсэгт байна вэ?';
-function posLesson(letters) {
+const POSN = [['эхэнд', 'init'], ['дунд', 'med'], ['адагт', 'fin']];
+const fl = (f) => f.label ?? f.c;
+const formsOf = (f) => POSN.flatMap(([name, k]) => (k === 'med' ? f.med.map((m) => [name, m]) : f[k] ? [[name, f[k]]] : []));
+function posLesson(cs) {
+  const fs = cs.map(([c, g]) => FORMS.find((f) => f.c === c && (!g || f.g === g)));
   const ex = [];
-  for (const [c, t] of letters) ex.push({ type: 'intro', trad: POS.map(([, f]) => f(t)).join(' '), cyrillic: `${c.toUpperCase()}: эхэнд · дунд · төгсгөлд`, tip: 'Нэг үсэг үгийн эхэнд, дунд, төгсгөлд өөр өөр хэлбэртэй. Зүүнээс баруун тийш харна уу.' });
-  for (const [c, t] of letters) for (const [name, f] of shuffle(POS).slice(0, 2)) ex.push({ type: 'pick_cyrillic', prompt: f(t), answer: name, options: POS.map((p) => p[0]), q: `«${c}» үсэг үгийн аль хэсэгт байна вэ?` });
-  ex.push(...letters.slice(0, 2).map(([c, t]) => ({ type: 'match_pairs', pairs: POS.map(([n, f]) => [f(t), n]) })));
+  for (const f of fs) ex.push({ type: 'intro', trad: formsOf(f).map(([, t]) => t).join(' '), cyrillic: `${fl(f).toUpperCase()}: ${formsOf(f).map(([n]) => n).join(' · ')}`, tip: f.note ?? 'Нэг үсэг үгийн эхэнд, дунд, адагт өөр өөр хэлбэртэй. Зүүнээс баруун тийш харна уу.' });
+  for (const f of fs) for (const [name, t] of shuffle(formsOf(f)).slice(0, 2)) ex.push({ type: 'pick_cyrillic', prompt: t, answer: name, options: POSN.map((p) => p[0]), q: `«${fl(f)}» үсэг үгийн аль хэсэгт байна вэ?`, ...(f.note ? { tip: f.note } : {}) });
+  ex.push(...fs.slice(0, 2).map((f) => ({ type: 'match_pairs', pairs: uniqBy(formsOf(f), 0).map(([n, t]) => [t, n]) })));
   return ex.slice(0, 12);
 }
-const posQs = [];
-for (const [c, t] of [...VOW, ...CONS[0]]) for (const [name, f] of POS) posQs.push({ type: 'pick_cyrillic', prompt: f(t), answer: name, options: POS.map((p) => p[0]), q: `«${c}» үсэг үгийн аль хэсэгт байна вэ?` });
-unit(1, 'Байрлалын хэлбэр', 'Эхэнд, дунд, төгсгөлд', [
-  { title: 'А, Э', ex: posLesson(VOW.slice(0, 2)) },
-  { title: 'И, О, Ө', ex: posLesson([VOW[2], VOW[3], VOW[5]]) },
-  { title: 'Н, Б, М', ex: posLesson([CONS[0][0], CONS[0][1], CONS[0][4]]) },
+const uniqBy = (a, k) => { const seen = new Set(); return a.filter((x) => (seen.has(x[k]) ? false : (seen.add(x[k]), true))); };
+const posQs = FORMS.flatMap((f) => formsOf(f).map(([name, t]) => ({ type: 'pick_cyrillic', prompt: t, answer: name, options: POSN.map((p) => p[0]), q: `«${fl(f)}» үсэг үгийн аль хэсэгт байна вэ?` })));
+unit(1, 'Байрлалын хэлбэр', 'Эхэнд, дунд, адагт', [
+  { title: 'А, Э, И', ex: posLesson([['а'], ['э'], ['и']]) },
+  { title: 'О, Ө, Н', ex: posLesson([['о'], ['ө'], ['н']]) },
+  { title: 'Х, Г, Д', ex: posLesson([['х', 'q'], ['х', 'k'], ['г', 'γ'], ['д']]) },
+  { title: 'Б, М, Т, Нг', ex: posLesson([['б'], ['м'], ['т'], ['нг']]) },
 ], posQs);
 
-const cE = CONS.map((g) => g.map(([c, t, gl]) => ({ cyrillic: c, trad: t, galig: gl, v: true })));
+const cE = CONS.map((g) => g.map(([c, t, gl]) => ({ cyrillic: c, trad: card(c, gl), galig: gl, v: true })));
 const allC = cE.flat();
 const CQ = 'Энэ ямар гийгүүлэгч вэ?';
 const frontC = (g, vg) => (/[eöü]/.test(vg) ? ({ q: 'k', 'γ': 'g' }[g] ?? g) : g);
@@ -351,8 +361,8 @@ const orderQ = (s) => ({ type: 'order_sentence', cyrillic: s.cyrillic, tokens: s
 const sentWordQ = (s) => { const i = Math.floor(rnd() * s.words.length); const e = W(s.words[i]); return e.v ? typeC(e) : null; };
 const sents = shuffle(SENT);
 unit(3, 'Өгүүлбэр бүтээх', 'Үгийг зөв дараалалд', [
-  { title: 'Богино өгүүлбэр', ex: [{ type: 'intro', trad: sents[0].tokens.join(' '), cyrillic: sents[0].cyrillic, tip: 'Өгүүлбэр дээрээс доош, багана баганаар бичигдэж, зүүнээс баруун тийш уншигдана.' }, ...sents.slice(1, 12).filter((s) => s.words.length <= 4).slice(0, 4).map(orderQ), ...sents.slice(1, 20).map(sentWordQ).filter(Boolean).slice(0, 5)] },
-  { title: 'Нөхцөлтэй өгүүлбэр', ex: [...sents.slice(6, 16).filter((s) => s.tokens.some((t) => t.includes(NNBSP))).slice(0, 5).map(orderQ), ...sents.slice(16, 30).map(sentWordQ).filter(Boolean).slice(0, 4)] },
+  { title: 'Богино өгүүлбэр', ex: [{ type: 'intro', trad: sents[0].tokens.join(' '), cyrillic: sents[0].cyrillic, tip: 'Өгүүлбэр дээрээс доош, багана баганаар бичигдэж, зүүнээс баруун тийш уншигдана.' }, ...sents.slice(1, 12).filter((s) => s.words.length <= 4).slice(0, 4).map(orderQ), ...sents.slice(1, 40).map(sentWordQ).filter(Boolean).slice(0, 6)] },
+  { title: 'Нөхцөлтэй өгүүлбэр', ex: [...sents.slice(6, 24).filter((s) => s.tokens.some((t) => t.includes(NNBSP))).slice(0, 5).map(orderQ), ...sents.slice(16, 44).map(sentWordQ).filter(Boolean).slice(0, 5)] },
   { title: 'Урт өгүүлбэр', ex: [...sents.filter((s) => s.words.length >= 5).slice(0, 6).map(orderQ), ...sents.slice(30, 50).map(sentWordQ).filter(Boolean).slice(0, 4)] },
 ], [...sents.slice(12).map(orderQ), ...sents.slice(0, 30).map(sentWordQ).filter(Boolean)]);
 

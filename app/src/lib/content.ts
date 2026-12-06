@@ -6,7 +6,7 @@ export type Exercise = Meta & (
   | { type: 'pick_cyrillic'; prompt: string; answer: string; options: string[]; q?: string }
   | { type: 'pick_script'; prompt: string; answer: string; options: string[]; q?: string }
   | { type: 'match_pairs'; pairs: [string, string][] }
-  | { type: 'build_word'; cyrillic: string; trad: string; tiles: string[] }
+  | { type: 'build_word'; cyrillic: string; trad: string; tiles: string[]; glyphs?: string[] }
   | { type: 'write_canvas'; cyrillic: string; trad: string }
   | { type: 'write_page'; passageId: string }
   | { type: 'type_cyrillic'; trad: string; answer: string; galig?: string }

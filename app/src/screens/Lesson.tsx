@@ -123,7 +123,7 @@ function Intro({ ex, onResult }: { ex: Extract<Exercise, { type: 'intro' }>; onR
     <div className="stack-24">
       <p className="label muted">Шинэ</p>
       <Viewfinder style={{ minHeight: 240, padding: 32, flexDirection: 'column', gap: 16 }}>
-        <Bichig text={ex.trad} size={88} style={{ maxHeight: 340 }} />
+        <span className="row" style={{ gap: 20, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'center' }}>{ex.trad.split(' ').map((t, i, all) => <Bichig key={i} text={t} size={all.length > 2 ? 60 : 88} />)}</span>
       </Viewfinder>
       <div className="stack" style={{ gap: 4, textAlign: 'center' }}>
         <h2 translate="no">{ex.cyrillic}</h2>
@@ -266,7 +266,7 @@ function Build({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'build_
       <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {ex.tiles.map((t, i) => (
           <button key={i} className={'opt' + (picked.includes(i) ? ' gone' : '')} disabled={locked} style={{ width: 64, height: 88, minHeight: 0 }} onClick={() => setPicked([...picked, i])} aria-label={'үсэг ' + (i + 1)}>
-            <span className="bichig" style={{ fontSize: 34 }}>{t}</span>
+            <span className="bichig" style={{ fontSize: 34 }}>{ex.glyphs?.[i] ?? t}</span>
           </button>
         ))}
       </div>
