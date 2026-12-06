@@ -402,6 +402,10 @@ html.mong .vflow :is(.cand .label,b,span)[translate=no]{writing-mode:horizontal-
    and text inputs stay a normal width (they are written horizontally). */
 html.mong .vflow .spread{justify-content:flex-start;gap:20px}
 html.mong .vflow .card{inline-size:fit-content;max-inline-size:100%}
+
+.cookie-consent{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;max-width:680px;margin-inline:auto;box-shadow:0 12px 40px #0003}
+.cookie-actions{flex-wrap:wrap;align-items:center}
+.cookie-policy{max-width:780px}
 html.mong .vflow input:not([type=checkbox]):not([type=radio]):not([type=range]),html.mong .vflow select{width:240px;max-width:60vw;align-self:flex-start}
 
 /* ---------- phones: keep header/nav inside the screen (no sideways drag, no white strip on the right) ---------- */

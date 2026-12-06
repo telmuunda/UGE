@@ -134,8 +134,8 @@ export function galigToScript(galig: string, map: GaligMap = G0): string {
       for (const p of map.fvs1After) { const [a, b] = p.split('|'); s = s.split(a + b).join(a + FVS1 + b); }
       out += NNB + s;
     }
-    return out + punct.replace(/,/g, '᠂').replace(/\./g, '᠃');
-  }).join(' ');
+    return out + punct;
+  }).join(' ').replace(/,/g, '᠂').replace(/\./g, '᠃');
 }
 
 /** traditional script -> galig (inverse of galigToScript; FVS dropped, NNBSP/MVS -> '-') */
