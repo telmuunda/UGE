@@ -18,8 +18,28 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
     <div className="sheet" role="dialog" aria-label={label}><div className="grab" />{children}</div>
   </>);
 }
+/** Digits inside vertical script stay upright: a run of digits (with spaces between them) is set as one
+ *  horizontal, left-to-right group, the way Mongolian numbers are written, instead of being turned on its side. */
+const DIGIT_RUN = /[᠐-᠙0-9]+(?:[ \u00a0]+[᠐-᠙0-9]+)*/g;
+export function mnum(text: string): ReactNode {
+  if (!text || !/[᠐-᠙0-9]/.test(text)) return text;
+  const out: ReactNode[] = []; let last = 0;
+  for (const m of text.matchAll(DIGIT_RUN)) {
+    if (m.index! > last) out.push(text.slice(last, m.index));
+    out.push(<span key={m.index} className="mnum">{m[0]}</span>);
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+/** Script (letters or digits) inside a Cyrillic sentence: draw it in the script font, not the body font's fallback,
+ *  where Mongolian ᠑ (one) can look like a Latin 9. */
+export function inlineMong(text: string): ReactNode {
+  if (!text || !/[᠀-᢯]/.test(text)) return text;
+  return text.split(/([᠀-᢯]+(?:[ \u00a0]+[᠀-᢯]+)*)/).map((p, i) => i % 2 ? <span key={i} className="mg-inline" lang="mn-Mong">{p}</span> : p);
+}
 export function Bichig({ text, size = 40, style }: { text: string; size?: number; style?: CSSProperties }) {
-  return <span className="bichig" lang="mn-Mong" style={{ fontSize: size, lineHeight: 1.35, ...style }}>{text}</span>;
+  return <span className="bichig" lang="mn-Mong" style={{ fontSize: size, lineHeight: 1.35, ...style }}>{mnum(text)}</span>;
 }
 /** Mongolian Galig under a script word: small muted Cyrillic text */
 export function Galig({ text, style }: { text: string; style?: CSSProperties }) {
@@ -69,7 +89,7 @@ export function Margin({ cyr }: { cyr: string }) {
   if (!e) return <div className="margin" aria-hidden="true" />;
   return (
     <div className="margin" aria-hidden="true">
-      <span className="bichig" lang="mn-Mong">{e.trad}</span>
+      <span className="bichig" lang="mn-Mong">{mnum(e.trad)}</span>
     </div>
   );
 }

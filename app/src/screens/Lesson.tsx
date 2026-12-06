@@ -5,7 +5,7 @@ import { completeLesson, getState, useStore } from '../lib/store';
 import { recognizeWord } from '../recognizer';
 import { setMockHint } from '../recognizer/mock';
 import { data, passageById } from '../lib/data';
-import { Bichig, Icon, Progress, Viewfinder, Galig } from '../components/ui';
+import { mnum, inlineMong, Bichig, Icon, Progress, Viewfinder, Galig } from '../components/ui';
 import ScanWorkspace from '../components/ScanWorkspace';
 
 type Res = { ok: boolean; msg?: string; answer?: string; silent?: boolean };
@@ -85,7 +85,7 @@ function LessonRun({ id, onRetry }: { id: string; onRetry: () => void }) {
             <h3>{res.ok ? 'Зөв!' : 'Бараг болсон'}</h3>
             {res.msg && <p>{res.msg}</p>}
             {!res.ok && res.answer && <p>Зөв хариулт: <b translate="no">{res.answer}</b>.{quiz ? '' : ' Энэ дасгал дахиад нэг гарна.'}</p>}
-            {tip && <p className="small">{tip}</p>}
+            {tip && <p className="small">{inlineMong(tip)}</p>}
             <button className={'btn block' + (res.ok ? ' autonext' : '')} onClick={() => next()} autoFocus>Үргэлжлүүлэх</button>
           </div>
         ) : null}
@@ -134,7 +134,7 @@ function Intro({ ex, onResult }: { ex: Extract<Exercise, { type: 'intro' }>; onR
         <h2 translate="no">{ex.cyrillic}</h2>
         {ex.galig && <span className="small muted" translate="no">галиг: {ex.galig}</span>}
       </div>
-      {ex.tip && <p className="card" style={{ padding: 16 }}>{ex.tip}</p>}
+      {ex.tip && <p className="card" style={{ padding: 16 }}>{inlineMong(ex.tip)}</p>}
       <button className="btn block" onClick={() => onResult({ ok: true, silent: true })} autoFocus>Ойлголоо</button>
     </div>
   );
@@ -170,7 +170,7 @@ function SpotError({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'sp
         {ex.items.map((it, i) => {
           const cls = locked ? (i === ex.wrong ? ' wrong' : '') : sel === i ? ' sel' : '';
           return <button key={i} role="radio" aria-checked={sel === i} className={'opt' + cls} disabled={locked} onClick={() => setSel(i)} style={{ minHeight: 200, gridTemplateRows: '1fr auto', gap: 8, padding: '28px 4px 12px' }}>
-            <kbd className="key" aria-hidden="true">{i + 1}</kbd><span className="bichig" lang="mn-Mong">{it.trad}</span><span className="small">{it.cyrillic}</span></button>;
+            <kbd className="key" aria-hidden="true">{i + 1}</kbd><span className="bichig" lang="mn-Mong">{mnum(it.trad)}</span><span className="small">{it.cyrillic}</span></button>;
         })}
       </div>
       {locked && <div className="row" style={{ justifyContent: 'center' }}><span className="muted">Зөв нь:</span><Bichig text={ex.correct} size={44} /><span>{ex.items[ex.wrong].cyrillic}</span></div>}
@@ -194,7 +194,7 @@ function Order({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'order_
       <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {tiles.map((t, k) => (
           <button key={k} className={'opt' + (picked.includes(k) ? ' gone' : '')} disabled={locked} style={{ minWidth: 64, minHeight: 140, padding: '12px 10px' }} onClick={() => setPicked([...picked, k])} aria-label={'үг ' + (k + 1)}>
-            <span className="bichig" lang="mn-Mong" style={{ fontSize: 30 }}>{t.w}</span>
+            <span className="bichig" lang="mn-Mong" style={{ fontSize: 30 }}>{mnum(t.w)}</span>
           </button>
         ))}
       </div>
@@ -225,7 +225,7 @@ function Pick({ q, prompt, options, answer, script, locked, onResult }: { q: str
         {options.map((o, oi) => {
           const cls = locked ? (o === answer ? ' right' : o === sel ? ' wrong' : '') : sel === o ? ' sel' : '';
           return <button key={o} role="radio" aria-checked={sel === o} className={'opt' + cls} disabled={locked} onClick={() => setSel(o)} style={script ? { minHeight: 120 } : undefined}>
-            <kbd className="key" aria-hidden="true">{oi + 1}</kbd>{script ? <span className="bichig">{o}</span> : o}</button>;
+            <kbd className="key" aria-hidden="true">{oi + 1}</kbd>{script ? <span className="bichig">{mnum(o)}</span> : o}</button>;
         })}
       </div>
       {!locked && <button className="btn block" disabled={!sel} onClick={() => onResult({ ok: sel === answer, answer: script ? undefined : answer })}>Шалгах</button>}
@@ -252,7 +252,7 @@ function Match({ pairs, onResult }: { pairs: [string, string][]; onResult: (r: R
       <h2>Хосыг нь ол</h2>
       <p className="muted">Зүүн талаас бичгийг, баруун талаас кириллийг сонго.</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <div className="stack" style={{ gap: 12 }}>{left.map((l) => <button key={l} className={'opt' + (a === l ? ' sel' : '') + (gone.includes(l) ? ' gone' : '')} style={{ minHeight: 96 }} onClick={() => setA(l)}><span className="bichig" style={{ fontSize: 36 }}>{l}</span></button>)}</div>
+        <div className="stack" style={{ gap: 12 }}>{left.map((l) => <button key={l} className={'opt' + (a === l ? ' sel' : '') + (gone.includes(l) ? ' gone' : '')} style={{ minHeight: 96 }} onClick={() => setA(l)}><span className="bichig" style={{ fontSize: 36 }}>{mnum(l)}</span></button>)}</div>
         <div className="stack" style={{ gap: 12 }}>{right.map((r) => <button key={r} className={'opt' + (bad === r ? ' wrong' : '') + (gone.includes(r) ? ' gone' : '')} style={{ minHeight: 96 }} onClick={() => tryPair(r)}>{r}</button>)}</div>
       </div>
     </div>
@@ -271,7 +271,7 @@ function Build({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'build_
       <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {ex.tiles.map((t, i) => (
           <button key={i} className={'opt' + (picked.includes(i) ? ' gone' : '')} disabled={locked} style={{ width: 64, height: 88, minHeight: 0 }} onClick={() => setPicked([...picked, i])} aria-label={'үсэг ' + (i + 1)}>
-            <span className="bichig" style={{ fontSize: 34 }}>{t}</span>
+            <span className="bichig" style={{ fontSize: 34 }}>{mnum(t)}</span>
           </button>
         ))}
       </div>
