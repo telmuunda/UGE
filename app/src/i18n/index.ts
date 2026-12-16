@@ -6,28 +6,101 @@
 // Content that must stay Cyrillic (exercise answers, transcripts, converter output) is marked translate="no".
 import { useSyncExternalStore } from 'react';
 import MONG from './mong.json';
-import { data } from '../lib/data';
-import { toMongDigits } from '../../../converter/index';
+import { data, loadConverter } from '../lib/data';
+import { getCookieConsent, readLanguageCookie, writeLanguageCookie } from '../lib/cookies';
 
 export type Lang = 'cyrl' | 'mong';
 const KEY = 'uge.lang';
-let lang: Lang = (() => { try { return new URLSearchParams(location.search).get('lang') === 'mong' || localStorage.getItem(KEY) === 'mong' ? 'mong' : 'cyrl'; } catch { return 'cyrl'; } })();
+function readLegacyLanguage(): { value: Lang | null; removable: boolean } {
+  if (getCookieConsent() !== 'accepted') return { value: null, removable: false };
+  try {
+    const saved = localStorage.getItem(KEY);
+    return { value: saved === 'mong' || saved === 'cyrl' ? saved : null, removable: true };
+  } catch (error) {
+    console.error('Could not read the previous language preference; it has been left untouched.', error);
+    return { value: null, removable: false };
+  }
+}
+const cookieLanguage = getCookieConsent() === 'accepted' ? readLanguageCookie() : null;
+const legacyRead = readLegacyLanguage();
+const legacyLanguage = cookieLanguage ? null : legacyRead.value;
+let lang: Lang = new URLSearchParams(location.search).get('lang') === 'mong' ? 'mong' : cookieLanguage ?? legacyLanguage ?? 'cyrl';
+let changedWithoutConsent = false;
+if (cookieLanguage && getCookieConsent() === 'accepted' && legacyRead.removable) {
+  try { localStorage.removeItem(KEY); }
+  catch (error) { console.error('Could not remove the previous language preference.', error); }
+} else if (!cookieLanguage && getCookieConsent() === 'accepted' && legacyLanguage) {
+  try {
+    writeLanguageCookie(legacyLanguage);
+    if (legacyRead.removable) localStorage.removeItem(KEY);
+  } catch (error) {
+    console.error('Could not migrate the previous language preference to cookies; the previous copy has been kept.', error);
+  }
+}
 const subs = new Set<() => void>();
 export const getLang = () => lang;
-export function setLang(l: Lang) { lang = l; try { localStorage.setItem(KEY, l); } catch { /* private mode */ } apply(); subs.forEach((f) => f()); }
+export function setLang(l: Lang) {
+  if (getCookieConsent() === 'accepted') {
+    writeLanguageCookie(l);
+    try { localStorage.removeItem(KEY); }
+    catch (error) { console.error('Could not remove the previous language preference.', error); }
+  } else changedWithoutConsent = true;
+  lang = l; apply(); subs.forEach((f) => f());
+}
+export function enableLanguagePersistence() {
+  const legacy = readLegacyLanguage();
+  const next = changedWithoutConsent ? lang : legacy.value ?? lang;
+  writeLanguageCookie(next);
+  if (legacy.removable) {
+    try { localStorage.removeItem(KEY); }
+    catch (error) { console.error('Could not remove the previous language preference.', error); }
+  }
+  lang = next; changedWithoutConsent = false; apply(); subs.forEach((f) => f());
+}
+export function clearLegacyLanguage() {
+  localStorage.removeItem(KEY);
+}
 export function useLang() { return useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => lang); }
 
 const DICT = MONG as Record<string, string>;
 const CYR = /[А-Яа-яЁёӨөҮү0-9]/;
 const cache = new Map<string, string>();
+type ConverterModule = typeof import('../../../converter/index');
+let converterModule: ConverterModule | undefined;
+let converterPromise: Promise<void> | undefined;
+function ensureConverter() {
+  if (converterModule) return Promise.resolve();
+  if (!converterPromise) {
+    converterPromise = import('../../../converter/index')
+      .then(async (module) => { await loadConverter(); converterModule = module; })
+      .then(() => {
+        converterPromise = undefined;
+        if (lang === 'mong') { cache.clear(); revert(); apply(); }
+      })
+      .catch((error: unknown) => {
+        converterPromise = undefined;
+        console.error('Монгол бичгийн хөрвүүлэгчийг ачаалж чадсангүй', error);
+        if (lang === 'mong') {
+          try { setLang('cyrl'); }
+          catch (storageError) {
+            console.error('Could not save the fallback language preference.', storageError);
+            lang = 'cyrl'; revert(); apply(); subs.forEach((f) => f());
+          }
+        }
+      });
+  }
+  return converterPromise;
+}
 /** Cyrillic UI string -> traditional script (dictionary, then converter). */
 export function toScript(s: string): string {
   const lead = s.match(/^\s*/)![0], trail = s.match(/\s*$/)![0], core = s.trim();
   if (!core) return s;
   let r = DICT[core] ?? cache.get(core);
   if (r === undefined) {
-    r = /[А-Яа-яЁёӨөҮү]/.test(core) ? data.converter.cyrToTrad(core).text : toMongDigits(core);
-    r = r.replace(/:/g, '᠄').replace(/[0-9]/g, (d) => toMongDigits(d));
+    const tools = converterModule, converter = data.converter;
+    if (!tools || !converter) return s;
+    r = /[А-Яа-яЁёӨөҮү]/.test(core) ? converter.cyrToTrad(core).text : tools.toMongDigits(core);
+    r = r.replace(/:/g, '᠄').replace(/[0-9]/g, (d) => tools.toMongDigits(d));
     cache.set(core, r);
   }
   return lead + r + trail;
@@ -69,6 +142,7 @@ function revert() {
 export function apply() {
   const html = document.documentElement;
   if (lang === 'mong') {
+    void ensureConverter();
     html.lang = 'mn-Mong'; html.classList.add('mong');
     walk(document.body);
     if (!mo) {

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { lessonById, type Exercise } from '../lib/content';
 import { go } from '../lib/router';
 import { completeLesson, getState, useStore } from '../lib/store';
+import { cappedDayProgress, scoreLesson } from '../lib/lesson-scoring';
 import { recognizeWord } from '../recognizer';
 import { setMockHint } from '../recognizer/mock';
 import { data, passageById } from '../lib/data';
@@ -36,8 +37,9 @@ function LessonRun({ id, onRetry }: { id: string; onRetry: () => void }) {
       if (passed) completeLesson(lesson.id, xp);
       setDone({ xp, acc: Math.round((rightNow / total) * 100), streakBefore, quiz: { right: rightNow, total, need, passed, exam: lesson.kind === 'exam' } });
     } else {
-      const ex = lesson.exercises[queue[pos]]; const xp = 15 + (ex?.type === 'write_page' ? 10 : 0);
-      completeLesson(lesson.id, xp); setDone({ xp, acc: Math.round((total / (total + misses)) * 100), streakBefore });
+      const ex = lesson.exercises[queue[pos]];
+      const { xp, acc } = scoreLesson(total, misses, ex?.type === 'write_page');
+      completeLesson(lesson.id, xp); setDone({ xp, acc, streakBefore });
     }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') go('app/learn'); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
@@ -121,7 +123,7 @@ function Intro({ ex, onResult }: { ex: Extract<Exercise, { type: 'intro' }>; onR
     <div className="stack-24">
       <p className="label muted">Шинэ</p>
       <Viewfinder style={{ minHeight: 240, padding: 32, flexDirection: 'column', gap: 16 }}>
-        <Bichig text={ex.trad} size={88} style={{ maxHeight: 340 }} />
+        <span className="row" style={{ gap: 20, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'center' }}>{ex.trad.split(' ').map((t, i, all) => <Bichig key={i} text={t} size={all.length > 2 ? 60 : 88} />)}</span>
       </Viewfinder>
       <div className="stack" style={{ gap: 4, textAlign: 'center' }}>
         <h2 translate="no">{ex.cyrillic}</h2>
@@ -264,7 +266,7 @@ function Build({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'build_
       <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {ex.tiles.map((t, i) => (
           <button key={i} className={'opt' + (picked.includes(i) ? ' gone' : '')} disabled={locked} style={{ width: 64, height: 88, minHeight: 0 }} onClick={() => setPicked([...picked, i])} aria-label={'үсэг ' + (i + 1)}>
-            <span className="bichig" style={{ fontSize: 34 }}>{t}</span>
+            <span className="bichig" style={{ fontSize: 34 }}>{ex.glyphs?.[i] ?? t}</span>
           </button>
         ))}
       </div>
@@ -335,7 +337,7 @@ function WritePage({ passageId, locked, onResult }: { passageId: string; locked:
 }
 
 function Result({ xp, acc, streakBefore, quiz, onRetry }: Done & { onRetry: () => void }) {
-  const s = useStore(); const up = s.streak > streakBefore; const days = Math.min(21, s.days.length);
+  const s = useStore(); const up = s.streak > streakBefore; const days = cappedDayProgress(s.days.length);
   const failed = quiz && !quiz.passed;
   const title = !quiz ? 'Хичээл дууслаа' : failed ? 'Бараг л болчихлоо' : quiz.exam ? 'Түвшний шалгалт давлаа' : 'Шалгах цэг давлаа';
   const sub = !quiz ? (up ? `${s.streak} хоног дараалан. Маргааш ч ирээрэй.` : 'Сайн ажиллалаа.')

@@ -20,6 +20,21 @@ test('digits both ways', () => {
   assert.equal(toMongDigits('2026'), '᠒᠐᠒᠖'); assert.equal(fromMongDigits('᠑᠙'), '19');
   assert.equal(scriptToCyrillic('᠑᠒'), '12'); assert.equal(cyrillicToScript('21'), '᠒᠑');
 });
+test('commas and full stops use Mongolian punctuation in both conversion directions', () => {
+  const cyrillic = 'монгол, бичиг.';
+  const cyrillicPlain = 'монгол бичиг';
+  const scriptPlain = conv.cyrToTrad(cyrillicPlain).text;
+  const expectedScript = scriptPlain.replace(' ', '᠂ ') + '᠃';
+
+  const converted = conv.cyrToTrad(cyrillic);
+  assert.equal(converted.text, expectedScript);
+  assert.deepEqual(converted.words.map((word) => word.out), conv.cyrToTrad(cyrillicPlain).words.map((word) => word.out));
+  assert.equal(cyrillicToScript(cyrillic), cyrillicToScript(cyrillicPlain).replace(' ', '᠂ ') + '᠃');
+  assert.equal(conv.tradToCyr(expectedScript).text, conv.tradToCyr(scriptPlain).text.replace(' ', ', ') + '.');
+});
+test('galig punctuation is converted even when a comma is inside a token', () => {
+  assert.equal(galigToScript('a,b.'), 'ᠠ᠂ᠪ᠃');
+});
 test('бичиг keeps standard Mongolian GA in script rendering and lexicon conversions', () => {
   const trad = 'ᠪᠢᠴᠢᠭ';
   assert.equal(scriptToGalig(trad), 'bičig');

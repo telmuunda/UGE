@@ -1,5 +1,4 @@
 import { useEffect, type ReactNode, type CSSProperties } from 'react';
-import { RECOGNIZER_KIND } from '../recognizer';
 import { data } from '../lib/data';
 
 export function Viewfinder({ children, className = '', style, cornerStyle }: { children?: ReactNode; className?: string; style?: CSSProperties; cornerStyle?: (i: number) => CSSProperties }) {
@@ -54,14 +53,14 @@ export const Icon = {
 };
 
 /** Honesty rule: shown on every recognizer result while the recognizer is the mock. */
-export function MockBadge() {
-  if (RECOGNIZER_KIND !== 'mock') return null;
+export function MockBadge({ kind }: { kind: 'mock' | 'model' }) {
+  if (kind !== 'mock') return null;
   return <span className="mockbadge" role="note">Үзүүлэн горим — жинхэнэ загвар удахгүй</span>;
 }
 /** Readability label. Real numbers only when the real model runs. */
-export function readability(conf: number) {
+export function readability(conf: number, kind: 'mock' | 'model') {
   const word = conf >= 0.8 ? 'Тод' : conf >= 0.6 ? 'Дунд зэрэг' : 'Бүдэг';
-  return RECOGNIZER_KIND === 'model' ? `${word}, ${Math.round(conf * 100)}%` : word;
+  return kind === 'model' ? `${word}, ${Math.round(conf * 100)}%` : word;
 }
 /** Manuscript margin: a section word in vertical script. Uses lexicon spelling only. */
 export function Margin({ cyr }: { cyr: string }) {
