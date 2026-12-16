@@ -129,7 +129,11 @@ export default function Landing() {
               </li>
               <li className="stepc">
                 <div className="art script-preview">
+<<<<<<< Updated upstream
                   <span className="script-preview-frame"><Bichig text="ᠪᠢᠴᠢᠭ" size={32} /></span>
+=======
+                  <span className="script-frame"><Bichig text="ᠪᠢᠴᠢᠭ" size={28} /></span>
+>>>>>>> Stashed changes
                   <span className="script-caption"><b>бичиг</b><span className="small muted">Нэг засвар: төгсгөлийг тод бич</span></span>
                 </div>
                 <span className="n">3</span><h3>Уншуулж, засвараа ав</h3><p className="muted">Үг бүр кирилл болно. Хамгийн чухал нэг засварыг л хэлнэ.</p>
