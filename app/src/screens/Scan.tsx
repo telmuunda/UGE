@@ -1,8 +1,11 @@
+import { useEffect } from 'react';
+import { warmUp } from '../recognizer';
 import { go, query } from '../lib/router';
 import ScanWorkspace from '../components/ScanWorkspace';
 
 export default function Scan() {
   const mode = query().get('mode') === 'check' ? 'check' : 'read';
+  useEffect(() => warmUp('page'), []);
   return (
     <div>
       <div className="pagehead">

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RECOGNIZER_KIND, recognizePage, type PageResult, type Word } from '../recognizer';
-import { setMockHint } from '../recognizer/mock';
+import { MODEL_LOAD_MESSAGE, ModelLoadError, RECOGNIZER_KIND, recognizePage, setHint, type PageResult, type Word } from '../recognizer';
 import { fileToCanvas, urlToCanvas, videoToCanvas } from '../lib/image';
 import { data, demoPassage, loadConverter, passageById, passageTokens } from '../lib/data';
 import { constrainPage, diffWords } from '../lib/diff';
@@ -10,7 +9,6 @@ import { Bichig, Galig, Icon, MockBadge, Viewfinder, readability } from './ui';
 type Phase = 'empty' | 'camera' | 'busy' | 'result';
 const STEPS = ['Хуудсыг олж байна', 'Баганыг хайж байна', 'Үгсийг таньж байна'];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const lexToks = () => data.lexicon.map((l) => ({ cyrillic: l.cyrillic, trad: l.trad }));
 
 export function useCamera(enabled: boolean) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -61,7 +59,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
 
   const run = useCallback(async (src: HTMLCanvasElement) => {
     setErr(''); setSel(undefined); setHov(undefined); setRes(null);
-    setMockHint({ passage: toks, lexicon: lexToks() });
+    setHint({ passage: toks });
     setPhoto(src.toDataURL('image/jpeg', 0.85)); setPhase('busy'); setStep(0);
     const t1 = setTimeout(() => setStep(1), 600), t2 = setTimeout(() => setStep(2), 1200);
     try {
@@ -70,7 +68,7 @@ export default function ScanWorkspace({ variant = 'app', mode = 'read', passageI
       setPageUrl(out.pageImage.toDataURL('image/jpeg', 0.85)); setRes(out); setPhase('result');
     } catch (e) {
       console.error(e); setPhase('empty');
-      setErr('Зургийг уншиж чадсангүй. Хуудсаа гэрэлтэй газар, яг дээрээс нь дахин аваарай.');
+      setErr(e instanceof ModelLoadError ? MODEL_LOAD_MESSAGE : 'Зургийг уншиж чадсангүй. Хуудсаа гэрэлтэй газар, яг дээрээс нь дахин аваарай.');
     } finally { clearTimeout(t1); clearTimeout(t2); }
   }, [toks, s.demo, mode]);
   const pick = async (f?: File | null) => {

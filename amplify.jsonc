@@ -1,0 +1,13 @@
+{
+  // Hosted from the repository root: app/ also needs converter/ and shared/ at build time.
+  "name": "uge",
+  "deploy": {
+    "install": "cd app && npm ci",
+    "build": "cd app && npm run build",
+    "output_directory": "app/dist"
+  },
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

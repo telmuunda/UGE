@@ -1,1 +1,1 @@
-["data/lexicon.csv","data/passages.csv","demo/sample-page.jpg","tessdata/mon.traineddata","models/charset.json","models/layout.json","models/lexicon.json","models/ort-wasm-simd-threaded.mjs","models/ort-wasm-simd-threaded.wasm","models/rec.onnx"]
+["data/lexicon.csv","data/passages.csv","demo/sample-page.jpg","models/charset.json?v=86ca1cd3d9","models/lexicon.json?v=98f347b4a5","models/ort-wasm-simd-threaded.mjs?v=30ed0b5cd1"]

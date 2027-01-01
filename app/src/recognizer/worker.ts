@@ -1,13 +1,13 @@
 // Web Worker: runs the whole recognizer off the main thread.
-import { init, recognizePageCore, recognizeWordCore, type Hint } from './core';
+import { init, recognizePageCore, recognizeWordCore, type Hint, type Need } from './core';
 
-type Req = { id: number; kind: 'init' | 'page' | 'word'; base: string; rgba?: Uint8ClampedArray; w?: number; h?: number; hint?: Hint };
+type Req = { id: number; kind: 'init' | 'page' | 'word'; need: Need; base: string; rgba?: Uint8ClampedArray; w?: number; h?: number; hint?: Hint };
 const post = (m: unknown, t: Transferable[] = []) => (self as unknown as Worker).postMessage(m, t);
 
 self.onmessage = async (ev: MessageEvent<Req>) => {
   const q = ev.data;
   try {
-    await init(q.base);
+    await init(q.base, q.need);
     if (q.kind === 'init') return post({ id: q.id, ok: true });
     if (q.kind === 'page') {
       const r = await recognizePageCore(q.rgba!, q.w!, q.h!, q.hint || {});

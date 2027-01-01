@@ -1,4 +1,4 @@
-// Cyrillic OCR (tesseract.js, lang 'mon'), fully local files in public/.
+// Cyrillic OCR (tesseract.js, lang 'mon'), fully local files in public/. mon.traineddata is gzipped; tesseract.js unpacks it by its magic bytes.
 const tesseract = import('tesseract.js');
 
 export async function ocrCyrillic(img: HTMLCanvasElement, onProgress?: (p: number) => void): Promise<string> {
