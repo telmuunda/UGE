@@ -3,9 +3,8 @@ import { lessonById, type Exercise } from '../lib/content';
 import { go } from '../lib/router';
 import { completeLesson, getState, useStore } from '../lib/store';
 import { cappedDayProgress, scoreLesson } from '../lib/lesson-scoring';
-import { recognizeWord } from '../recognizer';
-import { setMockHint } from '../recognizer/mock';
-import { data, passageById } from '../lib/data';
+import { MODEL_LOAD_MESSAGE, ModelLoadError, recognizeWord, setHint, warmUp } from '../recognizer';
+import { passageById } from '../lib/data';
 import { Bichig, Icon, Progress, Viewfinder, Galig } from '../components/ui';
 import ScanWorkspace from '../components/ScanWorkspace';
 
@@ -21,6 +20,8 @@ export default function Lesson({ id }: { id: string }) {
 function LessonRun({ id, onRetry }: { id: string; onRetry: () => void }) {
   const lesson = lessonById(id);
   const quiz = !!lesson?.kind;
+  const writes = !!lesson?.exercises.some((e) => e.type === 'write_canvas');
+  useEffect(() => { if (writes) warmUp('word'); }, [writes]);
   const [queue, setQueue] = useState<number[]>(() => lesson?.exercises.map((_, i) => i) ?? []);
   const [pos, setPos] = useState(() => Math.max(0, +(new URLSearchParams(location.search).get('ex') ?? 0)));
   const [res, setRes] = useState<Res | null>(null);
@@ -284,6 +285,7 @@ function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_
   const strokes = useRef<[number, number][][]>([]);
   const [n, setN] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const s = useStore();
   const ink = s.theme === 'dark' ? '#EEF5EF' : '#10292A';
   const redraw = () => {
@@ -297,13 +299,16 @@ function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_
   const move = (e: React.PointerEvent) => { if (!e.buttons || locked) return; strokes.current[strokes.current.length - 1]?.push(pt(e)); redraw(); };
   const up = () => setN(strokes.current.length);
   async function check() {
-    setBusy(true);
+    setBusy(true); setErr('');
     const c = cv.current!; const out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
     const ctx = out.getContext('2d')!; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
     ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
     for (const st of strokes.current) { ctx.beginPath(); st.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
-    setMockHint({ word: { cyrillic: ex.cyrillic, trad: ex.trad }, lexicon: data.lexicon });
-    const w = await recognizeWord(out); setBusy(false);
+    setHint({ word: { cyrillic: ex.cyrillic, trad: ex.trad } });
+    let w: Awaited<ReturnType<typeof recognizeWord>>;
+    try { w = await recognizeWord(out); }
+    catch (e) { console.error(e); setErr(e instanceof ModelLoadError ? MODEL_LOAD_MESSAGE : 'Бичгийг уншиж чадсангүй. Дахин оролдоорой.'); return; }
+    finally { setBusy(false); }
     const ok = w.cyrillic.toLowerCase() === ex.cyrillic.toLowerCase();
     onResult({ ok, msg: ok ? `«${w.cyrillic}» гэж уншигдлаа. Уншигдах байдал ${Math.round(w.confidence * 100)}% (тооцоо).` : w.cyrillic ? `«${w.cyrillic}» гэж уншигдлаа. Хэлбэрийг нь дээрх жишээтэй харьцуулаарай.` : 'Бичгээ томоор, жаазны голд бичээрэй.', answer: ok ? undefined : ex.cyrillic });
   }
@@ -314,6 +319,7 @@ function Write({ ex, locked, onResult }: { ex: Extract<Exercise, { type: 'write_
         <canvas ref={cv} onPointerDown={down} onPointerMove={move} onPointerUp={up} aria-label="Бичих талбай" style={{ width: '100%', height: '100%', touchAction: 'none', borderRadius: 24, background: 'var(--card)', cursor: 'crosshair' }} />
         {!n && <p className="muted" style={{ position: 'absolute', pointerEvents: 'none' }}>Хуруугаараа дээрээс доош бич</p>}
       </Viewfinder>
+      {err && <p className="ember label" role="alert">{err}</p>}
       {!locked && <div className="row">
         <button className="btn ghost" onClick={() => { strokes.current = []; setN(0); redraw(); }} disabled={!n}>Арилгах</button>
         <button className="btn" style={{ flex: 1 }} onClick={check} disabled={!n || busy}>{busy ? 'Уншиж байна…' : 'Шалгах'}</button>

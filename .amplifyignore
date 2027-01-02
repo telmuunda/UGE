@@ -1,0 +1,9 @@
+# Not needed to build the web app, so never uploaded to Amplify
+/site/
+/model/
+/pitch/
+/plan/
+/.github/
+/.claude/
+/index.html
+.env*

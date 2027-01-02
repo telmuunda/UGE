@@ -6,7 +6,7 @@ The project utilizes machine learning to train a model on how to recognize tradi
 
 
 ## Try it
-- **Website (PWA, works offline after first load):** https://telmuunda.github.io/UGE/
+- **Website (PWA, scanning works offline once the scan screen has been opened online):** https://telmuunda.github.io/UGE/
 - **Android APK:** [download `uge-debug.apk`](https://github.com/telmuunda/UGE/releases/download/latest-apk/uge-debug.apk) from [Releases → latest-apk](https://github.com/telmuunda/UGE/releases/tag/latest-apk) (enable "install unknown apps").
 
 Everything runs on the device: the handwriting model (CRNN, ONNX) runs in the browser via WebAssembly, no server.

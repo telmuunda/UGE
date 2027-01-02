@@ -1,6 +1,6 @@
 // Real recognizer (main-thread API). Runs core.ts inside a Web Worker; falls back to the main thread.
 import type { Column, PageResult, Word } from '../types/recognizer';
-import type { Hint, Tok } from './core';
+import type { Hint, Need, Tok } from './core';
 
 const MAX_SIDE = 1600; // photos are downscaled before layout
 let hint: Hint = {};
@@ -24,19 +24,19 @@ function getWorker(): Worker {
   return worker;
 }
 
-async function call(kind: 'init' | 'page' | 'word', img?: ImageData): Promise<any> {
+async function call(kind: 'init' | 'page' | 'word', need: Need, img?: ImageData): Promise<any> {
   if (useWorker) {
     try {
       const w = getWorker(), id = ++seq;
       return await new Promise((res, rej) => {
         pending.set(id, { res, rej });
         const rgba = img ? img.data : undefined;
-        w.postMessage({ id, kind, base: base(), rgba, w: img?.width, h: img?.height, hint }, rgba ? [rgba.buffer] : []);
+        w.postMessage({ id, kind, need, base: base(), rgba, w: img?.width, h: img?.height, hint }); // copied, not transferred: the main-thread fallback still needs the pixels
       });
     } catch (e) { if (useWorker) throw e; }
   }
   const core = await import('./core');
-  await core.init(base());
+  await core.init(base(), need);
   if (kind === 'init') return true;
   if (kind === 'page') return core.recognizePageCore(img!.data, img!.width, img!.height, hint).then((r) => {
     const g = new Uint8ClampedArray(r.page.w * r.page.h); for (let i = 0; i < g.length; i++) g[i] = r.page.d[i];
@@ -45,8 +45,8 @@ async function call(kind: 'init' | 'page' | 'word', img?: ImageData): Promise<an
   return core.recognizeWordCore(img!.data, img!.width, img!.height, hint);
 }
 
-/** warm up: load model + wasm (optional) */
-export function preload(): Promise<unknown> { return call('init'); }
+/** load the runtime and the model this task needs */
+export function preload(need: Need): Promise<unknown> { return call('init', need); }
 
 function toImageData(src: HTMLCanvasElement, maxSide: number): ImageData {
   const s = Math.min(1, maxSide / Math.max(src.width, src.height));
@@ -60,7 +60,7 @@ export let lastDebug: { mode?: string; ms?: number; layoutMs?: number; raw?: str
 
 export async function recognizePage(photo: HTMLCanvasElement): Promise<PageResult> {
   const t0 = performance.now();
-  const r = await call('page', toImageData(photo, MAX_SIDE));
+  const r = await call('page', 'page', toImageData(photo, MAX_SIDE));
   const pageImage = document.createElement('canvas'); pageImage.width = r.page.w; pageImage.height = r.page.h;
   const ctx = pageImage.getContext('2d')!; const id = ctx.createImageData(r.page.w, r.page.h);
   for (let i = 0; i < r.page.g.length; i++) { const v = r.page.g[i]; id.data[i * 4] = v; id.data[i * 4 + 1] = v; id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
@@ -70,6 +70,6 @@ export async function recognizePage(photo: HTMLCanvasElement): Promise<PageResul
 }
 
 export async function recognizeWord(crop: HTMLCanvasElement): Promise<Word> {
-  const r = await call('word', toImageData(crop, 800));
+  const r = await call('word', 'word', toImageData(crop, 800));
   return r.word as Word;
 }

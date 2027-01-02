@@ -10,32 +10,59 @@ export type Hint = { passage?: Tok[]; word?: Tok | null; mode?: 'auto' | 'lexico
 type PassageJ = { id: string; words: LexEntry[] };
 type LexJ = { words: LexEntry[]; passages: PassageJ[] };
 
+/** file name -> content hash (vite.config.ts): a changed model gets a new URL, an unchanged one is never re-downloaded */
+declare const __MODEL_VERSIONS__: Record<string, string>;
+
 let session: ort.InferenceSession | null = null;
 let wordSession: ort.InferenceSession | null = null; // step-5000 model: better on isolated word crops (EVAL.md §5)
 let charset: Charset | null = null;
 let lexicon: LexJ | null = null;
-let ready: Promise<void> | null = null;
+export type Need = 'page' | 'word';
 
-export function init(baseUrl: string): Promise<void> {
-  if (ready) return ready;
-  ready = (async () => {
-    ort.env.wasm.wasmPaths = baseUrl;
-    ort.env.wasm.numThreads = (globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated ? 2 : 1;
-    const [cs, lx, model] = await Promise.all([
-      fetch(baseUrl + 'charset.json').then((r) => r.json()),
-      fetch(baseUrl + 'lexicon.json').then((r) => r.json()),
-      fetch(baseUrl + 'rec.onnx').then((r) => r.arrayBuffer()),
-    ]);
-    charset = cs; lexicon = lx;
-    session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
-    try {
-      const wm = await fetch(baseUrl + 'rec_word.onnx').then((r) => (r.ok ? r.arrayBuffer() : null));
-      if (wm) wordSession = await ort.InferenceSession.create(new Uint8Array(wm), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
-    } catch { wordSession = null; }
-  })();
-  ready.catch(() => { ready = null; });
-  return ready;
+const MODEL_CACHE = 'uge-v3'; // same cache as public/sw.js, which serves and cleans up these URLs
+/** Fetch through Cache Storage, so a file loaded before the service worker takes over is not downloaded again. */
+async function load(url: string): Promise<Response> {
+  let cache: Cache | null = null;
+  if (url.includes('?v=')) try { cache = await caches.open(MODEL_CACHE); } catch { /* no Cache Storage here */ }
+  const hit = await cache?.match(url); if (hit) return hit;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} for ${url}`);
+  try { await cache?.put(url, res.clone()); } catch { /* storage full: still usable */ }
+  return res;
 }
+/** Model binary: the gzip copy made by scripts/copy-data.mjs when the browser can unpack it, else the plain file. */
+async function loadBinary(baseUrl: string, f: string): Promise<Uint8Array> {
+  const gz = f + '.gz.bin';
+  const packed = !!__MODEL_VERSIONS__[gz] && typeof DecompressionStream !== 'undefined';
+  const buf = new Uint8Array(await (await load(versioned(baseUrl, packed ? gz : f))).arrayBuffer());
+  if (buf[0] !== 0x1f || buf[1] !== 0x8b) return buf; // plain file, or a server already unpacked it
+  return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+const versioned = (baseUrl: string, f: string) => baseUrl + f + (__MODEL_VERSIONS__[f] ? '?v=' + __MODEL_VERSIONS__[f] : '');
+
+/** run a loader once; a failed attempt is forgotten so the next call retries */
+function once(fn: (baseUrl: string) => Promise<void>) {
+  let p: Promise<void> | null = null;
+  return (baseUrl: string) => { if (!p) { p = fn(baseUrl); p.catch(() => { p = null; }); } return p; };
+}
+const createSession = async (baseUrl: string, f: string) => ort.InferenceSession.create(await loadBinary(baseUrl, f), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+const initCommon = once(async (baseUrl) => {
+  ort.env.wasm.wasmPaths = { mjs: versioned(baseUrl, 'ort-wasm-simd-threaded.mjs') };
+  ort.env.wasm.numThreads = (globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated ? 2 : 1;
+  [charset, lexicon, ort.env.wasm.wasmBinary] = await Promise.all([
+    load(versioned(baseUrl, 'charset.json')).then((r) => r.json()),
+    load(versioned(baseUrl, 'lexicon.json')).then((r) => r.json()),
+    loadBinary(baseUrl, 'ort-wasm-simd-threaded.wasm'),
+  ]);
+});
+const initPage = once(async (baseUrl) => { await initCommon(baseUrl); session = await createSession(baseUrl, 'rec.onnx'); });
+const initWord = once(async (baseUrl) => {
+  await initCommon(baseUrl);
+  try { wordSession = await createSession(baseUrl, 'rec_word.onnx'); }
+  catch { await initPage(baseUrl); } // the page model also reads single words, a little less well
+});
+/** Load only what the task needs: full pages and single words use different models. */
+export const init = (baseUrl: string, need: Need): Promise<void> => (need === 'word' ? initWord : initPage)(baseUrl);
 
 async function runModel(data: Float32Array, W: number, sess: ort.InferenceSession = session!): Promise<{ logits: Float32Array; T: number; C: number }> {
   const out = await sess.run({ image: new ort.Tensor('float32', data, [1, 1, 64, W]) });
